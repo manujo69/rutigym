@@ -45,9 +45,9 @@
     @for (group of chart(); track group.label) {
       @for (bar of group.bars; track $index) {
         <path [attr.d]="bar.path" [attr.fill]="bar.best ? '#f0802b' : blues[$index]" />
-        <circle [attr.cx]="bar.badgeX" [attr.cy]="bar.badgeY" r="7.5" fill="#2b2b2b"
-          stroke="#fff" stroke-width="1.2" />
-        <text [attr.x]="bar.badgeX" [attr.y]="bar.badgeY + 3" text-anchor="middle" font-size="8.5"
+        <circle [attr.cx]="bar.badgeX" [attr.cy]="bar.badgeY" r="9.4" fill="#2b2b2b"
+          stroke="#fff" stroke-width="1.5" />
+        <text [attr.x]="bar.badgeX" [attr.y]="bar.badgeY + 3.6" text-anchor="middle" font-size="10.6"
           font-weight="800" fill="#fff">{{ bar.reps }}</text>
       }
       <text [attr.x]="group.center" [attr.y]="bottom + 16" text-anchor="middle" font-size="10"
