@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { Router, provideRouter } from '@angular/router';
 
 import { MemoryRoutineRepository } from '../../../core/data/memory-routine.repository';
@@ -35,6 +37,14 @@ describe('ConfigAddExercisesComponent', () => {
       element.textContent?.includes(name),
     ) as HTMLButtonElement;
   }
+
+  it('pads the list by the fixed header height', () => {
+    const body = fixture.nativeElement.querySelector('.picker__body') as HTMLElement;
+    const header = fixture.nativeElement.querySelector('.picker__fixed') as HTMLElement;
+
+    expect(header.offsetHeight).toBeGreaterThan(0);
+    expect(body.style.paddingTop).toBe(`${header.offsetHeight}px`);
+  });
 
   it('disables the exercises already in the routine', () => {
     store.addExercise('mon', 'core-plancha');
@@ -73,6 +83,70 @@ describe('ConfigAddExercisesComponent', () => {
       'pick-row__thumb',
       'pick-row__name',
     ]);
+  });
+
+  function pickGroup(group: string): void {
+    const select = fixture.debugElement.query(By.directive(NgSelectComponent));
+    select.triggerEventHandler('ngModelChange', group);
+    fixture.detectChanges();
+  }
+
+  function type(text: string): void {
+    const input = fixture.nativeElement.querySelector('.picker__query') as HTMLInputElement;
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+  }
+
+  function headings(): string[] {
+    return [...fixture.nativeElement.querySelectorAll('.group-heading')].map(
+      (element: HTMLElement) => element.textContent?.trim().split(/\s+/)[0] ?? '',
+    );
+  }
+
+  it('filters the list by the group picked in the dropdown', () => {
+    pickGroup('CORE');
+
+    expect(headings()).toEqual(['CORE']);
+    expect(row('Extensión de cuádriceps')).toBeUndefined();
+  });
+
+  it('waits for two letters before narrowing by text', () => {
+    type('r');
+
+    expect(headings()).toEqual(['CORE', 'PIERNAS', 'BRAZOS', 'ESPALDA', 'PECHO', 'HOMBRO']);
+  });
+
+  it('searches by name without accents or case', () => {
+    type('EXTENSION');
+
+    // Coinciden «Extensión de cuádriceps» y «Hiperextensiones».
+    expect(headings()).toEqual(['PIERNAS', 'ESPALDA']);
+    expect(row('Extensión de cuádriceps')).toBeTruthy();
+  });
+
+  it('turns the magnifier into a button that clears the search', () => {
+    expect(fixture.nativeElement.querySelector('.picker__icon--button')).toBeNull();
+
+    type('rueda');
+    const clear = fixture.nativeElement.querySelector('.picker__icon--button') as HTMLButtonElement;
+    expect(clear).not.toBeNull();
+
+    clear.click();
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('.picker__query') as HTMLInputElement;
+    const chip = fixture.nativeElement.querySelector('.picker__select .ng-value-label') as HTMLElement;
+
+    expect(input.value).toBe('');
+    expect(chip.textContent?.trim()).toBe('TODOS');
+    expect(fixture.nativeElement.querySelector('.picker__icon--button')).toBeNull();
+  });
+
+  it('shows an empty state when nothing matches', () => {
+    type('zzz');
+
+    expect(fixture.nativeElement.textContent).toContain('Sin resultados');
   });
 
   it('fits every row in a narrow viewport without horizontal overflow', () => {

@@ -1,3 +1,29 @@
+/* El bloque superior queda fijo: el cuerpo de la lista lleva su alto como relleno. */
+.page {
+  gap: 0;
+  padding-top: 0;
+}
+
+.picker__fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 20px 20px 12px;
+  background: rgba(239, 244, 253, 0.97);
+  border-bottom: 1px solid var(--line);
+}
+
+.picker__body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 .topbar__body {
   display: flex;
   flex-direction: column;
@@ -5,15 +31,79 @@
 }
 
 .picker__hint {
+  margin: 10px 0 12px;
   font-size: 13.5px;
   line-height: 1.55;
   color: var(--muted);
+}
+
+.picker__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.picker__search input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 6px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.picker__search input::placeholder {
+  color: #9aa8c6;
+  font-weight: 500;
+}
+
+.picker__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  margin-right: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--blue-600);
+}
+
+.picker__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.picker__icon--button {
+  border-radius: 50%;
+  background: var(--blue-75);
+  cursor: pointer;
+}
+
+.picker__icon--button svg {
+  width: 16px;
+  height: 16px;
 }
 
 .picker__group {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* El encabezado arranca donde arrancan las opciones del desplegable. */
+.picker__group .group-heading {
+  padding-left: 20px;
 }
 
 .pick-row {

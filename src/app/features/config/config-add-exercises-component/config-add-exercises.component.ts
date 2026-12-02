@@ -1,20 +1,47 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  NgZone,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 import { GROUP_ORDER, exercisesOfGroup } from '../../../core/exercise-catalog';
 import { DAY_LABELS, DAY_ORDER, DayKey } from '../../../core/models';
 import { RoutineStore } from '../../../core/routine-store';
 
+/** Minúsculas y sin acentos, para comparar nombres al buscar. */
+function normalize(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-config-add-exercises',
-  imports: [RouterLink],
+  imports: [RouterLink, FormsModule, NgSelectModule],
   templateUrl: './config-add-exercises.component.html',
   styleUrl: './config-add-exercises.component.scss',
 })
-export class ConfigAddExercisesComponent {
+export class ConfigAddExercisesComponent implements AfterViewInit {
   private readonly store = inject(RoutineStore);
   private readonly router = inject(Router);
+  private readonly zone = inject(NgZone);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly header = viewChild<ElementRef<HTMLElement>>('header');
+  /** Alto del bloque fijo, para que la lista no quede debajo. */
+  protected readonly headerHeight = signal(0);
 
   readonly day = input.required<string>();
 
@@ -22,6 +49,35 @@ export class ConfigAddExercisesComponent {
     group,
     exercises: exercisesOfGroup(group),
   }));
+  protected readonly groupOptions = [
+    { value: 'TODOS', label: 'TODOS' },
+    ...GROUP_ORDER.map((group) => ({ value: group, label: group })),
+  ];
+  protected readonly groupFilter = signal<string>('TODOS');
+  protected readonly query = signal('');
+  /** Con texto o un grupo elegido, el buscador muestra la X de limpiar. */
+  protected readonly filtering = computed(
+    () => this.query().trim().length > 0 || this.groupFilter() !== 'TODOS',
+  );
+  /** Grupos y ejercicios que pasan el desplegable y, desde 2 letras, el texto. */
+  protected readonly filteredGroups = computed(() => {
+    const group = this.groupFilter();
+    const term = normalize(this.query().trim());
+    const byText = term.length >= 2;
+
+    return this.groups
+      .filter((section) => group === 'TODOS' || section.group === group)
+      .map((section) => ({
+        group: section.group,
+        exercises: section.exercises.filter(
+          (exercise) => !byText || normalize(exercise.name).includes(term),
+        ),
+      }))
+      .filter((section) => section.exercises.length > 0);
+  });
+  protected readonly resultCount = computed(() =>
+    this.filteredGroups().reduce((total, section) => total + section.exercises.length, 0),
+  );
   protected readonly dayKey = computed<DayKey | null>(() => {
     const value = this.day() as DayKey;
     return DAY_ORDER.includes(value) ? value : null;
@@ -44,6 +100,19 @@ export class ConfigAddExercisesComponent {
   protected isAdded(exerciseId: string): boolean {
     const key = this.dayKey();
     return !!key && this.store.isPlanned(key, exerciseId);
+  }
+
+  protected pickGroup(value: unknown): void {
+    this.groupFilter.set(String(value));
+  }
+
+  protected pickQuery(event: Event): void {
+    this.query.set((event.target as HTMLInputElement).value);
+  }
+
+  protected clearSearch(): void {
+    this.query.set('');
+    this.groupFilter.set('TODOS');
   }
 
   protected toggle(exerciseId: string): void {
@@ -70,5 +139,18 @@ export class ConfigAddExercisesComponent {
       this.store.addExercise(key, exerciseId);
     }
     void this.router.navigate(['/configurar/rutinas', key]);
+  }
+
+  ngAfterViewInit(): void {
+    const element = this.header()?.nativeElement;
+    if (!element || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const observer = new ResizeObserver(() =>
+      this.zone.run(() => this.headerHeight.set(element.offsetHeight)),
+    );
+    observer.observe(element);
+    this.headerHeight.set(element.offsetHeight);
+    this.destroyRef.onDestroy(() => observer.disconnect());
   }
 }

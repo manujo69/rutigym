@@ -700,3 +700,78 @@ a {
     transition: none !important;
   }
 }
+
+/* ============================================================
+   ng-select — el desplegable de grupo de «Añadir ejercicios»
+   ============================================================ */
+.picker__select.ng-select {
+  flex: 0 0 auto;
+  width: auto;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--blue-800);
+}
+
+.picker__select .ng-select-container {
+  min-height: 0;
+  height: auto;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--blue-75);
+  box-shadow: none;
+}
+
+.picker__select .ng-value-container {
+  padding: 8px 0 8px 12px;
+}
+
+.picker__select .ng-arrow-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  padding: 0;
+}
+
+.picker__select .ng-arrow {
+  position: static;
+  width: 0;
+  height: 0;
+  margin-top: 1px;
+  border-style: solid;
+  border-width: 5px 5px 0;
+  border-color: var(--blue-600) transparent transparent;
+}
+
+.picker__select .ng-dropdown-panel {
+  margin-top: 6px;
+  min-width: 168px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.picker__select .ng-dropdown-panel-items {
+  padding: 4px;
+}
+
+.picker__select .ng-option {
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--blue-800);
+}
+
+.picker__select .ng-option-marked {
+  background: var(--blue-50);
+}
+
+.picker__select .ng-option-selected {
+  background: var(--blue-75);
+  color: var(--blue-700);
+}
