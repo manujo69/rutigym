@@ -64,7 +64,7 @@ describe('ConfigAddExercisesComponent', () => {
     const image = plancha.querySelector('.pick-row__thumb img') as HTMLImageElement;
 
     expect(image).toBeTruthy();
-    expect(image.getAttribute('src')).toBe('/exercises/floor-mat.webp');
+    expect(image.getAttribute('src')).toBe('/exercises/core-plancha.webp');
     expect(image.getAttribute('loading')).toBe('lazy');
     expect(image.getAttribute('alt')).toBe('');
 
