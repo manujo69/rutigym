@@ -25,6 +25,7 @@ import {
   clampSeries,
   dayKeyFromJsDay,
   formatDays,
+  parseIsoDate,
   sortDays,
   startOfWeek,
   toIsoDate,
@@ -41,6 +42,7 @@ const LEGACY_DEMO_KEY = 'rutigym.demo-seeded.v1';
 const LEGACY_MIGRATED_META = 'legacy_migrated';
 const DEMO_SEEDED_META = 'demo_seeded';
 const LOGS_WEEK_META = 'logs_week';
+const LOGS_DAY_META = 'logs_day';
 
 type LastValues = Readonly<Record<string, ExerciseValues>>;
 type LastSets = Readonly<Record<string, readonly SetEntry[]>>;
@@ -100,6 +102,7 @@ export class RoutineStore {
   private readonly draftDaysState = signal<readonly DayKey[] | null>(null);
   private readonly demoSeededState = signal(false);
   private logsWeek: string | null = null;
+  private logsDay: string | null = null;
   private initialized = false;
 
   readonly plan = this.planState.asReadonly();
@@ -140,8 +143,13 @@ export class RoutineStore {
     }
 
     this.loadState(snapshot);
-    this.resetLogsIfNewWeek();
+    this.resetStaleLogs();
     this.initialized = true;
+  }
+
+  /** Cierra el día anterior si la app quedó abierta más allá de la medianoche. */
+  syncToday(): void {
+    this.resetStaleLogs();
   }
 
   setDraftDays(days: readonly DayKey[] | null): void {
@@ -421,6 +429,48 @@ export class RoutineStore {
     });
   }
 
+  /**
+   * Día que se puede entrenar hoy. Si hoy está en el plan, es ese. Si hoy no
+   * tiene rutina, el día planificado anterior que siga abierto y, cuando ya
+   * está cerrado, el siguiente. Una sola rutina por día.
+   */
+  availableDay(): DayKey | null {
+    const today = todayKey();
+    const plan = this.days();
+    if (plan.includes(today)) {
+      return today;
+    }
+    if (this.trainedToday()) {
+      return null;
+    }
+
+    const position = DAY_ORDER.indexOf(today);
+    const before = [...plan].filter((day) => DAY_ORDER.indexOf(day) < position).pop();
+    if (before && !this.isSealedThisWeek(before)) {
+      return before;
+    }
+    const after = plan.find((day) => DAY_ORDER.indexOf(day) > position);
+    if (after && !this.isSealedThisWeek(after)) {
+      return after;
+    }
+    return null;
+  }
+
+  /** Ya hay una sesión sellada con la fecha de hoy. */
+  trainedToday(): boolean {
+    const today = toIsoDate(new Date());
+    return this.sessionsState().some((session) => session.date === today);
+  }
+
+  /** El día ya tiene su sesión sellada en la semana en curso. */
+  isSealedThisWeek(day: DayKey): boolean {
+    const monday = toIsoDate(startOfWeek(new Date()));
+    return this.sessionsState().some(
+      (session) =>
+        session.day === day && toIsoDate(startOfWeek(parseIsoDate(session.date))) === monday,
+    );
+  }
+
   /** Today when it belongs to the plan, otherwise the first configured day. */
   defaultDay(): DayKey | null {
     if (!this.hasPlan()) {
@@ -469,11 +519,17 @@ export class RoutineStore {
    * A day without any completed series records nothing.
    */
   finishDay(day: DayKey, reference: Date = new Date()): void {
-    // La semana se cierra con el reloj real, no con la fecha que se pase para registrar.
-    this.resetLogsIfNewWeek();
+    // Lo pendiente de días anteriores se sella antes de registrar lo de hoy.
+    this.resetStaleLogs();
 
-    const session = this.snapshotDay(day, toIsoDate(reference));
+    const date = toIsoDate(reference);
+    const session = this.snapshotDay(day, date);
     if (!session) {
+      // El día quedó sin series hechas: si ya estaba sellado, se retira.
+      const id = `${date}-${day}`;
+      if (this.sessionsState().some((item) => item.id === id)) {
+        this.persistSessions(this.sessionsState().filter((item) => item.id !== id));
+      }
       return;
     }
 
@@ -606,6 +662,7 @@ export class RoutineStore {
     this.sessionsState.set(snapshot.sessions);
     this.demoSeededState.set(snapshot.meta[DEMO_SEEDED_META] === '1');
     this.logsWeek = snapshot.meta[LOGS_WEEK_META] ?? null;
+    this.logsDay = snapshot.meta[LOGS_DAY_META] ?? null;
   }
 
   private isBlank(snapshot: RoutineSnapshot): boolean {
@@ -678,28 +735,39 @@ export class RoutineStore {
   }
 
   /**
-   * Clears the active logs when the calendar moved to another week. Days that still hold completed
-   * series are recorded first, dated with the day they belong to, so nothing is lost.
+   * Cierra los registros activos cuando cambió la semana o el día. Lo que quedó
+   * pendiente se sella con la fecha en que se hizo y el registro se vacía, así
+   * mañana la rutina empieza de cero en vez de arrastrar las series de hoy.
    */
-  private resetLogsIfNewWeek(reference: Date = new Date()): void {
+  private resetStaleLogs(reference: Date = new Date()): void {
     const monday = toIsoDate(startOfWeek(reference));
-    if (this.logsWeek === monday) {
+    const today = toIsoDate(reference);
+    if (this.logsWeek === monday && this.logsDay === today) {
       return;
     }
 
-    const previous = this.logsWeek;
+    const previousWeek = this.logsWeek;
+    const previousDay = this.logsDay;
+    const weekChanged = previousWeek !== monday;
+
     this.logsWeek = monday;
+    this.logsDay = today;
     this.persist(() => this.repository.setMeta(LOGS_WEEK_META, monday));
+    this.persist(() => this.repository.setMeta(LOGS_DAY_META, today));
 
-    // Sin semana previa conocida (primera ejecución tras actualizar) no se borra nada.
-    if (!previous) {
+    // Sin semana o día previos conocidos (primera ejecución tras actualizar) no se borra nada.
+    if (!previousWeek || !previousDay) {
       return;
     }
 
-    const start = new Date(`${previous}T00:00:00`);
-    const pending = DAY_ORDER.map((day) =>
-      this.snapshotDay(day, toIsoDate(addDays(start, DAY_ORDER.indexOf(day)))),
-    ).filter((session): session is WorkoutSession => session !== null);
+    const weekStart = new Date(`${previousWeek}T00:00:00`);
+    const pending = DAY_ORDER.map((day) => {
+      const date = weekChanged
+        ? toIsoDate(addDays(weekStart, DAY_ORDER.indexOf(day)))
+        : previousDay;
+      return this.snapshotDay(day, date);
+    }).filter((session): session is WorkoutSession => session !== null);
+
     if (pending.length > 0) {
       const ids = new Set(pending.map((session) => session.id));
       this.persistSessions([

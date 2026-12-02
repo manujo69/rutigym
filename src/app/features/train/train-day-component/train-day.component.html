@@ -17,6 +17,12 @@
       <p class="muted">Ese día no forma parte de tu plan semanal.</p>
       <a class="btn btn--primary btn--sm" routerLink="/entrenar">Elegir otro día</a>
     </div>
+  } @else if (!allowed()) {
+    <div class="empty-state">
+      <p class="empty-state__title">Hoy no puedes entrenar este día</p>
+      <p class="muted">{{ blockedHint() }}</p>
+      <a class="btn btn--primary btn--sm" routerLink="/entrenar">Ir a entrenar</a>
+    </div>
   } @else if (plannedCount() === 0) {
     <div class="empty-state">
       <p class="empty-state__title">Sin ejercicios para este día</p>

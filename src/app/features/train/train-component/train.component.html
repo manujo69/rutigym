@@ -10,7 +10,7 @@
 
   @if (store.hasPlan()) {
     <div class="train__head">
-      <h2 class="section-title">Elige tu día</h2>
+      <h2 class="section-title">{{ hint() }}</h2>
       <p class="muted">Tu plan: {{ store.daysLabel() }}</p>
     </div>
 
@@ -19,9 +19,11 @@
         <button
           type="button"
           class="day-row"
-          [class.day-row--on]="selected() === selection.day"
-          [attr.aria-pressed]="selected() === selection.day"
-          (click)="pick(selection.day)"
+          [class.day-row--on]="available() === selection.day"
+          [class.day-row--locked]="available() !== selection.day"
+          [attr.aria-pressed]="available() === selection.day"
+          [disabled]="available() !== selection.day"
+          (click)="start()"
         >
           <span class="day-row__letter">{{ labels[selection.day].letter }}</span>
           <span class="day-row__body">
@@ -44,7 +46,7 @@
     </div>
 
     <div class="sticky-actions">
-      <button type="button" class="btn btn--primary" [disabled]="!selected()" (click)="start()">
+      <button type="button" class="btn btn--primary" [disabled]="!available()" (click)="start()">
         Empezar
       </button>
     </div>

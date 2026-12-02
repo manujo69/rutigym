@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { exerciseById } from '../../../core/exercise-catalog';
@@ -24,7 +31,7 @@ interface ExerciseSection {
   templateUrl: './train-day.component.html',
   styleUrl: './train-day.component.scss',
 })
-export class TrainDayComponent {
+export class TrainDayComponent implements OnInit {
   protected readonly store = inject(RoutineStore);
   private readonly router = inject(Router);
 
@@ -65,10 +72,27 @@ export class TrainDayComponent {
       }),
     }));
   });
+  /** Solo se entra al día que hoy toca. */
+  protected readonly allowed = computed(() => {
+    const key = this.dayKey();
+    return key !== null && this.store.availableDay() === key;
+  });
+  protected readonly blockedHint = computed(() => {
+    const available = this.store.availableDay();
+    if (!available) {
+      return this.store.trainedToday() ? 'Ya entrenaste hoy.' : 'Hoy es día de descanso.';
+    }
+    return `Hoy te toca ${DAY_LABELS[available].long}.`;
+  });
+
   protected readonly plannedCount = computed(() => {
     const key = this.dayKey();
     return key ? this.store.routinesFor(key).length : 0;
   });
+
+  ngOnInit(): void {
+    this.store.syncToday();
+  }
 
   protected open(exerciseId: string): void {
     const key = this.dayKey();

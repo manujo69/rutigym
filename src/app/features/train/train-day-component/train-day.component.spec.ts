@@ -17,6 +17,14 @@ describe('TrainDayComponent', () => {
     fixture.detectChanges();
   }
 
+  beforeEach(() => {
+    // Lunes: es el día que el plan de estos tests tiene habilitado.
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date(2026, 10, 16, 10, 0, 0));
+  });
+
+  afterEach(() => jasmine.clock().uninstall());
+
   beforeEach(async () => {
     TestBed.configureTestingModule({
       imports: [TrainDayComponent],

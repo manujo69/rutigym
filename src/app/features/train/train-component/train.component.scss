@@ -18,3 +18,8 @@
   background: var(--blue-500);
   box-shadow: inset 0 0 0 3px #fff;
 }
+
+/* Días que hoy no se pueden entrenar: se ven, pero no se tocan. */
+.day-row--locked {
+  opacity: 0.45;
+}

@@ -83,6 +83,104 @@ describe('RoutineStore', () => {
     expect(ids(reloaded.routinesFor('fri'))).toEqual(['piernas-prensa']);
   });
 
+  describe('availableDay', () => {
+    let local: RoutineStore;
+
+    beforeEach(async () => {
+      jasmine.clock().install();
+      jasmine.clock().mockDate(new Date(2026, 10, 25, 18, 0, 0)); // miércoles 25
+      await TestBed.inject(ROUTINE_REPOSITORY).setMeta('logs_week', '2026-11-23');
+      await TestBed.inject(ROUTINE_REPOSITORY).setMeta('logs_day', '2026-11-25');
+      local = TestBed.runInInjectionContext(() => new RoutineStore());
+      await local.init();
+      local.savePlan(['mon', 'wed', 'fri']);
+    });
+
+    afterEach(() => jasmine.clock().uninstall());
+
+    function seal(day: 'mon' | 'wed' | 'fri', date: Date): void {
+      local.addExercise(day, 'piernas-prensa', 1);
+      local.saveSets(day, 'piernas-prensa', [{ reps: 10, kg: 70, done: true }]);
+      local.finishDay(day, date);
+    }
+
+    it('returns today when today belongs to the plan', () => {
+      expect(local.availableDay()).toBe('wed');
+    });
+
+    it('offers the previous planned day when today has no routine', () => {
+      jasmine.clock().mockDate(new Date(2026, 10, 26, 9, 0, 0)); // jueves
+
+      expect(local.availableDay()).toBe('wed');
+    });
+
+    it('offers the next planned day when the previous one is already sealed', () => {
+      seal('wed', new Date(2026, 10, 25));
+
+      jasmine.clock().mockDate(new Date(2026, 10, 26, 9, 0, 0)); // jueves
+
+      expect(local.availableDay()).toBe('fri');
+    });
+
+    it('returns nothing when the whole plan is sealed', () => {
+      seal('mon', new Date(2026, 10, 23));
+      seal('wed', new Date(2026, 10, 25));
+      seal('fri', new Date(2026, 10, 27));
+
+      jasmine.clock().mockDate(new Date(2026, 10, 29, 9, 0, 0)); // domingo
+
+      expect(local.availableDay()).toBeNull();
+    });
+
+    it('does not offer a second routine once one was trained today', () => {
+      jasmine.clock().mockDate(new Date(2026, 10, 26, 9, 0, 0)); // jueves
+      local.syncToday();
+      seal('wed', new Date(2026, 10, 26));
+
+      expect(local.availableDay()).toBeNull();
+    });
+  });
+
+  it('updates the sealed session when a series is unchecked and the day is finished again', () => {
+    store.savePlan(['wed']);
+    store.addExercise('wed', 'piernas-prensa', 2);
+    store.saveSets('wed', 'piernas-prensa', [
+      { reps: 12, kg: 80, done: true },
+      { reps: 10, kg: 85, done: true },
+    ]);
+    const today = new Date();
+    store.finishDay('wed', today);
+    expect(store.sessions()[0].exercises[0].sets[1].done).toBeTrue();
+
+    store.saveSets('wed', 'piernas-prensa', [
+      { reps: 12, kg: 80, done: true },
+      { reps: 10, kg: 85, done: false },
+    ]);
+    store.finishDay('wed', today);
+
+    expect(store.sessions()[0].exercises[0].sets[1].done).toBeFalse();
+  });
+
+  it('withdraws the sealed session when every series is unchecked', () => {
+    store.savePlan(['wed']);
+    store.addExercise('wed', 'piernas-prensa', 2);
+    const today = new Date();
+    store.saveSets('wed', 'piernas-prensa', [
+      { reps: 12, kg: 80, done: true },
+      { reps: 10, kg: 85, done: true },
+    ]);
+    store.finishDay('wed', today);
+    expect(store.sessions().length).toBe(1);
+
+    store.saveSets('wed', 'piernas-prensa', [
+      { reps: 12, kg: 80, done: false },
+      { reps: 10, kg: 85, done: false },
+    ]);
+    store.finishDay('wed', today);
+
+    expect(store.sessions().length).toBe(0);
+  });
+
   it('seeds a never-trained exercise with 10 reps and 20 kg', () => {
     store.savePlan(['tue']);
     store.addExercise('tue', 'piernas-sentadilla', 4);
@@ -109,6 +207,60 @@ describe('RoutineStore', () => {
       { reps: 12, kg: 30 },
     ]);
     expect(sets.every((entry) => !entry.done)).toBeTrue();
+  });
+
+  it('does not seal again when the calendar day changes', async () => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date(2026, 10, 25, 20, 0, 0)); // miércoles 25
+
+    await TestBed.inject(ROUTINE_REPOSITORY).setMeta('logs_week', '2026-11-23');
+    await TestBed.inject(ROUTINE_REPOSITORY).setMeta('logs_day', '2026-11-25');
+    const fresh = TestBed.runInInjectionContext(() => new RoutineStore());
+    await fresh.init();
+
+    fresh.savePlan(['wed']);
+    fresh.addExercise('wed', 'piernas-prensa', 1);
+    fresh.saveSets('wed', 'piernas-prensa', [{ reps: 12, kg: 80, done: true }]);
+    fresh.finishDay('wed');
+
+    // Al día siguiente se vuelve a pulsar "Terminar día" sobre el mismo día.
+    jasmine.clock().mockDate(new Date(2026, 10, 26, 9, 0, 0));
+    fresh.finishDay('wed');
+
+    const sessions = fresh.sessions();
+    jasmine.clock().uninstall();
+
+    expect(sessions.length).toBe(1);
+    expect(sessions[0].date).toBe('2026-11-25');
+  });
+
+  it('resets the active log when the day changes and starts the routine again', async () => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date(2026, 10, 25, 20, 0, 0));
+
+    await TestBed.inject(ROUTINE_REPOSITORY).setMeta('logs_week', '2026-11-23');
+    await TestBed.inject(ROUTINE_REPOSITORY).setMeta('logs_day', '2026-11-25');
+    const fresh = TestBed.runInInjectionContext(() => new RoutineStore());
+    await fresh.init();
+
+    fresh.savePlan(['wed']);
+    fresh.addExercise('wed', 'piernas-prensa', 1);
+    fresh.saveSets('wed', 'piernas-prensa', [{ reps: 12, kg: 80, done: true }]);
+    fresh.finishDay('wed');
+
+    // Hoy el registro sigue a la vista.
+    expect(fresh.setsFor('wed', 'piernas-prensa')[0].done).toBeTrue();
+
+    // Al día siguiente la rutina del miércoles arranca de cero.
+    jasmine.clock().mockDate(new Date(2026, 10, 26, 9, 0, 0));
+    fresh.syncToday();
+
+    const sets = fresh.setsFor('wed', 'piernas-prensa');
+    jasmine.clock().uninstall();
+
+    expect(sets.length).toBe(1);
+    expect(sets[0].done).toBeFalse();
+    expect(sets[0].kg).toBe(80);
   });
 
   it('seeds a new workout with the series of the last finished session', async () => {

@@ -32,25 +32,25 @@ describe('TrainComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Todavía no hay rutina');
   });
 
-  it('preselects a configured day and starts it', async () => {
+  it('turns on the day that can be trained today and only that one', async () => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date(2026, 10, 16, 10, 0, 0)); // lunes 16
+
     store.savePlan(['mon', 'wed']);
-    store.addExercise('mon', 'core-plancha');
     fixture = TestBed.createComponent(TrainComponent);
     fixture.detectChanges();
 
-    const selected = fixture.nativeElement.querySelector('.day-row--on');
-    expect(selected).not.toBeNull();
-    expect(fixture.nativeElement.querySelectorAll('.day-row').length).toBe(2);
-    expect(selected.textContent).toContain(store.defaultDay() === 'mon' ? 'LUNES' : 'MIÉRCOLES');
+    const rows = [...fixture.nativeElement.querySelectorAll('.day-row')] as HTMLButtonElement[];
+    const monday = rows.find((row) => row.textContent?.includes('LUNES')) as HTMLButtonElement;
+    const wednesday = rows.find((row) => row.textContent?.includes('MIÉRCOLES')) as HTMLButtonElement;
 
-    const monday = [...fixture.nativeElement.querySelectorAll('.day-row')].find(
-      (element: HTMLElement) => element.textContent?.includes('LUNES'),
-    ) as HTMLButtonElement;
-    monday.click();
-    fixture.detectChanges();
+    expect(monday.disabled).toBeFalse();
+    expect(wednesday.disabled).toBeTrue();
+    expect(fixture.nativeElement.querySelector('.day-row--on')?.textContent).toContain('LUNES');
 
     fixture.nativeElement.querySelector('.sticky-actions button').click();
 
+    jasmine.clock().uninstall();
     expect(navigate).toHaveBeenCalledWith(['/entrenar', 'mon']);
   });
 });
