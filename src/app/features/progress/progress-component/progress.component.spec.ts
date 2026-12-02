@@ -10,6 +10,17 @@ describe('ProgressComponent', () => {
   let fixture: ComponentFixture<ProgressComponent>;
   let store: RoutineStore;
 
+  // La pantalla arranca en la semana de hoy: se fija el reloj para que los
+  // días de los tests caigan siempre en esa semana.
+  beforeEach(() => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date(2026, 10, 17, 10, 0, 0));
+  });
+
+  afterEach(() => {
+    jasmine.clock().uninstall();
+  });
+
   beforeEach(async () => {
     TestBed.configureTestingModule({
       imports: [ProgressComponent],
