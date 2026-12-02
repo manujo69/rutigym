@@ -608,7 +608,6 @@ export class RoutineStore {
         offset: 2,
         exercises: [
           ['piernas-prensa', 14, 95],
-          ['piernas-peso-muerto', 10, 60],
           ['piernas-curl-femoral', 12, 40],
         ],
       },

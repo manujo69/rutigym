@@ -101,13 +101,6 @@ export const EXERCISES: readonly Exercise[] = [
     muscles: ['cuadriceps', 'gluteos'],
   },
   {
-    id: 'piernas-peso-muerto',
-    name: 'Peso muerto rumano',
-    group: 'PIERNAS',
-    image: '/exercises/mat-dumbbell.webp',
-    muscles: ['isquiotibiales', 'gluteos', 'lumbares'],
-  },
-  {
     id: 'piernas-extension',
     name: 'Extensión de cuádriceps',
     group: 'PIERNAS',
@@ -498,7 +491,7 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'piernas-peso-muerto-barra',
     name: 'Levantamiento de peso muerto',
     group: 'PIERNAS',
-    image: '/exercises/mat-dumbbell.webp',
+    image: '/exercises/piernas-peso-muerto-barra.webp',
     muscles: ['isquiotibiales', 'gluteos', 'lumbares'],
   },
   {
@@ -601,7 +594,7 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'core-giro-ruso',
     name: 'Giro ruso',
     group: 'CORE',
-    image: '/exercises/mat-dumbbell.webp',
+    image: '/exercises/core-giro-ruso.webp',
     muscles: ['oblicuos', 'abdominales'],
   },
   {
