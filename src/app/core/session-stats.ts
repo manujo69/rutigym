@@ -52,7 +52,7 @@ export interface ExerciseHistoryEntry {
   readonly sessionId: string;
   readonly date: string;
   readonly sets: readonly HistorySet[];
-  /** Serie con el mejor 1 RM, en base 1. */
+  /** Serie con el mejor 1 RM, en base 1 sobre las series realizadas. */
   readonly bestIndex: number;
   readonly bestRm: number;
   readonly volume: number;
@@ -69,7 +69,10 @@ export function exerciseHistory(
     .map((session) => {
       const exercise = session.exercises.find((item) => item.exerciseId === exerciseId);
       const sets = exercise ? performed(exercise.sets) : [];
-      const best = bestSetIndex(exercise?.sets ?? []);
+      // El índice y el 1 RM se calculan sobre las mismas series que se muestran:
+      // mezclar la lista cruda con la filtrada desalinea las posiciones en cuanto
+      // hay una serie salteada o sin peso antes de la mejor.
+      const best = bestSetIndex(sets);
       return {
         sessionId: session.id,
         date: session.date,

@@ -69,6 +69,23 @@ describe('session-stats', () => {
     expect(history[1].volume).toBe(1265);
   });
 
+  it('numbers the best set among the performed ones when a warm-up has no weight', () => {
+    const withWarmup = session('c', '2026-11-20', [
+      ['jalon', [
+        [10, 0, true],
+        [12, 30, true],
+        [8, 40, true],
+      ]],
+    ]);
+
+    const [entry] = exerciseHistory([withWarmup], 'jalon');
+
+    expect(entry.sets.length).toBe(2);
+    expect(entry.bestIndex).toBe(2);
+    expect(entry.bestRm).toBeCloseTo(50.67, 1);
+    expect(entry.sets[entry.bestIndex - 1].kg).toBe(40);
+  });
+
   it('marks a record only when a previous record exists to beat', () => {
     const badges = sessionRecords(second, [first]);
 
