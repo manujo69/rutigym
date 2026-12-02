@@ -5,7 +5,7 @@ import {
   provideBrowserGlobalErrorListeners,
   provideZoneChangeDetection,
 } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 
 import { routes } from './app.routes';
 import { ROUTINE_REPOSITORY } from './core/data/routine.repository';
@@ -16,7 +16,12 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes, withComponentInputBinding()),
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      // Cada pantalla arranca arriba: sin esto el scroll de la anterior se arrastra.
+      withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
+    ),
     { provide: ROUTINE_REPOSITORY, useClass: SqliteRoutineRepository },
     // Hydrates the store from SQLite before the first render.
     provideAppInitializer(() => inject(RoutineStore).init()),
