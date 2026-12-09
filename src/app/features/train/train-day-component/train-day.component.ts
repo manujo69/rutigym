@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { exerciseById } from '../../../core/exercise-catalog';
@@ -31,7 +24,7 @@ interface ExerciseSection {
   templateUrl: './train-day.component.html',
   styleUrl: './train-day.component.scss',
 })
-export class TrainDayComponent implements OnInit {
+export class TrainDayComponent {
   protected readonly store = inject(RoutineStore);
   private readonly router = inject(Router);
 
@@ -76,10 +69,6 @@ export class TrainDayComponent implements OnInit {
     const key = this.dayKey();
     return key ? this.store.routinesFor(key).length : 0;
   });
-
-  ngOnInit(): void {
-    this.store.syncToday();
-  }
 
   /** Primer ejercicio con series pendientes; si están todas, el primero de la rutina. */
   protected readonly continueId = computed<string | null>(() => {

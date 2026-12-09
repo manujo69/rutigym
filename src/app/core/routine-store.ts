@@ -43,8 +43,6 @@ const LEGACY_SESSIONS_KEY = 'rutigym.sessions.v1';
 const LEGACY_DEMO_KEY = 'rutigym.demo-seeded.v1';
 const LEGACY_MIGRATED_META = 'legacy_migrated';
 const DEMO_SEEDED_META = 'demo_seeded';
-const LOGS_WEEK_META = 'logs_week';
-const LOGS_DAY_META = 'logs_day';
 
 type LastValues = Readonly<Record<string, ExerciseValues>>;
 type LastSets = Readonly<Record<string, readonly SetEntry[]>>;
@@ -103,8 +101,6 @@ export class RoutineStore {
   private readonly sessionsState = signal<readonly WorkoutSession[]>([]);
   private readonly draftDaysState = signal<readonly DayKey[] | null>(null);
   private readonly demoSeededState = signal(false);
-  private logsWeek: string | null = null;
-  private logsDay: string | null = null;
   private initialized = false;
 
   readonly plan = this.planState.asReadonly();
@@ -145,13 +141,7 @@ export class RoutineStore {
     }
 
     this.loadState(snapshot);
-    this.resetStaleLogs();
     this.initialized = true;
-  }
-
-  /** Cierra el día anterior si la app quedó abierta más allá de la medianoche. */
-  syncToday(): void {
-    this.resetStaleLogs();
   }
 
   setDraftDays(days: readonly DayKey[] | null): void {
@@ -544,14 +534,11 @@ export class RoutineStore {
   });
 
   /**
-   * Snapshots the completed series of that day as a dated session. The series stay in the active
-   * log so the day keeps showing what was done this week; they are cleared when the week changes.
-   * A day without any completed series records nothing.
+   * Sella las series hechas de ese día como una sesión fechada y vacía su registro:
+   * la rutina queda terminada en el historial y la próxima vez empieza de cero.
+   * Un día sin series hechas no registra nada y, si ya estaba sellado, lo retira.
    */
   finishDay(day: DayKey, reference: Date = new Date()): void {
-    // Lo pendiente de días anteriores se sella antes de registrar lo de hoy.
-    this.resetStaleLogs();
-
     const date = toIsoDate(reference);
     const session = this.snapshotDay(day, date);
     if (!session) {
@@ -567,6 +554,16 @@ export class RoutineStore {
       ...this.sessionsState().filter((item) => item.id !== session.id),
       session,
     ]);
+
+    this.clearDayLogs(day);
+  }
+
+  /** Borra el registro activo de un día, en memoria y en SQLite. */
+  private clearDayLogs(day: DayKey): void {
+    const logs = { ...this.logsState() };
+    delete logs[day];
+    this.logsState.set(logs);
+    this.persist(() => this.repository.deleteDayLogs(day));
   }
 
   /** The seven days of the week that contains `reference`, with their state. */
@@ -692,8 +689,6 @@ export class RoutineStore {
     this.lastValuesState.set(snapshot.lastValues);
     this.sessionsState.set(snapshot.sessions);
     this.demoSeededState.set(snapshot.meta[DEMO_SEEDED_META] === '1');
-    this.logsWeek = snapshot.meta[LOGS_WEEK_META] ?? null;
-    this.logsDay = snapshot.meta[LOGS_DAY_META] ?? null;
   }
 
   private isBlank(snapshot: RoutineSnapshot): boolean {
@@ -763,54 +758,6 @@ export class RoutineStore {
       .filter((item) => item.sets.some((set) => set.done));
 
     return exercises.length > 0 ? { id: `${date}-${day}`, date, day, exercises } : null;
-  }
-
-  /**
-   * Cierra los registros activos cuando cambió la semana o el día. Lo que quedó
-   * pendiente se sella con la fecha en que se hizo y el registro se vacía, así
-   * mañana la rutina empieza de cero en vez de arrastrar las series de hoy.
-   */
-  private resetStaleLogs(reference: Date = new Date()): void {
-    const monday = toIsoDate(startOfWeek(reference));
-    const today = toIsoDate(reference);
-    if (this.logsWeek === monday && this.logsDay === today) {
-      return;
-    }
-
-    const previousWeek = this.logsWeek;
-    const previousDay = this.logsDay;
-    const weekChanged = previousWeek !== monday;
-
-    this.logsWeek = monday;
-    this.logsDay = today;
-    this.persist(() => this.repository.setMeta(LOGS_WEEK_META, monday));
-    this.persist(() => this.repository.setMeta(LOGS_DAY_META, today));
-
-    // Sin semana o día previos conocidos (primera ejecución tras actualizar) no se borra nada.
-    if (!previousWeek || !previousDay) {
-      return;
-    }
-
-    const weekStart = new Date(`${previousWeek}T00:00:00`);
-    const pending = DAY_ORDER.map((day) => {
-      const date = weekChanged
-        ? toIsoDate(addDays(weekStart, DAY_ORDER.indexOf(day)))
-        : previousDay;
-      return this.snapshotDay(day, date);
-    }).filter((session): session is WorkoutSession => session !== null);
-
-    if (pending.length > 0) {
-      const ids = new Set(pending.map((session) => session.id));
-      this.persistSessions([
-        ...this.sessionsState().filter((session) => !ids.has(session.id)),
-        ...pending,
-      ]);
-    }
-
-    this.logsState.set({});
-    for (const day of DAY_ORDER) {
-      this.persist(() => this.repository.deleteDayLogs(day));
-    }
   }
 
   private persistSessions(sessions: readonly WorkoutSession[]): void {

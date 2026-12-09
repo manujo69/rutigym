@@ -162,58 +162,36 @@ describe('RoutineStore', () => {
     expect(sets.every((entry) => !entry.done)).toBeTrue();
   });
 
-  it('does not seal again when the calendar day changes', async () => {
+  it('continues a routine the next day and seals it as one session', async () => {
     jasmine.clock().install();
     jasmine.clock().mockDate(new Date(2026, 10, 25, 20, 0, 0)); // miércoles 25
 
-    await TestBed.inject(ROUTINE_REPOSITORY).setMeta('logs_week', '2026-11-23');
-    await TestBed.inject(ROUTINE_REPOSITORY).setMeta('logs_day', '2026-11-25');
     const fresh = TestBed.runInInjectionContext(() => new RoutineStore());
     await fresh.init();
-
     fresh.savePlan(['wed']);
-    fresh.addExercise('wed', 'piernas-prensa', 1);
-    fresh.saveSets('wed', 'piernas-prensa', [{ reps: 12, kg: 80, done: true }]);
-    fresh.finishDay('wed');
+    fresh.addExercise('wed', 'piernas-prensa', 2);
+    fresh.saveSets('wed', 'piernas-prensa', [
+      { reps: 12, kg: 80, done: true },
+      { reps: 10, kg: 80, done: false },
+    ]);
 
-    // Al día siguiente se vuelve a pulsar "Terminar día" sobre el mismo día.
-    jasmine.clock().mockDate(new Date(2026, 10, 26, 9, 0, 0));
+    // Dos días después continúa la misma rutina y la termina.
+    jasmine.clock().mockDate(new Date(2026, 10, 27, 9, 0, 0));
+    fresh.saveSets('wed', 'piernas-prensa', [
+      { reps: 12, kg: 80, done: true },
+      { reps: 10, kg: 85, done: true },
+    ]);
     fresh.finishDay('wed');
 
     const sessions = fresh.sessions();
+    const after = fresh.setsFor('wed', 'piernas-prensa');
     jasmine.clock().uninstall();
 
     expect(sessions.length).toBe(1);
-    expect(sessions[0].date).toBe('2026-11-25');
-  });
-
-  it('resets the active log when the day changes and starts the routine again', async () => {
-    jasmine.clock().install();
-    jasmine.clock().mockDate(new Date(2026, 10, 25, 20, 0, 0));
-
-    await TestBed.inject(ROUTINE_REPOSITORY).setMeta('logs_week', '2026-11-23');
-    await TestBed.inject(ROUTINE_REPOSITORY).setMeta('logs_day', '2026-11-25');
-    const fresh = TestBed.runInInjectionContext(() => new RoutineStore());
-    await fresh.init();
-
-    fresh.savePlan(['wed']);
-    fresh.addExercise('wed', 'piernas-prensa', 1);
-    fresh.saveSets('wed', 'piernas-prensa', [{ reps: 12, kg: 80, done: true }]);
-    fresh.finishDay('wed');
-
-    // Hoy el registro sigue a la vista.
-    expect(fresh.setsFor('wed', 'piernas-prensa')[0].done).toBeTrue();
-
-    // Al día siguiente la rutina del miércoles arranca de cero.
-    jasmine.clock().mockDate(new Date(2026, 10, 26, 9, 0, 0));
-    fresh.syncToday();
-
-    const sets = fresh.setsFor('wed', 'piernas-prensa');
-    jasmine.clock().uninstall();
-
-    expect(sets.length).toBe(1);
-    expect(sets[0].done).toBeFalse();
-    expect(sets[0].kg).toBe(80);
+    expect(sessions[0].date).toBe('2026-11-27');
+    expect(sessions[0].exercises[0].sets.every((set) => set.done)).toBeTrue();
+    expect(after.every((set) => !set.done)).toBeTrue();
+    expect(after.map((set) => set.kg)).toEqual([80, 85]);
   });
 
   it('seeds a new workout with the series of the last finished session', async () => {
@@ -462,7 +440,7 @@ describe('RoutineStore', () => {
       expect(store.sessions()).toEqual([]);
     });
 
-    it('keeps the active log after finishing the day', () => {
+    it('clears the finished day and keeps the other one intact', () => {
       store.savePlan(['mon', 'wed']);
       store.addExercise('mon', 'core-plancha', 1);
       store.addExercise('wed', 'piernas-prensa', 1);
@@ -471,24 +449,34 @@ describe('RoutineStore', () => {
 
       store.finishDay('wed', wednesday);
 
-      expect(store.setsFor('wed', 'piernas-prensa')[0]).toEqual({ reps: 10, kg: 70, done: true });
+      expect(store.setsFor('wed', 'piernas-prensa')[0]).toEqual({ reps: 10, kg: 70, done: false });
       expect(store.setsFor('mon', 'core-plancha').some((entry) => entry.done)).toBeTrue();
     });
 
-    it('clears the active logs when the calendar moves to another week', async () => {
-      store.savePlan(['mon', 'wed']);
-      store.addExercise('wed', 'piernas-prensa', 1);
-      store.saveSets('wed', 'piernas-prensa', [{ reps: 10, kg: 70, done: true }]);
+    it('keeps a half-done routine across days until it is finished', async () => {
+      jasmine.clock().install();
+      jasmine.clock().mockDate(new Date(2026, 10, 25, 20, 0, 0));
 
-      const repository = TestBed.inject(ROUTINE_REPOSITORY);
-      await repository.setMeta('logs_week', '2026-10-26');
+      const fresh = TestBed.runInInjectionContext(() => new RoutineStore());
+      await fresh.init();
+      fresh.savePlan(['wed']);
+      fresh.addExercise('wed', 'piernas-prensa', 3);
+      fresh.saveSets('wed', 'piernas-prensa', [
+        { reps: 12, kg: 80, done: true },
+        { reps: 10, kg: 80, done: false },
+        { reps: 10, kg: 80, done: false },
+      ]);
+
+      jasmine.clock().mockDate(new Date(2026, 10, 27, 9, 0, 0));
 
       const reloaded = TestBed.runInInjectionContext(() => new RoutineStore());
       await reloaded.init();
+      const sets = reloaded.setsFor('wed', 'piernas-prensa');
+      jasmine.clock().uninstall();
 
-      expect(reloaded.setsFor('wed', 'piernas-prensa')[0].done).toBeFalse();
-      expect(reloaded.setsFor('wed', 'piernas-prensa')[0].kg).toBe(70);
-      expect(reloaded.sessions().some((session) => session.date === '2026-10-28')).toBeTrue();
+      expect(sets[0].done).toBeTrue();
+      expect(sets[1].done).toBeFalse();
+      expect(reloaded.sessions().length).toBe(0);
     });
 
     it('marks completed, planned and rest days of the current week', () => {
