@@ -83,102 +83,68 @@ describe('RoutineStore', () => {
     expect(ids(reloaded.routinesFor('fri'))).toEqual(['piernas-prensa']);
   });
 
-  describe('availableDay', () => {
-    let local: RoutineStore;
+  it('knows when a day has recorded series and clears them', () => {
+    store.savePlan(['mon']);
+    store.addExercise('mon', 'core-plancha', 2);
 
-    beforeEach(async () => {
-      jasmine.clock().install();
-      jasmine.clock().mockDate(new Date(2026, 10, 25, 18, 0, 0)); // miércoles 25
-      await TestBed.inject(ROUTINE_REPOSITORY).setMeta('logs_week', '2026-11-23');
-      await TestBed.inject(ROUTINE_REPOSITORY).setMeta('logs_day', '2026-11-25');
-      local = TestBed.runInInjectionContext(() => new RoutineStore());
-      await local.init();
-      local.savePlan(['mon', 'wed', 'fri']);
-    });
+    expect(store.hasLog('mon')).toBeFalse();
 
-    afterEach(() => jasmine.clock().uninstall());
+    store.saveSets('mon', 'core-plancha', [{ reps: 10, kg: 20, done: true }]);
+    expect(store.hasLog('mon')).toBeTrue();
 
-    function seal(day: 'mon' | 'wed' | 'fri', date: Date): void {
-      local.addExercise(day, 'piernas-prensa', 1);
-      local.saveSets(day, 'piernas-prensa', [{ reps: 10, kg: 70, done: true }]);
-      local.finishDay(day, date);
-    }
-
-    it('returns today when today belongs to the plan', () => {
-      expect(local.availableDay()).toBe('wed');
-    });
-
-    it('offers the previous planned day when today has no routine', () => {
-      jasmine.clock().mockDate(new Date(2026, 10, 26, 9, 0, 0)); // jueves
-
-      expect(local.availableDay()).toBe('wed');
-    });
-
-    it('offers the next planned day when the previous one is already sealed', () => {
-      seal('wed', new Date(2026, 10, 25));
-
-      jasmine.clock().mockDate(new Date(2026, 10, 26, 9, 0, 0)); // jueves
-
-      expect(local.availableDay()).toBe('fri');
-    });
-
-    it('returns nothing when the whole plan is sealed', () => {
-      seal('mon', new Date(2026, 10, 23));
-      seal('wed', new Date(2026, 10, 25));
-      seal('fri', new Date(2026, 10, 27));
-
-      jasmine.clock().mockDate(new Date(2026, 10, 29, 9, 0, 0)); // domingo
-
-      expect(local.availableDay()).toBeNull();
-    });
-
-    it('does not offer a second routine once one was trained today', () => {
-      jasmine.clock().mockDate(new Date(2026, 10, 26, 9, 0, 0)); // jueves
-      local.syncToday();
-      seal('wed', new Date(2026, 10, 26));
-
-      expect(local.availableDay()).toBeNull();
-    });
+    store.clearLog('mon');
+    expect(store.hasLog('mon')).toBeFalse();
   });
 
-  it('updates the sealed session when a series is unchecked and the day is finished again', () => {
-    store.savePlan(['wed']);
-    store.addExercise('wed', 'piernas-prensa', 2);
-    store.saveSets('wed', 'piernas-prensa', [
-      { reps: 12, kg: 80, done: true },
-      { reps: 10, kg: 85, done: true },
-    ]);
-    const today = new Date();
-    store.finishDay('wed', today);
-    expect(store.sessions()[0].exercises[0].sets[1].done).toBeTrue();
+  it('names each routine after its day and lets it be renamed', () => {
+    store.savePlan(['mon']);
+    store.addExercise('mon', 'core-plancha');
 
-    store.saveSets('wed', 'piernas-prensa', [
-      { reps: 12, kg: 80, done: true },
-      { reps: 10, kg: 85, done: false },
-    ]);
-    store.finishDay('wed', today);
+    expect(store.routineName('mon')).toBe('RUTINA LUNES');
 
-    expect(store.sessions()[0].exercises[0].sets[1].done).toBeFalse();
+    store.setRoutineName('mon', '  Pecho y tríceps ');
+    expect(store.routineName('mon')).toBe('Pecho y tríceps');
+    expect(store.customRoutineName('mon')).toBe('Pecho y tríceps');
+
+    store.setRoutineName('mon', '   ');
+    expect(store.routineName('mon')).toBe('RUTINA LUNES');
+    expect(store.customRoutineName('mon')).toBeNull();
   });
 
-  it('withdraws the sealed session when every series is unchecked', () => {
-    store.savePlan(['wed']);
-    store.addExercise('wed', 'piernas-prensa', 2);
-    const today = new Date();
-    store.saveSets('wed', 'piernas-prensa', [
-      { reps: 12, kg: 80, done: true },
-      { reps: 10, kg: 85, done: true },
-    ]);
-    store.finishDay('wed', today);
-    expect(store.sessions().length).toBe(1);
+  it('keeps the routine name across store instances', async () => {
+    store.savePlan(['mon']);
+    store.setRoutineName('mon', 'Empuje');
 
-    store.saveSets('wed', 'piernas-prensa', [
-      { reps: 12, kg: 80, done: false },
-      { reps: 10, kg: 85, done: false },
-    ]);
-    store.finishDay('wed', today);
+    const reloaded = TestBed.runInInjectionContext(() => new RoutineStore());
+    await reloaded.init();
 
-    expect(store.sessions().length).toBe(0);
+    expect(reloaded.routineName('mon')).toBe('Empuje');
+  });
+
+  it('deduces the routine type and lets it be edited', () => {
+    store.savePlan(['mon']);
+    store.addExercise('mon', 'core-plancha');
+
+    expect(store.routineType('mon')).toBe('CORE');
+
+    store.setRoutineType('mon', '  Empuje ');
+    expect(store.routineType('mon')).toBe('Empuje');
+    expect(store.weekOverview(new Date(2026, 10, 16))[0].label).toBe('Empuje');
+
+    store.setRoutineType('mon', '');
+    expect(store.routineType('mon')).toBe('CORE');
+    expect(store.customRoutineType('mon')).toBeNull();
+  });
+
+  it('shows FULL BODY when the routine mixes groups and Descanso outside the plan', () => {
+    store.savePlan(['mon', 'wed']);
+    store.addExercise('mon', 'core-plancha');
+    store.addExercise('mon', 'piernas-prensa');
+
+    const week = store.weekOverview(new Date(2026, 10, 16)); // lunes 16
+
+    expect(week[0].label).toBe('FULL BODY');
+    expect(week[1].label).toBe('Descanso');
   });
 
   it('seeds a never-trained exercise with 10 reps and 20 kg', () => {

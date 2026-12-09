@@ -10,7 +10,7 @@
 
   @if (store.hasPlan()) {
     <div class="train__head">
-      <h2 class="section-title">{{ hint() }}</h2>
+      <h2 class="section-title">Elige tu día</h2>
       <p class="muted">Tu plan: {{ store.daysLabel() }}</p>
     </div>
 
@@ -19,11 +19,9 @@
         <button
           type="button"
           class="day-row"
-          [class.day-row--on]="available() === selection.day"
-          [class.day-row--locked]="available() !== selection.day"
-          [attr.aria-pressed]="available() === selection.day"
-          [disabled]="available() !== selection.day"
-          (click)="start()"
+          [class.day-row--on]="selected() === selection.day"
+          [attr.aria-pressed]="selected() === selection.day"
+          (click)="pick(selection.day)"
         >
           <span class="day-row__letter">{{ labels[selection.day].letter }}</span>
           <span class="day-row__body">
@@ -46,10 +44,26 @@
     </div>
 
     <div class="sticky-actions">
-      <button type="button" class="btn btn--primary" [disabled]="!available()" (click)="start()">
+      <button type="button" class="btn btn--primary" [disabled]="!selected()" (click)="start()">
         Empezar
       </button>
     </div>
+
+    @if (pendingDay(); as pending) {
+      <div class="veil" (click)="cancelChange()"></div>
+      <section class="sheet" role="dialog" aria-modal="true" aria-label="Cambiar de día">
+        <span class="handle"></span>
+        <h2 class="sheet__title">¿Cambiar a {{ store.routineName(pending) }}?</h2>
+        <p class="sheet__text">
+          Vas a perder las series que llevas registradas en
+          {{ selected() ? store.routineName(selected()!) : 'este día' }}.
+        </p>
+        <div class="sheet__actions">
+          <button type="button" class="btn btn--danger" (click)="confirmChange()">Cambiar de día</button>
+          <button type="button" class="btn btn--ghost" (click)="cancelChange()">Cancelar</button>
+        </div>
+      </section>
+    }
   } @else {
     <div class="empty-state">
       <p class="empty-state__title">Todavía no hay rutina</p>

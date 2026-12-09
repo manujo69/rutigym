@@ -16,6 +16,8 @@ import {
   SessionExercise,
   SessionLogs,
   SetEntry,
+  RoutineNames,
+  RoutineTypes,
   TrainingPlan,
   WeekDay,
   WorkoutSession,
@@ -23,9 +25,9 @@ import {
   clampKg,
   clampReps,
   clampSeries,
+  defaultRoutineName,
   dayKeyFromJsDay,
   formatDays,
-  parseIsoDate,
   sortDays,
   startOfWeek,
   toIsoDate,
@@ -223,7 +225,13 @@ export class RoutineStore {
       routines[day] ??= [];
     }
 
-    const plan: TrainingPlan = { days: keep, routines, updatedAt: new Date().toISOString() };
+    const plan: TrainingPlan = {
+      days: keep,
+      routines,
+      names: previous?.names ?? {},
+      types: previous?.types ?? {},
+      updatedAt: new Date().toISOString(),
+    };
     this.planState.set(plan);
     this.draftDaysState.set(null);
     this.persist(() => this.repository.savePlan(plan.days, plan.routines));
@@ -241,6 +249,8 @@ export class RoutineStore {
     return serializeBackup({
       days: plan?.days ?? [],
       routines: plan?.routines ?? {},
+      names: plan?.names ?? {},
+      types: plan?.types ?? {},
       logs: this.logsState(),
       lastValues: this.lastValuesState(),
       sessions: this.sessionsState(),
@@ -254,8 +264,8 @@ export class RoutineStore {
       return parsed;
     }
 
-    const { days, routines, logs, lastValues, sessions } = parsed.backup;
-    this.planState.set({ days, routines, updatedAt: new Date().toISOString() });
+    const { days, routines, names, types, logs, lastValues, sessions } = parsed.backup;
+    this.planState.set({ days, routines, names, types, updatedAt: new Date().toISOString() });
     this.logsState.set(logs);
     this.lastValuesState.set(lastValues);
     this.sessionsState.set(sessions);
@@ -263,6 +273,10 @@ export class RoutineStore {
 
     try {
       await this.repository.savePlan(days, routines as RoutineMap);
+      for (const day of DAY_ORDER) {
+        await this.repository.saveRoutineName(day, names?.[day] ?? '');
+        await this.repository.saveRoutineType(day, types?.[day] ?? '');
+      }
       for (const day of DAY_ORDER) {
         await this.repository.deleteDayLogs(day);
       }
@@ -421,7 +435,7 @@ export class RoutineStore {
       const progress = this.dayProgressFor(day);
       return {
         day,
-        label: formatDays([day]),
+        label: this.routineName(day),
         exercises: this.routinesFor(day).length,
         totalSeries: progress.total,
         doneSeries: progress.done,
@@ -429,46 +443,76 @@ export class RoutineStore {
     });
   }
 
-  /**
-   * Día que se puede entrenar hoy. Si hoy está en el plan, es ese. Si hoy no
-   * tiene rutina, el día planificado anterior que siga abierto y, cuando ya
-   * está cerrado, el siguiente. Una sola rutina por día.
-   */
-  availableDay(): DayKey | null {
-    const today = todayKey();
-    const plan = this.days();
-    if (plan.includes(today)) {
-      return today;
-    }
-    if (this.trainedToday()) {
-      return null;
-    }
-
-    const position = DAY_ORDER.indexOf(today);
-    const before = [...plan].filter((day) => DAY_ORDER.indexOf(day) < position).pop();
-    if (before && !this.isSealedThisWeek(before)) {
-      return before;
-    }
-    const after = plan.find((day) => DAY_ORDER.indexOf(day) > position);
-    if (after && !this.isSealedThisWeek(after)) {
-      return after;
-    }
-    return null;
+  /** Nombre visible de la rutina: el editado o `Rutina Lunes`. */
+  routineName(day: DayKey): string {
+    const custom = this.planState()?.names?.[day]?.trim();
+    return custom || defaultRoutineName(day);
   }
 
-  /** Ya hay una sesión sellada con la fecha de hoy. */
-  trainedToday(): boolean {
-    const today = toIsoDate(new Date());
-    return this.sessionsState().some((session) => session.date === today);
+  /** Tipo de rutina: el editado o el que se deduce del contenido. */
+  routineType(day: DayKey): string {
+    const custom = this.planState()?.types?.[day]?.trim();
+    return custom || this.focusFor(day);
   }
 
-  /** El día ya tiene su sesión sellada en la semana en curso. */
-  isSealedThisWeek(day: DayKey): boolean {
-    const monday = toIsoDate(startOfWeek(new Date()));
-    return this.sessionsState().some(
-      (session) =>
-        session.day === day && toIsoDate(startOfWeek(parseIsoDate(session.date))) === monday,
-    );
+  /** Tipo editado, o null si se deduce del contenido. */
+  customRoutineType(day: DayKey): string | null {
+    const custom = this.planState()?.types?.[day]?.trim();
+    return custom || null;
+  }
+
+  /** Guarda el tipo de rutina; vacío vuelve al deducido. */
+  setRoutineType(day: DayKey, value: string): void {
+    const plan = this.planState();
+    if (!plan || !plan.days.includes(day)) {
+      return;
+    }
+    const label = value.trim().slice(0, 40);
+    const types: Record<string, string> = { ...(plan.types ?? {}) };
+    if (label) {
+      types[day] = label;
+    } else {
+      delete types[day];
+    }
+    this.planState.set({ ...plan, types, updatedAt: new Date().toISOString() });
+    this.persist(() => this.repository.saveRoutineType(day, label));
+  }
+
+  /** Nombre editado, o null si el día usa el de fábrica. */
+  customRoutineName(day: DayKey): string | null {
+    const custom = this.planState()?.names?.[day]?.trim();
+    return custom || null;
+  }
+
+  /** Guarda el nombre de la rutina; vacío vuelve al de fábrica. */
+  setRoutineName(day: DayKey, value: string): void {
+    const plan = this.planState();
+    if (!plan || !plan.days.includes(day)) {
+      return;
+    }
+    const name = value.trim().slice(0, 40);
+    const names: Record<string, string> = { ...(plan.names ?? {}) };
+    if (name) {
+      names[day] = name;
+    } else {
+      delete names[day];
+    }
+    this.planState.set({ ...plan, names, updatedAt: new Date().toISOString() });
+    this.persist(() => this.repository.saveRoutineName(day, name));
+  }
+
+  /** Hay series guardadas en ese día, aunque no estén marcadas como hechas. */
+  hasLog(day: DayKey): boolean {
+    const dayLogs = this.logsState()[day];
+    return dayLogs !== undefined && Object.keys(dayLogs).length > 0;
+  }
+
+  /** Borra el registro activo de un día, en memoria y en SQLite. */
+  clearLog(day: DayKey): void {
+    const logs = { ...this.logsState() };
+    delete logs[day];
+    this.logsState.set(logs);
+    this.persist(() => this.repository.deleteDayLogs(day));
   }
 
   /** Today when it belongs to the plan, otherwise the first configured day. */
@@ -551,7 +595,7 @@ export class RoutineStore {
         date,
         day,
         letter: DAY_LABELS[day].letter,
-        label: planned ? this.focusFor(day) : 'Descanso',
+        label: planned ? this.routineType(day) : 'Descanso',
         state: sessions.some((session) => session.date === date)
           ? 'done'
           : planned
@@ -652,6 +696,8 @@ export class RoutineStore {
         ? {
             days: snapshot.days,
             routines: snapshot.routines,
+            names: snapshot.names,
+            types: snapshot.types,
             updatedAt: new Date().toISOString(),
           }
         : null,

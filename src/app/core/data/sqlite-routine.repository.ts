@@ -19,6 +19,14 @@ import { SqliteService } from './sqlite.service';
 interface DayRow {
   day: string;
 }
+interface NameRow {
+  day: string;
+  name: string;
+}
+interface TypeRow {
+  day: string;
+  label: string;
+}
 interface RoutineRow {
   day: string;
   exercise_id: string;
@@ -72,9 +80,12 @@ export class SqliteRoutineRepository implements RoutineRepository {
   async load(): Promise<RoutineSnapshot> {
     const db = await this.sqlite.getConnection();
 
-    const [days, routines, logs, lastValues, sessions, sessionSets, meta] = await Promise.all([
+    const [days, routines, names, types, logs, lastValues, sessions, sessionSets, meta] =
+      await Promise.all([
       db.query('SELECT day FROM plan_day ORDER BY position'),
       db.query('SELECT day, exercise_id, series FROM routine_item ORDER BY day, position'),
+      db.query('SELECT day, name FROM routine_name'),
+      db.query('SELECT day, label FROM routine_type'),
       db.query(
         'SELECT day, exercise_id, reps, kg, done FROM set_log ORDER BY day, exercise_id, position',
       ),
@@ -97,6 +108,24 @@ export class SqliteRoutineRepository implements RoutineRepository {
         exerciseId: row.exercise_id,
         series: clampSeries(Number(row.series)),
       });
+    }
+
+    const namesByDay: Record<string, string> = {};
+    for (const row of (names.values ?? []) as NameRow[]) {
+      const day = asDay(row.day);
+      const name = String(row.name ?? '').trim();
+      if (day && name) {
+        namesByDay[day] = name;
+      }
+    }
+
+    const typesByDay: Record<string, string> = {};
+    for (const row of (types.values ?? []) as TypeRow[]) {
+      const day = asDay(row.day);
+      const label = String(row.label ?? '').trim();
+      if (day && label) {
+        typesByDay[day] = label;
+      }
     }
 
     const logsByDay: Record<string, Record<string, SetEntry[]>> = {};
@@ -165,6 +194,8 @@ export class SqliteRoutineRepository implements RoutineRepository {
           .filter((day): day is DayKey => !!day),
       ),
       routines: routineMap as RoutineMap,
+      names: namesByDay,
+      types: typesByDay,
       logs: logsByDay as SessionLogs,
       lastValues: valuesByExercise,
       sessions: workoutSessions,
@@ -192,6 +223,34 @@ export class SqliteRoutineRepository implements RoutineRepository {
     }
 
     return this.mutate(statements);
+  }
+
+  saveRoutineName(day: DayKey, name: string): Promise<void> {
+    const clean = name.trim();
+    if (!clean) {
+      return this.mutate([{ sql: 'DELETE FROM routine_name WHERE day = ?', values: [day] }]);
+    }
+    return this.mutate([
+      {
+        sql: `INSERT INTO routine_name (day, name) VALUES (?, ?)
+              ON CONFLICT(day) DO UPDATE SET name = excluded.name`,
+        values: [day, clean],
+      },
+    ]);
+  }
+
+  saveRoutineType(day: DayKey, label: string): Promise<void> {
+    const clean = label.trim();
+    if (!clean) {
+      return this.mutate([{ sql: 'DELETE FROM routine_type WHERE day = ?', values: [day] }]);
+    }
+    return this.mutate([
+      {
+        sql: `INSERT INTO routine_type (day, label) VALUES (?, ?)
+              ON CONFLICT(day) DO UPDATE SET label = excluded.label`,
+        values: [day, clean],
+      },
+    ]);
   }
 
   saveRoutine(day: DayKey, routine: readonly PlannedExercise[]): Promise<void> {
@@ -263,7 +322,12 @@ export class SqliteRoutineRepository implements RoutineRepository {
   }
 
   clearPlan(): Promise<void> {
-    return this.mutate([{ sql: 'DELETE FROM plan_day' }, { sql: 'DELETE FROM routine_item' }]);
+    return this.mutate([
+      { sql: 'DELETE FROM plan_day' },
+      { sql: 'DELETE FROM routine_item' },
+      { sql: 'DELETE FROM routine_name' },
+      { sql: 'DELETE FROM routine_type' },
+    ]);
   }
 
   setMeta(key: string, value: string): Promise<void> {

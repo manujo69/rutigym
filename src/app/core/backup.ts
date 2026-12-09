@@ -19,6 +19,10 @@ export interface RoutineBackup {
   readonly exportedAt: string;
   readonly days: readonly DayKey[];
   readonly routines: Readonly<Partial<Record<string, readonly PlannedExercise[]>>>;
+  /** Opcional: las copias anteriores a esta versión no lo traen. */
+  readonly names?: Readonly<Partial<Record<string, string>>>;
+  /** Opcional, igual que los nombres. */
+  readonly types?: Readonly<Partial<Record<string, string>>>;
   readonly logs: SessionLogs;
   readonly lastValues: Readonly<Record<string, ExerciseValues>>;
   readonly sessions: readonly WorkoutSession[];
@@ -31,6 +35,10 @@ export type ParsedBackup =
 interface BackupInput {
   readonly days: readonly DayKey[];
   readonly routines: Readonly<Partial<Record<string, readonly PlannedExercise[]>>>;
+  /** Opcional: las copias anteriores a esta versión no lo traen. */
+  readonly names?: Readonly<Partial<Record<string, string>>>;
+  /** Opcional, igual que los nombres. */
+  readonly types?: Readonly<Partial<Record<string, string>>>;
   readonly logs: SessionLogs;
   readonly lastValues: Readonly<Record<string, ExerciseValues>>;
   readonly sessions: readonly WorkoutSession[];
@@ -45,6 +53,8 @@ export function serializeBackup(input: BackupInput): string {
     exportedAt: new Date().toISOString(),
     days: input.days,
     routines: input.routines,
+    names: input.names ?? {},
+    types: input.types ?? {},
     logs: input.logs,
     lastValues: input.lastValues,
     sessions: input.sessions,
@@ -81,6 +91,9 @@ export function parseBackup(raw: string): ParsedBackup {
     return { ok: false, error: 'Las rutinas no son válidas.' };
   }
 
+  const names = parseNames(data['names']);
+  const types = parseNames(data['types']);
+
   const logs = parseLogs(data['logs']);
   if (!logs) {
     return { ok: false, error: 'Las series registradas no son válidas.' };
@@ -104,11 +117,29 @@ export function parseBackup(raw: string): ParsedBackup {
       exportedAt: typeof data['exportedAt'] === 'string' ? data['exportedAt'] : '',
       days,
       routines,
+      names,
+      types,
       logs,
       lastValues,
       sessions,
     },
   };
+}
+
+function parseNames(value: unknown): Partial<Record<string, string>> {
+  if (!isRecord(value)) {
+    return {};
+  }
+  const names: Record<string, string> = {};
+  for (const [day, name] of Object.entries(value)) {
+    if (DAY_ORDER.includes(day as DayKey) && typeof name === 'string') {
+      const clean = name.trim().slice(0, 40);
+      if (clean) {
+        names[day] = clean;
+      }
+    }
+  }
+  return names;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

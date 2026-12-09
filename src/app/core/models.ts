@@ -19,10 +19,20 @@ export interface PlannedExercise {
   readonly series: number;
 }
 
+/** Nombre visible de la rutina de cada día. */
+export type RoutineNames = Readonly<Partial<Record<DayKey, string>>>;
+
+/** Etiqueta de tipo de rutina (FULL BODY, CORE…) editable por día. */
+export type RoutineTypes = Readonly<Partial<Record<DayKey, string>>>;
+
 export interface TrainingPlan {
   readonly days: readonly DayKey[];
   /** One independent, ordered routine per day. Days outside the plan may keep their stored routine. */
   readonly routines: Readonly<Partial<Record<DayKey, readonly PlannedExercise[]>>>;
+  /** Nombre de cada rutina; si falta, se usa `Rutina Lunes`. */
+  readonly names?: RoutineNames;
+  /** Tipo de rutina (FULL BODY, CORE…); si falta, se deduce del contenido. */
+  readonly types?: RoutineTypes;
   readonly updatedAt: string;
 }
 
@@ -112,6 +122,11 @@ export function formatDays(days: readonly DayKey[]): string {
     return long.join('');
   }
   return `${long.slice(0, -1).join(', ')} y ${long[long.length - 1]}`;
+}
+
+/** Nombre por defecto de la rutina de un día: `Rutina Lunes`. */
+export function defaultRoutineName(day: DayKey): string {
+  return `RUTINA ${DAY_LABELS[day].long}`;
 }
 
 export function clampSeries(value: number): number {

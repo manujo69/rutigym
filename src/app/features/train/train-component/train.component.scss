@@ -19,7 +19,57 @@
   box-shadow: inset 0 0 0 3px #fff;
 }
 
-/* Días que hoy no se pueden entrenar: se ven, pero no se tocan. */
-.day-row--locked {
-  opacity: 0.45;
+/* Diálogo de confirmación al cambiar de día con series en curso. */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(5, 12, 36, 0.48);
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 10px 16px 22px;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--surface);
+  box-shadow: 0 -22px 40px -28px rgba(5, 12, 36, 0.6);
+}
+
+.handle {
+  width: 42px;
+  height: 4px;
+  margin: 0 auto 2px;
+  border-radius: 999px;
+  background: var(--blue-200);
+}
+
+.sheet__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.sheet__text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.sheet__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
 }

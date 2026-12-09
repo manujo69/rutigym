@@ -100,3 +100,26 @@
 .exercise__remove:active {
   transform: scale(0.9);
 }
+
+.day-editor__name {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.day-editor__name input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.day-editor__name input:focus {
+  outline: 2px solid #2563eb33;
+  border-color: var(--blue-500);
+}

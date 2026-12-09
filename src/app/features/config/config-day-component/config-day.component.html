@@ -29,6 +29,28 @@
       }
     </div>
 
+    <label class="day-editor__name">
+      <span class="eyebrow">Nombre de la rutina</span>
+      <input
+        type="text"
+        [value]="routineName()"
+        (change)="rename($event)"
+        maxlength="40"
+        aria-label="Nombre de la rutina"
+      />
+    </label>
+
+    <label class="day-editor__name">
+      <span class="eyebrow">Tipo de rutina</span>
+      <input
+        type="text"
+        [value]="routineType()"
+        (change)="retype($event)"
+        maxlength="40"
+        aria-label="Tipo de rutina"
+      />
+    </label>
+
     <div class="day-editor__head">
       <h2 class="section-title">{{ dayLabel() }}</h2>
       <p class="muted">

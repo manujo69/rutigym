@@ -43,7 +43,7 @@ export class TrainDayComponent implements OnInit {
   });
   protected readonly dayLabel = computed(() => {
     const key = this.dayKey();
-    return key ? DAY_LABELS[key].long : '';
+    return key ? this.store.routineName(key) : '';
   });
   protected readonly progress = computed(() => {
     const key = this.dayKey();
@@ -72,19 +72,6 @@ export class TrainDayComponent implements OnInit {
       }),
     }));
   });
-  /** Solo se entra al día que hoy toca. */
-  protected readonly allowed = computed(() => {
-    const key = this.dayKey();
-    return key !== null && this.store.availableDay() === key;
-  });
-  protected readonly blockedHint = computed(() => {
-    const available = this.store.availableDay();
-    if (!available) {
-      return this.store.trainedToday() ? 'Ya entrenaste hoy.' : 'Hoy es día de descanso.';
-    }
-    return `Hoy te toca ${DAY_LABELS[available].long}.`;
-  });
-
   protected readonly plannedCount = computed(() => {
     const key = this.dayKey();
     return key ? this.store.routinesFor(key).length : 0;

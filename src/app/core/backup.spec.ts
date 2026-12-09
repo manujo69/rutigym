@@ -37,6 +37,22 @@ describe('backup', () => {
     expect(parsed.backup.sessions.length).toBe(1);
   });
 
+  it('keeps the routine names and accepts copies without them', () => {
+    const withNames = serializeBackup({
+      ...validBackup(),
+      names: { mon: 'Empuje' },
+      types: { mon: 'FULL BODY' },
+    });
+    const parsed = parseBackup(withNames);
+    expect(parsed.ok && parsed.backup.names).toEqual({ mon: 'Empuje' });
+    expect(parsed.ok && parsed.backup.types).toEqual({ mon: 'FULL BODY' });
+
+    const legacy = JSON.parse(serializeBackup(validBackup())) as Record<string, unknown>;
+    delete legacy['names'];
+    const older = parseBackup(JSON.stringify(legacy));
+    expect(older.ok && older.backup.names).toEqual({});
+  });
+
   it('rejects text that is not JSON', () => {
     const parsed = parseBackup('esto no es json');
 

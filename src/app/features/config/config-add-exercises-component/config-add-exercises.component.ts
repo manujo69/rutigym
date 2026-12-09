@@ -88,7 +88,7 @@ export class ConfigAddExercisesComponent implements AfterViewInit {
   });
   protected readonly dayLabel = computed(() => {
     const key = this.dayKey();
-    return key ? DAY_LABELS[key].long : '';
+    return key ? this.store.routineName(key) : '';
   });
   protected readonly selected = signal<ReadonlySet<string>>(new Set<string>());
   protected readonly count = computed(() => this.selected().size);

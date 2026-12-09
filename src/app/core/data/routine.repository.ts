@@ -4,6 +4,8 @@ import {
   DayKey,
   ExerciseValues,
   PlannedExercise,
+  RoutineNames,
+  RoutineTypes,
   SessionLogs,
   SetEntry,
   WorkoutSession,
@@ -15,6 +17,8 @@ export type RoutineMap = Readonly<Partial<Record<DayKey, readonly PlannedExercis
 export interface RoutineSnapshot {
   readonly days: readonly DayKey[];
   readonly routines: RoutineMap;
+  readonly names: RoutineNames;
+  readonly types: RoutineTypes;
   readonly logs: SessionLogs;
   readonly lastValues: Readonly<Record<string, ExerciseValues>>;
   readonly sessions: readonly WorkoutSession[];
@@ -29,6 +33,8 @@ export interface RoutineRepository {
   load(): Promise<RoutineSnapshot>;
   savePlan(days: readonly DayKey[], routines: RoutineMap): Promise<void>;
   saveRoutine(day: DayKey, routine: readonly PlannedExercise[]): Promise<void>;
+  saveRoutineName(day: DayKey, name: string): Promise<void>;
+  saveRoutineType(day: DayKey, label: string): Promise<void>;
   saveSets(day: DayKey, exerciseId: string, entries: readonly SetEntry[]): Promise<void>;
   deleteDayLogs(day: DayKey): Promise<void>;
   saveLastValue(exerciseId: string, values: ExerciseValues): Promise<void>;
@@ -42,6 +48,8 @@ export const ROUTINE_REPOSITORY = new InjectionToken<RoutineRepository>('Routine
 export const EMPTY_SNAPSHOT: RoutineSnapshot = {
   days: [],
   routines: {},
+  names: {},
+  types: {},
   logs: {},
   lastValues: {},
   sessions: [],

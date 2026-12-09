@@ -39,6 +39,30 @@ export class ConfigDayComponent {
     const key = this.dayKey();
     return key ? DAY_LABELS[key].long : '';
   });
+  protected readonly routineName = computed(() => {
+    const key = this.dayKey();
+    return key ? this.store.routineName(key) : '';
+  });
+
+  protected readonly routineType = computed(() => {
+    const key = this.dayKey();
+    return key ? this.store.routineType(key) : '';
+  });
+
+  protected retype(event: Event): void {
+    const key = this.dayKey();
+    if (key) {
+      this.store.setRoutineType(key, (event.target as HTMLInputElement).value);
+    }
+  }
+
+  protected rename(event: Event): void {
+    const key = this.dayKey();
+    if (key) {
+      this.store.setRoutineName(key, (event.target as HTMLInputElement).value);
+    }
+  }
+
   protected readonly rows = computed<RoutineRow[]>(() => {
     const key = this.dayKey();
     if (!key) {

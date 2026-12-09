@@ -4,10 +4,11 @@ import {
   OnInit,
   computed,
   inject,
+  signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import { DAY_LABELS, todayKey } from '../../../core/models';
+import { DAY_LABELS, DayKey, todayKey } from '../../../core/models';
 import { RoutineStore } from '../../../core/routine-store';
 
 @Component({
@@ -24,26 +25,43 @@ export class TrainComponent implements OnInit {
   protected readonly labels = DAY_LABELS;
   protected readonly today = todayKey();
   protected readonly selections = computed(() => this.store.daySelections());
-  /** Único día entrenable hoy: el propio o, si hoy no hay rutina, el que toca. */
-  protected readonly available = computed(() => this.store.availableDay());
-  protected readonly hint = computed(() => {
-    const day = this.available();
-    if (!day) {
-      return this.store.trainedToday() ? 'Ya entrenaste hoy.' : 'Hoy es día de descanso.';
-    }
-    const label = this.labels[day].long;
-    return day === this.today
-      ? `Hoy entrenas ${label}.`
-      : `Hoy no tienes rutina: puedes hacer la de ${label}.`;
-  });
+  protected readonly selected = signal<DayKey | null>(this.store.defaultDay());
+  /** Día elegido a la espera de confirmar que se pierden las series en curso. */
+  protected readonly pendingDay = signal<DayKey | null>(null);
 
   ngOnInit(): void {
     // Si la app quedó abierta de un día para otro, los registros de ayer se cierran aquí.
     this.store.syncToday();
   }
 
+  protected pick(day: DayKey): void {
+    const current = this.selected();
+    if (current === day) {
+      return;
+    }
+    if (current && this.store.hasLog(current)) {
+      this.pendingDay.set(day);
+      return;
+    }
+    this.selected.set(day);
+  }
+
+  protected confirmChange(): void {
+    const pending = this.pendingDay();
+    const current = this.selected();
+    if (pending && current) {
+      this.store.clearLog(current);
+      this.selected.set(pending);
+    }
+    this.pendingDay.set(null);
+  }
+
+  protected cancelChange(): void {
+    this.pendingDay.set(null);
+  }
+
   protected start(): void {
-    const day = this.available();
+    const day = this.selected();
     if (day) {
       void this.router.navigate(['/entrenar', day]);
     }

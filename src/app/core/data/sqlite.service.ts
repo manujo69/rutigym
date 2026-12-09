@@ -20,6 +20,16 @@ CREATE TABLE IF NOT EXISTS plan_day (
   position INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS routine_name (
+  day TEXT PRIMARY KEY,
+  name TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS routine_type (
+  day TEXT PRIMARY KEY,
+  label TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS routine_item (
   day TEXT NOT NULL,
   exercise_id TEXT NOT NULL,

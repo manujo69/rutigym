@@ -68,6 +68,10 @@ export class ProgressComponent {
     if (weekday === session.day) {
       return '';
     }
+    const custom = this.store.customRoutineName(session.day);
+    if (custom) {
+      return `(${custom})`;
+    }
     const label = this.labels[session.day].long;
     return `(Rutina del ${label.charAt(0) + label.slice(1).toLowerCase()})`;
   });
