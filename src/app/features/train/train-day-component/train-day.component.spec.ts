@@ -72,4 +72,50 @@ describe('TrainDayComponent', () => {
 
     expect(navigate).toHaveBeenCalledWith(['/entrenar', 'mon', 'core-plancha']);
   });
+
+  function continueButton(): HTMLButtonElement {
+    return [...fixture.nativeElement.querySelectorAll('.sticky-actions button')].find(
+      (button: HTMLButtonElement) => button.textContent?.includes('Continuar'),
+    ) as HTMLButtonElement;
+  }
+
+  it('continues with the first exercise that still has series pending', async () => {
+    store.addExercise('mon', 'core-plancha', 2);
+    store.addExercise('mon', 'piernas-prensa', 2);
+    store.saveSets('mon', 'core-plancha', [
+      { reps: 10, kg: 20, done: true },
+      { reps: 10, kg: 20, done: true },
+    ]);
+    store.saveSets('mon', 'piernas-prensa', [
+      { reps: 10, kg: 40, done: true },
+      { reps: 10, kg: 40, done: false },
+    ]);
+    await setup('mon');
+
+    continueButton().click();
+
+    expect(navigate).toHaveBeenCalledWith(['/entrenar', 'mon', 'piernas-prensa']);
+  });
+
+  it('continues with the first exercise when every series is done', async () => {
+    store.addExercise('mon', 'core-plancha', 1);
+    store.addExercise('mon', 'piernas-prensa', 1);
+    store.saveSets('mon', 'core-plancha', [{ reps: 10, kg: 20, done: true }]);
+    store.saveSets('mon', 'piernas-prensa', [{ reps: 10, kg: 40, done: true }]);
+    await setup('mon');
+
+    continueButton().click();
+
+    expect(navigate).toHaveBeenCalledWith(['/entrenar', 'mon', 'core-plancha']);
+  });
+
+  it('continues with the first exercise when the day has not started', async () => {
+    store.addExercise('mon', 'piernas-prensa', 3);
+    store.addExercise('mon', 'core-plancha', 3);
+    await setup('mon');
+
+    continueButton().click();
+
+    expect(navigate).toHaveBeenCalledWith(['/entrenar', 'mon', 'core-plancha']);
+  });
 });

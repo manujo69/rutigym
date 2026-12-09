@@ -81,6 +81,21 @@ export class TrainDayComponent implements OnInit {
     this.store.syncToday();
   }
 
+  /** Primer ejercicio con series pendientes; si están todas, el primero de la rutina. */
+  protected readonly continueId = computed<string | null>(() => {
+    const ordered = this.sections().flatMap((section) => section.exercises);
+    const pending = ordered.find((exercise) => exercise.done < exercise.total);
+    return (pending ?? ordered[0])?.id ?? null;
+  });
+
+  protected continueRoutine(): void {
+    const key = this.dayKey();
+    const id = this.continueId();
+    if (key && id) {
+      void this.router.navigate(['/entrenar', key, id]);
+    }
+  }
+
   protected open(exerciseId: string): void {
     const key = this.dayKey();
     if (key) {

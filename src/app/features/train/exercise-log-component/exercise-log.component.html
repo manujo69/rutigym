@@ -7,7 +7,12 @@
     </a>
     <div class="topbar__body">
       <span class="eyebrow">{{ exercise()?.group ?? 'Ejercicio' }}</span>
-      <h1 class="topbar__title">{{ exercise()?.name ?? 'Ejercicio' }}</h1>
+      <h1 class="topbar__title">
+        <span class="log__name">{{ exercise()?.name ?? 'Ejercicio' }}</span>
+        @if (position(); as at) {
+          <span class="log__position">({{ at.index }} de {{ at.total }})</span>
+        }
+      </h1>
     </div>
     @if (canCompare()) {
       <button type="button" class="stats" (click)="statsOpen.set(true)"
@@ -127,8 +132,13 @@
       Añadir una serie
     </button>
 
-    <div class="sticky-actions">
-      <button type="button" class="btn btn--primary btn--caps" (click)="next()">Siguiente</button>
+    <div class="sticky-actions log__actions">
+      <button type="button" class="btn btn--outline btn--caps" (click)="previous()">
+        &lt; Anterior
+      </button>
+      <button type="button" class="btn btn--primary btn--caps" (click)="next()">
+        Siguiente &gt;
+      </button>
     </div>
   }
 </section>

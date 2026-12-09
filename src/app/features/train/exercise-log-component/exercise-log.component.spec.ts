@@ -1,10 +1,15 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 
 import { MemoryRoutineRepository } from '../../../core/data/memory-routine.repository';
 import { ROUTINE_REPOSITORY } from '../../../core/data/routine.repository';
 import { RoutineStore } from '../../../core/routine-store';
 import { ExerciseLogComponent } from './exercise-log.component';
+
+@Component({ template: '' })
+class PlaceholderComponent {}
 
 describe('ExerciseLogComponent', () => {
   let fixture: ComponentFixture<ExerciseLogComponent>;
@@ -139,9 +144,117 @@ describe('ExerciseLogComponent', () => {
   it('moves to the next exercise of the day', () => {
     build();
 
-    fixture.nativeElement.querySelector('.sticky-actions button').click();
+    fixture.nativeElement.querySelector('.log__actions .btn--primary').click();
 
     expect(navigate).toHaveBeenCalledWith(['/entrenar', 'mon', 'brazos-curl-barra']);
+  });
+
+  it('walks the whole routine in order, not just the first hop', () => {
+    store.addExercise('mon', 'piernas-prensa', 1);
+    store.addExercise('mon', 'core-rueda', 1);
+
+    // Orden visible: CORE (plancha, rueda), PIERNAS (prensa), BRAZOS (curl).
+    for (const [current, expected] of [
+      ['core-plancha', 'core-rueda'],
+      ['core-rueda', 'piernas-prensa'],
+      ['piernas-prensa', 'brazos-curl-barra'],
+    ] as const) {
+      fixture = TestBed.createComponent(ExerciseLogComponent);
+      fixture.componentRef.setInput('day', 'mon');
+      fixture.componentRef.setInput('exerciseId', current);
+      fixture.detectChanges();
+
+      navigate.calls.reset();
+      fixture.nativeElement.querySelector('.log__actions .btn--primary').click();
+
+      expect(navigate).toHaveBeenCalledWith(['/entrenar', 'mon', expected]);
+    }
+
+    fixture = TestBed.createComponent(ExerciseLogComponent);
+    fixture.componentRef.setInput('day', 'mon');
+    fixture.componentRef.setInput('exerciseId', 'brazos-curl-barra');
+    fixture.detectChanges();
+
+    navigate.calls.reset();
+    fixture.nativeElement.querySelector('.log__actions .btn--primary').click();
+
+    expect(navigate).toHaveBeenCalledWith(['/entrenar', 'mon']);
+  });
+
+  it('keeps moving forward with the real router reusing the screen', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(
+          [
+            { path: 'entrenar/:day/:exerciseId', component: ExerciseLogComponent },
+            { path: 'entrenar/:day', component: PlaceholderComponent },
+          ],
+          withComponentInputBinding(),
+        ),
+        { provide: ROUTINE_REPOSITORY, useClass: MemoryRoutineRepository },
+      ],
+    });
+    const localStore = TestBed.inject(RoutineStore);
+    await localStore.init();
+    localStore.savePlan(['mon']);
+    for (const id of ['core-plancha', 'brazos-curl-barra', 'piernas-prensa', 'core-rueda']) {
+      localStore.addExercise('mon', id, 1);
+    }
+
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/entrenar/mon/core-plancha');
+
+    for (const expected of ['core-rueda', 'piernas-prensa', 'brazos-curl-barra']) {
+      harness.detectChanges();
+      (harness.routeNativeElement!.querySelector('.log__actions .btn--primary') as HTMLButtonElement).click();
+      await harness.fixture.whenStable();
+      expect(TestBed.inject(Router).url).toBe(`/entrenar/mon/${expected}`);
+    }
+  });
+
+  it('goes back to the previous exercise and, from the first, to the routine', () => {
+    const back = (): HTMLButtonElement =>
+      fixture.nativeElement.querySelector('.log__actions .btn--outline') as HTMLButtonElement;
+
+    fixture = TestBed.createComponent(ExerciseLogComponent);
+    fixture.componentRef.setInput('day', 'mon');
+    fixture.componentRef.setInput('exerciseId', 'brazos-curl-barra');
+    fixture.detectChanges();
+
+    back().click();
+    expect(navigate).toHaveBeenCalledWith(['/entrenar', 'mon', 'core-plancha']);
+
+    navigate.calls.reset();
+    fixture = TestBed.createComponent(ExerciseLogComponent);
+    fixture.componentRef.setInput('day', 'mon');
+    fixture.componentRef.setInput('exerciseId', 'core-plancha');
+    fixture.detectChanges();
+
+    back().click();
+    expect(navigate).toHaveBeenCalledWith(['/entrenar', 'mon']);
+  });
+
+  it('labels the two bottom buttons with their arrows', () => {
+    build();
+
+    const buttons = [...fixture.nativeElement.querySelectorAll('.log__actions .btn')].map(
+      (button: HTMLElement) => button.textContent?.trim().replace(/\s+/g, ' '),
+    );
+
+    expect(buttons).toEqual(['< Anterior', 'Siguiente >']);
+  });
+
+  it('numbers the exercise inside the routine next to its name', () => {
+    store.addExercise('mon', 'piernas-prensa', 1);
+
+    fixture = TestBed.createComponent(ExerciseLogComponent);
+    fixture.componentRef.setInput('day', 'mon');
+    fixture.componentRef.setInput('exerciseId', 'brazos-curl-barra');
+    fixture.detectChanges();
+
+    // Orden visible: CORE, PIERNAS, BRAZOS.
+    expect(fixture.nativeElement.querySelector('.topbar__title').textContent).toContain('(3 de 3)');
   });
 
   it('fits every series row in a narrow viewport without horizontal overflow', () => {

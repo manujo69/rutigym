@@ -1,5 +1,6 @@
 .topbar__body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
@@ -25,7 +26,16 @@
   height: 20px;
 }
 
+/* El nombre se recorta y la posición del ejercicio siempre queda visible. */
 .topbar__title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.log__name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -311,4 +321,22 @@
   .set__unit {
     display: none;
   }
+}
+
+/* Anterior y Siguiente, uno al lado del otro. */
+.log__actions {
+  flex-direction: row;
+}
+
+.log__actions .btn {
+  flex: 1;
+}
+
+/* Posición dentro de la rutina, junto al nombre. */
+.log__position {
+  flex: 0 0 auto;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
 }

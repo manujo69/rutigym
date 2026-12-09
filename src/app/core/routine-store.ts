@@ -763,7 +763,7 @@ export class RoutineStore {
       return;
     }
     this.planState.set({
-      days: plan.days,
+      ...plan,
       routines: { ...plan.routines, [day]: routine.map((item) => ({ ...item })) },
       updatedAt: new Date().toISOString(),
     });

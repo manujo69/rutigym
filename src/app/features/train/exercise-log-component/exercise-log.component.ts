@@ -37,6 +37,18 @@ export class ExerciseLogComponent {
     return DAY_ORDER.includes(value) ? value : null;
   });
   protected readonly exercise = computed(() => exerciseById(this.exerciseId()));
+  /** Posición del ejercicio dentro de la rutina visible: 2 de 6. */
+  protected readonly position = computed(() => {
+    const day = this.dayKey();
+    if (!day) {
+      return null;
+    }
+    const routine = this.store
+      .groupedExercises(day)
+      .flatMap((section) => section.exercises.map((item) => item.exerciseId));
+    const index = routine.indexOf(this.exerciseId());
+    return index >= 0 ? { index: index + 1, total: routine.length } : null;
+  });
   protected readonly heroImage = computed(() => this.exercise()?.image ?? null);
   protected readonly muscles = computed(() => this.exercise()?.muscles ?? []);
   /** Solo hay comparación posible si el ejercicio ya se registró otro día. */
@@ -89,15 +101,32 @@ export class ExerciseLogComponent {
     }
   }
 
+  /** Vuelve al ejercicio anterior del día; desde el primero, a la rutina. */
+  protected previous(): void {
+    const day = this.dayKey();
+    if (!day) {
+      return;
+    }
+    const routine = this.store
+      .groupedExercises(day)
+      .flatMap((section) => section.exercises.map((item) => item.exerciseId));
+    const index = routine.indexOf(this.exerciseId());
+    const previousId = index > 0 ? routine[index - 1] : undefined;
+    void this.router.navigate(previousId ? ['/entrenar', day, previousId] : ['/entrenar', day]);
+  }
+
   /** Saves nothing extra (every tap is persisted) and moves to the next exercise of the day. */
   protected next(): void {
     const day = this.dayKey();
     if (!day) {
       return;
     }
-    const routine = this.store.routinesFor(day).map((item) => item.exerciseId);
+    // El orden que ve el usuario: agrupado por músculo y sin ejercicios retirados.
+    const routine = this.store
+      .groupedExercises(day)
+      .flatMap((section) => section.exercises.map((item) => item.exerciseId));
     const index = routine.indexOf(this.exerciseId());
-    const nextId = index >= 0 ? routine[index + 1] : undefined;
+    const nextId = index >= 0 ? routine[index + 1] : routine[0];
     void this.router.navigate(nextId ? ['/entrenar', day, nextId] : ['/entrenar', day]);
   }
 
