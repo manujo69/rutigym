@@ -501,20 +501,6 @@ export class RoutineStore {
     this.persist(() => this.repository.saveRoutineName(day, name));
   }
 
-  /** Hay series guardadas en ese día, aunque no estén marcadas como hechas. */
-  hasLog(day: DayKey): boolean {
-    const dayLogs = this.logsState()[day];
-    return dayLogs !== undefined && Object.keys(dayLogs).length > 0;
-  }
-
-  /** Borra el registro activo de un día, en memoria y en SQLite. */
-  clearLog(day: DayKey): void {
-    const logs = { ...this.logsState() };
-    delete logs[day];
-    this.logsState.set(logs);
-    this.persist(() => this.repository.deleteDayLogs(day));
-  }
-
   /** Today when it belongs to the plan, otherwise the first configured day. */
   defaultDay(): DayKey | null {
     if (!this.hasPlan()) {

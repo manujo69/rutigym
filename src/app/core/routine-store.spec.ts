@@ -83,19 +83,6 @@ describe('RoutineStore', () => {
     expect(ids(reloaded.routinesFor('fri'))).toEqual(['piernas-prensa']);
   });
 
-  it('knows when a day has recorded series and clears them', () => {
-    store.savePlan(['mon']);
-    store.addExercise('mon', 'core-plancha', 2);
-
-    expect(store.hasLog('mon')).toBeFalse();
-
-    store.saveSets('mon', 'core-plancha', [{ reps: 10, kg: 20, done: true }]);
-    expect(store.hasLog('mon')).toBeTrue();
-
-    store.clearLog('mon');
-    expect(store.hasLog('mon')).toBeFalse();
-  });
-
   it('names each routine after its day and lets it be renamed', () => {
     store.savePlan(['mon']);
     store.addExercise('mon', 'core-plancha');

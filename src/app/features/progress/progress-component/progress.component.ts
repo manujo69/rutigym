@@ -37,44 +37,50 @@ export class ProgressComponent {
   /** Sesiones guardadas dentro de la semana que muestra la tira. */
   private readonly weekSessions = computed<WorkoutSession[]>(() => {
     const dates = new Set(this.week().map((day) => day.date));
-    return this.store
-      .sessions()
-      .filter((session) => dates.has(session.date))
-      .sort((a, b) => (a.date < b.date ? 1 : -1));
+    // `sessions()` ya viene ordenado por fecha y día; no hace falta reordenar.
+    return this.store.sessions().filter((session) => dates.has(session.date));
   });
 
   /** Día elegido en la tira; sin elección, el último con sesión. */
   private readonly selectedDate = signal<string | null>(null);
-  protected readonly detail = computed<WorkoutSession | null>(() => {
+  /** Fecha mostrada en el detalle: la elegida o la última con sesión. */
+  protected readonly detailDay = computed<string | null>(() => {
     const sessions = this.weekSessions();
     if (sessions.length === 0) {
       return null;
     }
     const chosen = this.selectedDate();
-    return sessions.find((session) => session.date === chosen) ?? sessions[0];
+    if (chosen && sessions.some((session) => session.date === chosen)) {
+      return chosen;
+    }
+    return sessions[0].date;
+  });
+  /** Todas las rutinas terminadas ese día, ordenadas por día de la semana. */
+  protected readonly detailSessions = computed<WorkoutSession[]>(() => {
+    const day = this.detailDay();
+    return day ? this.weekSessions().filter((session) => session.date === day) : [];
   });
   /** Título con el día de la fecha en que se registró: "JUEVES, 19 NOV". */
   protected readonly detailTitle = computed(() => {
-    const session = this.detail();
-    return session ? this.dateTitle(session.date) : '';
+    const day = this.detailDay();
+    return day ? this.dateTitle(day) : '';
   });
-  /** Solo cuando la rutina no corresponde al día de la fecha. */
-  protected readonly detailRoutine = computed(() => {
-    const session = this.detail();
-    if (!session) {
-      return '';
-    }
+  /**
+   * Etiqueta de la rutina. Se omite cuando coincide con el día de la fecha,
+   * salvo que ese día haya varias rutinas: ahí hace falta para distinguirlas.
+   */
+  protected routineLabel(session: WorkoutSession, always = false): string {
     const weekday = dayKeyFromJsDay(parseIsoDate(session.date).getDay());
-    if (weekday === session.day) {
+    if (!always && weekday === session.day) {
       return '';
     }
     const custom = this.store.customRoutineName(session.day);
     if (custom) {
-      return `(${custom})`;
+      return custom;
     }
     const label = this.labels[session.day].long;
-    return `(Rutina del ${label.charAt(0) + label.slice(1).toLowerCase()})`;
-  });
+    return `Rutina del ${label.charAt(0) + label.slice(1).toLowerCase()}`;
+  }
 
   protected readonly calendarOpen = signal(false);
   /** Primer día con entrenamiento: todo lo anterior queda deshabilitado en el calendario. */
@@ -89,7 +95,9 @@ export class ProgressComponent {
     () =>
       toIsoDate(startOfWeek(this.reference())) === toIsoDate(startOfWeek(new Date())),
   );
-  protected readonly selectedIso = computed(() => this.detail()?.date ?? toIsoDate(this.reference()));
+  protected readonly selectedIso = computed(
+    () => this.detailDay() ?? toIsoDate(this.reference()),
+  );
 
   constructor() {
     this.store.ensureDemoHistory();
@@ -108,7 +116,7 @@ export class ProgressComponent {
   }
 
   protected isSelected(day: WeekDay): boolean {
-    return this.detail()?.date === day.date;
+    return this.detailDay() === day.date;
   }
 
   protected select(day: WeekDay): void {

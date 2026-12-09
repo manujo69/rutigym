@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Capacitor } from '@capacitor/core';
+import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 
 import { DAY_LABELS } from '../../../core/models';
 import { RoutineStore } from '../../../core/routine-store';
@@ -17,10 +20,6 @@ export class ConfigComponent {
   protected readonly confirmingDelete = signal(false);
   protected readonly selections = computed(() => this.store.daySelections());
 
-  /** Backup text is only shown when the clipboard is not available. */
-  protected readonly backupText = signal('');
-  protected readonly importing = signal(false);
-  protected readonly importText = signal('');
   protected readonly message = signal<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
   protected clearPlan(): void {
@@ -28,42 +27,53 @@ export class ConfigComponent {
     this.confirmingDelete.set(false);
   }
 
-  protected async copyBackup(): Promise<void> {
+  /** Guarda la copia como `mi-plan.json`, descargándola o compartiéndola. */
+  protected async exportFile(): Promise<void> {
     const json = this.store.exportBackup();
-    try {
-      await navigator.clipboard.writeText(json);
-      this.backupText.set('');
-      this.message.set({ kind: 'ok', text: 'Copia copiada. Pegala en el otro dispositivo.' });
-    } catch {
-      this.backupText.set(json);
-      this.message.set({
-        kind: 'error',
-        text: 'No se pudo usar el portapapeles. Copia el texto de abajo.',
-      });
+    const fileName = 'mi-plan.json';
+
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const { uri } = await Filesystem.writeFile({
+          path: fileName,
+          data: json,
+          directory: Directory.Cache,
+          encoding: Encoding.UTF8,
+        });
+        await Share.share({ title: fileName, url: uri, dialogTitle: 'Guardar mi-plan.json' });
+        this.message.set({ kind: 'ok', text: 'Archivo listo: elige dónde guardarlo.' });
+      } catch {
+        this.message.set({ kind: 'error', text: 'No se pudo generar el archivo.' });
+      }
+      return;
     }
+
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    link.click();
+    URL.revokeObjectURL(url);
+    this.message.set({ kind: 'ok', text: 'Descargado mi-plan.json.' });
   }
 
-  protected startImport(): void {
-    this.importing.set(true);
-    this.importText.set('');
+  /** Importa el archivo elegido en el selector del sistema. */
+  protected async importFile(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+
     this.message.set(null);
-  }
-
-  protected cancelImport(): void {
-    this.importing.set(false);
-    this.importText.set('');
-  }
-
-  protected async applyImport(): Promise<void> {
-    const result = await this.store.importBackup(this.importText());
+    const result = await this.store.importBackup(await file.text());
     if (!result.ok) {
       this.message.set({ kind: 'error', text: result.error });
       return;
     }
 
-    this.importing.set(false);
-    this.importText.set('');
-    this.backupText.set('');
     this.message.set({
       kind: 'ok',
       text: `Plan importado: ${result.days} días y ${result.exercises} ejercicios.`,

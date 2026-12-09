@@ -59,7 +59,8 @@ export function serializeBackup(input: BackupInput): string {
     lastValues: input.lastValues,
     sessions: input.sessions,
   };
-  return JSON.stringify(backup, null, 2);
+  // Sin indentación: el archivo pesa la mitad y el importador lo lee igual.
+  return JSON.stringify(backup);
 }
 
 /** Validates the text a user pasted. Unknown exercises are dropped instead of breaking the plan. */

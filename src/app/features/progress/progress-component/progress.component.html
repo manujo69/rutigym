@@ -76,14 +76,18 @@
     </div>
   }
 
-  @if (detail(); as session) {
+  @if (detailSessions().length > 0) {
     <div class="detail__head">
       <p class="section-title">{{ detailTitle() }}</p>
-      @if (detailRoutine()) {
-        <span class="detail__routine">{{ detailRoutine() }}</span>
-      }
     </div>
-    <app-session-detail [sessionId]="session.id" />
+    @for (session of detailSessions(); track session.id) {
+      <div class="detail__session">
+        <app-session-detail
+          [sessionId]="session.id"
+          [routineLabel]="routineLabel(session, detailSessions().length > 1)"
+        />
+      </div>
+    }
   } @else {
     <div class="empty-state">
       <p class="empty-state__title">

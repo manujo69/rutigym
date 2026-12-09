@@ -41,6 +41,8 @@ export class SessionDetailComponent {
   private readonly store = inject(RoutineStore);
 
   readonly sessionId = input.required<string>();
+  /** Nombre de la rutina cuando hay que distinguirla dentro del día. */
+  readonly routineLabel = input<string>('');
 
   protected readonly session = computed(() =>
     this.store.sessions().find((item) => item.id === this.sessionId()),

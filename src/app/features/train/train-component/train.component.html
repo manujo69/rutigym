@@ -48,22 +48,6 @@
         Empezar
       </button>
     </div>
-
-    @if (pendingDay(); as pending) {
-      <div class="veil" (click)="cancelChange()"></div>
-      <section class="sheet" role="dialog" aria-modal="true" aria-label="Cambiar de día">
-        <span class="handle"></span>
-        <h2 class="sheet__title">¿Cambiar a {{ store.routineName(pending) }}?</h2>
-        <p class="sheet__text">
-          Vas a perder las series que llevas registradas en
-          {{ selected() ? store.routineName(selected()!) : 'este día' }}.
-        </p>
-        <div class="sheet__actions">
-          <button type="button" class="btn btn--danger" (click)="confirmChange()">Cambiar de día</button>
-          <button type="button" class="btn btn--ghost" (click)="cancelChange()">Cancelar</button>
-        </div>
-      </section>
-    }
   } @else {
     <div class="empty-state">
       <p class="empty-state__title">Todavía no hay rutina</p>

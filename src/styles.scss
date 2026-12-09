@@ -63,6 +63,19 @@ body {
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* La app no se comporta como un documento: seleccionar texto solo ensucia la vista. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Los campos sí se seleccionan: sin esto no se puede editar ni copiar una copia de seguridad. */
+input,
+textarea,
+select,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 h1,

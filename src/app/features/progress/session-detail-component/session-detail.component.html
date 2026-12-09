@@ -1,15 +1,20 @@
 <section class="summary">
-  <div>
-    <span class="summary__value">{{ format(volume()) }}</span>
-    <span class="summary__label">Volumen kg</span>
-  </div>
-  <div>
-    <span class="summary__value">{{ series() }}</span>
-    <span class="summary__label">Series</span>
-  </div>
-  <div>
-    <span class="summary__value">{{ recordsCount() }}</span>
-    <span class="summary__label">{{ recordsCount() === 1 ? 'Récord' : 'Récords' }}</span>
+  @if (routineLabel()) {
+    <p class="summary__routine">{{ routineLabel() }}</p>
+  }
+  <div class="summary__stats">
+    <div>
+      <span class="summary__value">{{ format(volume()) }}</span>
+      <span class="summary__label">Volumen kg</span>
+    </div>
+    <div>
+      <span class="summary__value">{{ series() }}</span>
+      <span class="summary__label">Series</span>
+    </div>
+    <div>
+      <span class="summary__value">{{ recordsCount() }}</span>
+      <span class="summary__label">{{ recordsCount() === 1 ? 'Récord' : 'Récords' }}</span>
+    </div>
   </div>
 </section>
 

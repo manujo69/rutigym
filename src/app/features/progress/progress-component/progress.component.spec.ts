@@ -101,9 +101,31 @@ describe('ProgressComponent', () => {
     fixture.detectChanges();
 
     const head = fixture.nativeElement.querySelector('.detail__head').textContent;
+    const routine = fixture.nativeElement.querySelector('.summary__routine').textContent;
 
     expect(head).toContain('JUEVES, 19 NOV');
-    expect(head).toContain('(Rutina del Lunes)');
+    expect(routine).toContain('Rutina del Lunes');
+  });
+
+  it('stacks both routines when two are finished the same day', () => {
+    store.clearDemoSessions();
+    store.savePlan(['mon', 'wed']);
+    store.addExercise('mon', 'core-plancha', 1);
+    store.addExercise('wed', 'piernas-prensa', 1);
+    store.saveSets('mon', 'core-plancha', [{ reps: 12, kg: 0, done: true }]);
+    store.finishDay('mon', new Date(2026, 10, 18));
+    store.saveSets('wed', 'piernas-prensa', [{ reps: 10, kg: 70, done: true }]);
+    store.finishDay('wed', new Date(2026, 10, 18));
+    fixture.detectChanges();
+
+    const blocks = fixture.nativeElement.querySelectorAll('.detail__session');
+    const text = [...blocks].map((block: HTMLElement) => block.textContent).join(' ');
+
+    expect(blocks.length).toBe(2);
+    expect(text).toContain('Plancha abdominal');
+    expect(text).toContain('Prensa de piernas');
+    expect(text).toContain('Rutina del Lunes');
+    expect(text).toContain('Rutina del Miércoles');
   });
 
   it('loads the week of the date chosen in the calendar', () => {
