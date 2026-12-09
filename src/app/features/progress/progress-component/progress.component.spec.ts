@@ -44,6 +44,21 @@ describe('ProgressComponent', () => {
     expect(letters).toEqual(['L', 'M', 'X', 'J', 'V', 'S', 'D']);
   });
 
+  it('shows the steps of every day of the week, even without training', () => {
+    store.saveTodaySteps(12480);
+    fixture.detectChanges();
+
+    const values = [...fixture.nativeElement.querySelectorAll('.steps__value')].map(
+      (element: HTMLElement) => element.textContent?.trim(),
+    );
+    const goal = fixture.nativeElement.querySelector('.steps__goal').textContent;
+
+    expect(values.length).toBe(7);
+    expect(values[1]).toBe('12.480');
+    expect(values[0]).toBe('—');
+    expect(goal).toContain('10.000');
+  });
+
   it('shows the detail of the last finished day under the week strip', () => {
     store.savePlan(['mon']);
     store.addExercise('mon', 'core-plancha', 1);

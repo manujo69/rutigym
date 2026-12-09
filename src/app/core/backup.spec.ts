@@ -53,6 +53,18 @@ describe('backup', () => {
     expect(older.ok && older.backup.names).toEqual({});
   });
 
+  it('round-trips the steps and accepts copies without them', () => {
+    const parsed = parseBackup(
+      serializeBackup({ ...validBackup(), steps: { '2026-11-10': 9500 } }),
+    );
+    expect(parsed.ok && parsed.backup.steps).toEqual({ '2026-11-10': 9500 });
+
+    const legacy = JSON.parse(serializeBackup(validBackup())) as Record<string, unknown>;
+    delete legacy['steps'];
+    const older = parseBackup(JSON.stringify(legacy));
+    expect(older.ok && older.backup.steps).toEqual({});
+  });
+
   it('rejects text that is not JSON', () => {
     const parsed = parseBackup('esto no es json');
 

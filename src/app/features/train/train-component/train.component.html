@@ -43,6 +43,13 @@
       }
     </div>
 
+    @if (steps() !== null) {
+      <section class="train__steps" aria-live="off">
+        <p class="train__steps-value">{{ steps() }}</p>
+        <p class="train__steps-label">Pasos hoy</p>
+      </section>
+    }
+
     <div class="sticky-actions">
       <button type="button" class="btn btn--primary" [disabled]="!selected()" (click)="start()">
         Empezar

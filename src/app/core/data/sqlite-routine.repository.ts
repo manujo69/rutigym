@@ -19,6 +19,10 @@ import { SqliteService } from './sqlite.service';
 interface DayRow {
   day: string;
 }
+interface StepDayRow {
+  date: string;
+  steps: number;
+}
 interface NameRow {
   day: string;
   name: string;
@@ -80,7 +84,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
   async load(): Promise<RoutineSnapshot> {
     const db = await this.sqlite.getConnection();
 
-    const [days, routines, names, types, logs, lastValues, sessions, sessionSets, meta] =
+    const [days, routines, names, types, logs, lastValues, sessions, sessionSets, steps, meta] =
       await Promise.all([
       db.query('SELECT day FROM plan_day ORDER BY position'),
       db.query('SELECT day, exercise_id, series FROM routine_item ORDER BY day, position'),
@@ -95,6 +99,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
         `SELECT session_id, exercise_id, reps, kg, done FROM session_set
          ORDER BY session_id, exercise_id, position`,
       ),
+      db.query('SELECT date, steps FROM step_day'),
       db.query('SELECT key, value FROM app_meta'),
     ]);
 
@@ -126,6 +131,11 @@ export class SqliteRoutineRepository implements RoutineRepository {
       if (day && label) {
         typesByDay[day] = label;
       }
+    }
+
+    const stepsByDate: Record<string, number> = {};
+    for (const row of (steps.values ?? []) as StepDayRow[]) {
+      stepsByDate[row.date] = Number(row.steps);
     }
 
     const logsByDay: Record<string, Record<string, SetEntry[]>> = {};
@@ -199,6 +209,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
       logs: logsByDay as SessionLogs,
       lastValues: valuesByExercise,
       sessions: workoutSessions,
+      steps: stepsByDate,
       meta: metaValues,
     };
   }
@@ -319,6 +330,16 @@ export class SqliteRoutineRepository implements RoutineRepository {
     }
 
     return this.mutate(statements);
+  }
+
+  saveSteps(date: string, steps: number): Promise<void> {
+    return this.mutate([
+      {
+        sql: `INSERT INTO step_day (date, steps) VALUES (?, ?)
+              ON CONFLICT(date) DO UPDATE SET steps = excluded.steps`,
+        values: [date, Math.max(0, Math.round(steps))],
+      },
+    ]);
   }
 
   clearPlan(): Promise<void> {

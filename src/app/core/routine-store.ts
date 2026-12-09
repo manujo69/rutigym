@@ -99,6 +99,7 @@ export class RoutineStore {
   private readonly logsState = signal<SessionLogs>({});
   private readonly lastValuesState = signal<LastValues>({});
   private readonly sessionsState = signal<readonly WorkoutSession[]>([]);
+  private readonly stepsState = signal<Readonly<Record<string, number>>>({});
   private readonly draftDaysState = signal<readonly DayKey[] | null>(null);
   private readonly demoSeededState = signal(false);
   private initialized = false;
@@ -244,6 +245,7 @@ export class RoutineStore {
       logs: this.logsState(),
       lastValues: this.lastValuesState(),
       sessions: this.sessionsState(),
+      steps: this.stepsState(),
     });
   }
 
@@ -255,10 +257,21 @@ export class RoutineStore {
     }
 
     const { days, routines, names, types, logs, lastValues, sessions } = parsed.backup;
+    // Los pasos se acumulan: al importar se queda el número más alto de cada fecha.
+    const steps = { ...this.stepsState() };
+    const stepsToSave: Array<[string, number]> = [];
+    for (const [date, count] of Object.entries(parsed.backup.steps ?? {})) {
+      if (count > (steps[date] ?? 0)) {
+        steps[date] = count;
+        stepsToSave.push([date, count]);
+      }
+    }
+
     this.planState.set({ days, routines, names, types, updatedAt: new Date().toISOString() });
     this.logsState.set(logs);
     this.lastValuesState.set(lastValues);
     this.sessionsState.set(sessions);
+    this.stepsState.set(steps);
     this.draftDaysState.set(null);
 
     try {
@@ -279,6 +292,9 @@ export class RoutineStore {
         await this.repository.saveLastValue(exerciseId, values);
       }
       await this.repository.replaceSessions(sessions);
+      for (const [date, count] of stepsToSave) {
+        await this.repository.saveSteps(date, count);
+      }
     } catch {
       return { ok: false, error: 'No se pudo guardar la copia en este dispositivo.' };
     }
@@ -588,6 +604,25 @@ export class RoutineStore {
     });
   }
 
+  /** Pasos registrados ese día, o null si el sensor nunca dio una lectura. */
+  stepsOn(date: string): number | null {
+    return this.stepsState()[date] ?? null;
+  }
+
+  /**
+   * Guarda los pasos del día en curso. La pantalla se entera al instante y la
+   * escritura en SQLite va por detrás, sin bloquear al sensor.
+   */
+  saveTodaySteps(steps: number, reference: Date = new Date()): void {
+    const date = toIsoDate(reference);
+    const count = Math.max(0, Math.round(steps));
+    if (this.stepsState()[date] === count) {
+      return;
+    }
+    this.stepsState.set({ ...this.stepsState(), [date]: count });
+    this.persist(() => this.repository.saveSteps(date, count));
+  }
+
   /** Seeds one demo week only when there is no history and nothing was ever seeded. */
   ensureDemoHistory(reference: Date = new Date()): void {
     if (this.sessionsState().length > 0 || this.demoSeededState()) {
@@ -688,6 +723,7 @@ export class RoutineStore {
     this.logsState.set(snapshot.logs);
     this.lastValuesState.set(snapshot.lastValues);
     this.sessionsState.set(snapshot.sessions);
+    this.stepsState.set({ ...snapshot.steps });
     this.demoSeededState.set(snapshot.meta[DEMO_SEEDED_META] === '1');
   }
 

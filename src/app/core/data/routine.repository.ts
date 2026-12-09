@@ -22,6 +22,8 @@ export interface RoutineSnapshot {
   readonly logs: SessionLogs;
   readonly lastValues: Readonly<Record<string, ExerciseValues>>;
   readonly sessions: readonly WorkoutSession[];
+  /** Pasos registrados por fecha ISO. */
+  readonly steps: Readonly<Record<string, number>>;
   readonly meta: Readonly<Record<string, string>>;
 }
 
@@ -39,6 +41,7 @@ export interface RoutineRepository {
   deleteDayLogs(day: DayKey): Promise<void>;
   saveLastValue(exerciseId: string, values: ExerciseValues): Promise<void>;
   replaceSessions(sessions: readonly WorkoutSession[]): Promise<void>;
+  saveSteps(date: string, steps: number): Promise<void>;
   clearPlan(): Promise<void>;
   setMeta(key: string, value: string): Promise<void>;
 }
@@ -53,5 +56,6 @@ export const EMPTY_SNAPSHOT: RoutineSnapshot = {
   logs: {},
   lastValues: {},
   sessions: [],
+  steps: {},
   meta: {},
 };

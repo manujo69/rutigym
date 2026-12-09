@@ -1,9 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { Router, provideRouter } from '@angular/router';
 
 import { MemoryRoutineRepository } from '../../../core/data/memory-routine.repository';
 import { ROUTINE_REPOSITORY } from '../../../core/data/routine.repository';
 import { RoutineStore } from '../../../core/routine-store';
+import { StepCounterService } from '../../../core/step-counter.service';
 import { TrainComponent } from './train.component';
 
 describe('TrainComponent', () => {
@@ -38,6 +40,39 @@ describe('TrainComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Todavía no hay rutina');
+  });
+
+  it('centers the step counter between the list and the start button', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [TrainComponent],
+      providers: [
+        provideRouter([]),
+        { provide: ROUTINE_REPOSITORY, useClass: MemoryRoutineRepository },
+        {
+          provide: StepCounterService,
+          useValue: {
+            steps: signal(4321),
+            denied: signal(false),
+            supported: true,
+            start: async () => undefined,
+            stop: async () => undefined,
+          },
+        },
+      ],
+    });
+
+    const localStore = TestBed.inject(RoutineStore);
+    await localStore.init();
+    localStore.savePlan(['mon']);
+
+    fixture = TestBed.createComponent(TrainComponent);
+    fixture.detectChanges();
+
+    const counter = fixture.nativeElement.querySelector('.train__steps');
+    expect(counter).not.toBeNull();
+    expect(counter.textContent).toContain('4321');
+    expect(counter.textContent).toContain('Pasos hoy');
   });
 
   it('preselects a configured day and starts it', async () => {

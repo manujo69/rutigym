@@ -21,6 +21,7 @@ export class MemoryRoutineRepository implements RoutineRepository {
   private logs: Record<string, Record<string, SetEntry[]>> = {};
   private lastValues: Record<string, ExerciseValues> = {};
   private sessions: WorkoutSession[] = [];
+  private steps: Record<string, number> = {};
   private meta: Record<string, string> = {};
 
   async load(): Promise<RoutineSnapshot> {
@@ -32,6 +33,7 @@ export class MemoryRoutineRepository implements RoutineRepository {
       logs: structuredClone(this.logs),
       lastValues: { ...this.lastValues },
       sessions: structuredClone(this.sessions),
+      steps: { ...this.steps },
       meta: { ...this.meta },
     };
   }
@@ -72,6 +74,10 @@ export class MemoryRoutineRepository implements RoutineRepository {
 
   async saveLastValue(exerciseId: string, values: ExerciseValues): Promise<void> {
     this.lastValues[exerciseId] = { ...values };
+  }
+
+  async saveSteps(date: string, steps: number): Promise<void> {
+    this.steps[date] = steps;
   }
 
   async replaceSessions(sessions: readonly WorkoutSession[]): Promise<void> {

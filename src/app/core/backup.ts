@@ -26,6 +26,8 @@ export interface RoutineBackup {
   readonly logs: SessionLogs;
   readonly lastValues: Readonly<Record<string, ExerciseValues>>;
   readonly sessions: readonly WorkoutSession[];
+  /** Opcional: las copias anteriores a los pasos no lo traen. */
+  readonly steps?: Readonly<Record<string, number>>;
 }
 
 export type ParsedBackup =
@@ -42,6 +44,7 @@ interface BackupInput {
   readonly logs: SessionLogs;
   readonly lastValues: Readonly<Record<string, ExerciseValues>>;
   readonly sessions: readonly WorkoutSession[];
+  readonly steps?: Readonly<Record<string, number>>;
 }
 
 const KNOWN_EXERCISES = new Set(EXERCISES.map((exercise) => exercise.id));
@@ -58,6 +61,7 @@ export function serializeBackup(input: BackupInput): string {
     logs: input.logs,
     lastValues: input.lastValues,
     sessions: input.sessions,
+    steps: input.steps ?? {},
   };
   // Sin indentación: el archivo pesa la mitad y el importador lo lee igual.
   return JSON.stringify(backup);
@@ -110,6 +114,11 @@ export function parseBackup(raw: string): ParsedBackup {
     return { ok: false, error: 'El historial de sesiones no es válido.' };
   }
 
+  const steps = parseSteps(data['steps']);
+  if (!steps) {
+    return { ok: false, error: 'El histórico de pasos no es válido.' };
+  }
+
   return {
     ok: true,
     backup: {
@@ -123,8 +132,29 @@ export function parseBackup(raw: string): ParsedBackup {
       logs,
       lastValues,
       sessions,
+      steps,
     },
   };
+}
+
+function parseSteps(value: unknown): Record<string, number> | null {
+  if (value === undefined || value === null) {
+    return {};
+  }
+  if (!isRecord(value)) {
+    return null;
+  }
+  const steps: Record<string, number> = {};
+  for (const [date, count] of Object.entries(value)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(count)) {
+      return null;
+    }
+    const clean = Math.max(0, Math.round(Number(count)));
+    if (clean > 0) {
+      steps[date] = clean;
+    }
+  }
+  return steps;
 }
 
 function parseNames(value: unknown): Partial<Record<string, string>> {

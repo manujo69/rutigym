@@ -25,6 +25,8 @@ export class ProgressComponent {
   private readonly store = inject(RoutineStore);
 
   protected readonly labels = DAY_LABELS;
+  /** Objetivo diario de pasos; la barra se llena al alcanzarlo. */
+  protected readonly stepsGoal = 10_000;
   /** Semana mostrada; cambia con el calendario. */
   private readonly reference = signal(new Date());
   protected readonly week = computed<WeekDay[]>(() => this.store.weekOverview(this.reference()));
@@ -33,6 +35,11 @@ export class ProgressComponent {
     const days = this.week();
     return `${this.shortDate(days[0].date)} – ${this.shortDate(days[days.length - 1].date)}`;
   });
+
+  /** Pasos de cada día de la semana mostrada, haya entrenado o no. */
+  protected readonly weekSteps = computed(() =>
+    this.week().map((day) => ({ ...day, steps: this.store.stepsOn(day.date) })),
+  );
 
   /** Sesiones guardadas dentro de la semana que muestra la tira. */
   private readonly weekSessions = computed<WorkoutSession[]>(() => {
@@ -101,6 +108,18 @@ export class ProgressComponent {
 
   constructor() {
     this.store.ensureDemoHistory();
+  }
+
+  /** Altura de la barra: proporcional a la meta, con un mínimo visible. */
+  protected stepBar(steps: number | null): number {
+    if (steps === null || steps <= 0) {
+      return 0;
+    }
+    return Math.max(4, Math.min(100, (steps / this.stepsGoal) * 100));
+  }
+
+  protected formatSteps(value: number | null): string {
+    return value === null ? '—' : new Intl.NumberFormat('es-ES').format(value);
   }
 
   protected pickWeek(iso: string): void {

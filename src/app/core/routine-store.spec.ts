@@ -29,6 +29,19 @@ describe('RoutineStore', () => {
     expect(store.daysLabel()).toBe('LUNES, MIÉRCOLES y VIERNES');
   });
 
+  it('records the steps of each day and keeps them after a reload', async () => {
+    store.saveTodaySteps(9500, new Date(2026, 10, 17, 10, 0, 0));
+    store.saveTodaySteps(12480, new Date(2026, 10, 18, 10, 0, 0));
+
+    const reloaded = TestBed.runInInjectionContext(() => new RoutineStore());
+    await reloaded.init();
+
+    expect(store.stepsOn('2026-11-17')).toBe(9500);
+    expect(reloaded.stepsOn('2026-11-17')).toBe(9500);
+    expect(reloaded.stepsOn('2026-11-18')).toBe(12480);
+    expect(reloaded.stepsOn('2026-11-19')).toBeNull();
+  });
+
   it('starts every configured day with an empty routine', () => {
     store.savePlan(['mon', 'wed']);
 
@@ -553,6 +566,23 @@ describe('RoutineStore', () => {
 
       expect(result.ok).toBeFalse();
       expect(store.days()).toEqual(['mon']);
+    });
+
+    it('exports the steps and keeps the highest value of each date', async () => {
+      store.saveTodaySteps(4000, new Date(2026, 10, 10, 20, 0, 0));
+
+      const exported = JSON.parse(store.exportBackup());
+      expect(exported.steps['2026-11-10']).toBe(4000);
+
+      const withSteps = {
+        ...backup,
+        steps: { '2026-11-10': 3000, '2026-11-11': 7000 },
+      };
+      const result = await store.importBackup(JSON.stringify(withSteps));
+
+      expect(result.ok).toBeTrue();
+      expect(store.stepsOn('2026-11-10')).toBe(4000);
+      expect(store.stepsOn('2026-11-11')).toBe(7000);
     });
 
     it('exports what it imported', async () => {

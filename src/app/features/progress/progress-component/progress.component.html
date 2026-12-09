@@ -66,6 +66,26 @@
     }
   </div>
 
+  <section class="steps" aria-label="Pasos de la semana">
+    <div class="steps__head">
+      <h3 class="section-title">Pasos</h3>
+      <span class="steps__goal">Meta {{ formatSteps(stepsGoal) }}</span>
+    </div>
+    <div class="steps__bars">
+      @for (day of weekSteps(); track day.date) {
+        <div class="steps__day">
+          <span class="steps__value" [class.steps__value--empty]="day.steps === null">
+            {{ formatSteps(day.steps) }}
+          </span>
+          <span class="steps__track" aria-hidden="true">
+            <span class="steps__fill" [style.height.%]="stepBar(day.steps)"></span>
+          </span>
+          <span class="steps__letter">{{ day.letter }}</span>
+        </div>
+      }
+    </div>
+  </section>
+
   @if (hasDemo()) {
     <div class="progress__demo">
       <div>
