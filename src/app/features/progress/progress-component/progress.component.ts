@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnDestroy,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import {
@@ -14,6 +21,13 @@ import { RoutineStore } from '../../../core/routine-store';
 import { SessionDetailComponent } from '../session-detail-component/session-detail.component';
 import { WeekCalendarComponent } from '../week-calendar-component/week-calendar.component';
 
+type StepTone = 'record' | 'best' | null;
+
+interface WeekStepDay extends WeekDay {
+  readonly steps: number | null;
+  readonly tone: StepTone;
+}
+
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-progress',
@@ -21,7 +35,7 @@ import { WeekCalendarComponent } from '../week-calendar-component/week-calendar.
   templateUrl: './progress.component.html',
   styleUrl: './progress.component.scss',
 })
-export class ProgressComponent {
+export class ProgressComponent implements OnDestroy {
   private readonly store = inject(RoutineStore);
 
   protected readonly labels = DAY_LABELS;
@@ -36,10 +50,22 @@ export class ProgressComponent {
     return `${this.shortDate(days[0].date)} – ${this.shortDate(days[days.length - 1].date)}`;
   });
 
-  /** Pasos de cada día de la semana mostrada, haya entrenado o no. */
-  protected readonly weekSteps = computed(() =>
-    this.week().map((day) => ({ ...day, steps: this.store.stepsOn(day.date) })),
-  );
+  /**
+   * Pasos de cada día de la semana mostrada, haya entrenado o no. El día con
+   * más pasos se marca; si además es el mejor del mes, el tono es naranja.
+   */
+  protected readonly weekSteps = computed<WeekStepDay[]>(() => {
+    const days = this.week().map((day) => ({ ...day, steps: this.store.stepsOn(day.date) }));
+    const max = days.reduce((top, day) => Math.max(top, day.steps ?? 0), 0);
+
+    return days.map((day) => {
+      const isBest = day.steps !== null && day.steps > 0 && day.steps === max;
+      return {
+        ...day,
+        tone: isBest ? (this.isMonthlyRecord(day.date, day.steps as number) ? 'record' : 'best') : null,
+      };
+    });
+  });
 
   /** Sesiones guardadas dentro de la semana que muestra la tira. */
   private readonly weekSessions = computed<WorkoutSession[]>(() => {
@@ -90,6 +116,9 @@ export class ProgressComponent {
   }
 
   protected readonly calendarOpen = signal(false);
+  /** Leyenda del día destacado: verde (mejor de la semana) o naranja (récord del mes). */
+  protected readonly stepLegend = signal<StepTone>(null);
+  private legendTimer: ReturnType<typeof setTimeout> | null = null;
   /** Primer día con entrenamiento: todo lo anterior queda deshabilitado en el calendario. */
   protected readonly firstLogged = computed(() => {
     const dates = this.store.sessions().map((session) => session.date).sort();
@@ -122,16 +151,67 @@ export class ProgressComponent {
     return value === null ? '—' : new Intl.NumberFormat('es-ES').format(value);
   }
 
+  /** ¿Ese día es el mejor del mes, contando todos los días guardados? */
+  private isMonthlyRecord(date: string, steps: number): boolean {
+    const parsed = parseIsoDate(date);
+    const year = parsed.getFullYear();
+    const month = parsed.getMonth();
+    const lastDay = new Date(year, month + 1, 0).getDate();
+
+    for (let day = 1; day <= lastDay; day += 1) {
+      const iso = toIsoDate(new Date(year, month, day));
+      if (iso === date) {
+        continue;
+      }
+      const other = this.store.stepsOn(iso);
+      if (other !== null && other >= steps) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   protected pickWeek(iso: string): void {
     this.reference.set(parseIsoDate(iso));
     const hasSession = this.store.sessions().some((session) => session.date === iso);
     this.selectedDate.set(hasSession ? iso : null);
     this.calendarOpen.set(false);
+    this.clearLegend();
   }
 
   protected goToday(): void {
     this.reference.set(new Date());
     this.selectedDate.set(null);
+    this.clearLegend();
+  }
+
+  /**
+   * Muestra la leyenda del color pulsado durante 3 s. Mientras siga visible,
+   * una pulsación nueva no hace nada y no se propaga.
+   */
+  protected showStepLegend(tone: StepTone, event: Event): void {
+    event.stopPropagation();
+    if (!tone || this.stepLegend() !== null) {
+      return;
+    }
+    this.stepLegend.set(tone);
+    this.legendTimer = setTimeout(() => this.clearLegend(), 3000);
+  }
+
+  ngOnDestroy(): void {
+    this.stopLegendTimer();
+  }
+
+  private clearLegend(): void {
+    this.stopLegendTimer();
+    this.stepLegend.set(null);
+  }
+
+  private stopLegendTimer(): void {
+    if (this.legendTimer !== null) {
+      clearTimeout(this.legendTimer);
+      this.legendTimer = null;
+    }
   }
 
   protected isSelected(day: WeekDay): boolean {

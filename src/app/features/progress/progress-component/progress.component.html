@@ -73,17 +73,39 @@
     </div>
     <div class="steps__bars">
       @for (day of weekSteps(); track day.date) {
-        <div class="steps__day">
+        <button
+          type="button"
+          class="steps__day"
+          [class.steps__day--actionable]="day.tone !== null"
+          [disabled]="day.tone === null"
+          (click)="showStepLegend(day.tone, $event)"
+        >
           <span class="steps__value" [class.steps__value--empty]="day.steps === null">
             {{ formatSteps(day.steps) }}
           </span>
           <span class="steps__track" aria-hidden="true">
-            <span class="steps__fill" [style.height.%]="stepBar(day.steps)"></span>
+            <span
+              class="steps__fill"
+              [class.steps__fill--best]="day.tone === 'best'"
+              [class.steps__fill--record]="day.tone === 'record'"
+              [style.height.%]="stepBar(day.steps)"
+            ></span>
           </span>
           <span class="steps__letter">{{ day.letter }}</span>
-        </div>
+        </button>
       }
     </div>
+
+    @if (stepLegend() === 'best') {
+      <p class="steps__legend steps__legend--best" aria-live="polite">
+        Verde: el día con más pasos de la semana.
+      </p>
+    }
+    @if (stepLegend() === 'record') {
+      <p class="steps__legend steps__legend--record" aria-live="polite">
+        Naranja: récord de pasos del mes.
+      </p>
+    }
   </section>
 
   @if (hasDemo()) {

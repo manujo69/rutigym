@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 
 import { addDays, parseIsoDate, toIsoDate } from '../../../core/models';
+import { RoutineStore } from '../../../core/routine-store';
 
 interface CalendarDay {
   readonly iso: string;
@@ -10,6 +11,7 @@ interface CalendarDay {
   readonly today: boolean;
   readonly selected: boolean;
   readonly logged: boolean;
+  readonly record: boolean;
 }
 
 const MONTHS = [
@@ -28,6 +30,8 @@ const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 })
 export class WeekCalendarComponent {
   /** Fecha mostrada, en ISO. */
+  private readonly store = inject(RoutineStore);
+
   readonly selected = input.required<string>();
   /** Primer día con entrenamiento; todo lo anterior queda deshabilitado. */
   readonly firstLogged = input<string | null>(null);
@@ -58,6 +62,31 @@ export class WeekCalendarComponent {
     return year > firstMonth.year || (year === firstMonth.year && month > firstMonth.month);
   });
 
+  /** Días del mes visible con el récord de pasos (el máximo, si hay datos). */
+  private readonly recordDates = computed<ReadonlySet<string>>(() => {
+    const { year, month } = this.view();
+    const lastDay = new Date(year, month + 1, 0).getDate();
+    let best = 0;
+    const dates: string[] = [];
+
+    for (let day = 1; day <= lastDay; day += 1) {
+      const iso = toIsoDate(new Date(year, month, day));
+      const steps = this.store.stepsOn(iso);
+      if (steps === null || steps <= 0) {
+        continue;
+      }
+      if (steps > best) {
+        best = steps;
+        dates.length = 0;
+        dates.push(iso);
+      } else if (steps === best) {
+        dates.push(iso);
+      }
+    }
+
+    return new Set(dates);
+  });
+
   protected readonly days = computed<CalendarDay[]>(() => {
     const { year, month } = this.view();
     const first = new Date(year, month, 1);
@@ -66,6 +95,7 @@ export class WeekCalendarComponent {
     const minimum = this.firstLogged();
     const selected = this.selected();
     const logged = new Set(this.logged());
+    const record = this.recordDates();
 
     return Array.from({ length: 42 }, (_, index) => {
       const date = addDays(start, index);
@@ -78,6 +108,7 @@ export class WeekCalendarComponent {
         today: iso === this.todayIso,
         selected: iso === selected,
         logged: logged.has(iso),
+        record: record.has(iso),
       };
     });
   });

@@ -148,6 +148,12 @@
   color: #fff;
 }
 
+/* Récord de pasos del mes: mismo naranja que la barra, número en blanco. */
+.day--record {
+  background: var(--orange-500);
+  color: var(--surface);
+}
+
 .day:disabled {
   color: var(--muted);
   opacity: 0.3;

@@ -59,6 +59,90 @@ describe('ProgressComponent', () => {
     expect(goal).toContain('10.000');
   });
 
+  it('paints the best day of the week green when it is not the monthly record', () => {
+    store.saveTodaySteps(5000, new Date(2026, 10, 16, 10, 0, 0));
+    store.saveTodaySteps(8000, new Date(2026, 10, 17, 10, 0, 0));
+    store.saveTodaySteps(9000, new Date(2026, 10, 27, 10, 0, 0));
+    fixture.detectChanges();
+
+    const fills = [...fixture.nativeElement.querySelectorAll('.steps__fill')];
+
+    expect(fills.length).toBe(7);
+    expect(fills[1].classList).toContain('steps__fill--best');
+    expect(fills[1].classList).not.toContain('steps__fill--record');
+    expect(fills[0].classList).not.toContain('steps__fill--best');
+  });
+
+  it('paints the best day orange when it is the monthly record', () => {
+    store.saveTodaySteps(9000, new Date(2026, 10, 17, 10, 0, 0));
+    store.saveTodaySteps(8000, new Date(2026, 10, 27, 10, 0, 0));
+    fixture.detectChanges();
+
+    const fills = [...fixture.nativeElement.querySelectorAll('.steps__fill')];
+
+    expect(fills[1].classList).toContain('steps__fill--record');
+    expect(fills[1].classList).not.toContain('steps__fill--best');
+  });
+
+  it('shows the meaning of the green day when it is tapped', () => {
+    store.saveTodaySteps(8000, new Date(2026, 10, 17, 10, 0, 0));
+    store.saveTodaySteps(5000, new Date(2026, 10, 16, 10, 0, 0));
+    store.saveTodaySteps(9000, new Date(2026, 10, 27, 10, 0, 0));
+    fixture.detectChanges();
+
+    const days = [...fixture.nativeElement.querySelectorAll('.steps__day')];
+    expect(days[0].disabled).toBeTrue();
+    expect(days[1].disabled).toBeFalse();
+
+    days[1].click();
+    fixture.detectChanges();
+
+    const legend = fixture.nativeElement.querySelector('.steps__legend');
+    expect(legend.textContent).toContain('Verde');
+    expect(legend.textContent).toContain('semana');
+    expect(getComputedStyle(legend).textAlign).toBe('center');
+  });
+
+  it('shows the meaning of the orange day when it is tapped', () => {
+    store.saveTodaySteps(9000, new Date(2026, 10, 17, 10, 0, 0));
+    store.saveTodaySteps(8000, new Date(2026, 10, 27, 10, 0, 0));
+    fixture.detectChanges();
+
+    const days = [...fixture.nativeElement.querySelectorAll('.steps__day')];
+    days[1].click();
+    fixture.detectChanges();
+
+    const legend = fixture.nativeElement.querySelector('.steps__legend');
+    expect(legend.textContent).toContain('Naranja');
+    expect(legend.textContent).toContain('mes');
+  });
+
+  it('hides the legend after three seconds and ignores taps meanwhile', () => {
+    store.saveTodaySteps(8000, new Date(2026, 10, 17, 10, 0, 0));
+    store.saveTodaySteps(9000, new Date(2026, 10, 27, 10, 0, 0));
+    fixture.detectChanges();
+
+    const steps = fixture.nativeElement.querySelector('.steps');
+    const days = [...fixture.nativeElement.querySelectorAll('.steps__day')];
+    let bubbled = 0;
+    steps.addEventListener('click', () => (bubbled += 1));
+
+    days[1].click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.steps__legend')).not.toBeNull();
+
+    // A los 2 s una pulsación nueva no la oculta ni reinicia el contador.
+    jasmine.clock().tick(2000);
+    days[1].click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.steps__legend')).not.toBeNull();
+
+    jasmine.clock().tick(1000);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.steps__legend')).toBeNull();
+    expect(bubbled).toBe(0);
+  });
+
   it('shows the detail of the last finished day under the week strip', () => {
     store.savePlan(['mon']);
     store.addExercise('mon', 'core-plancha', 1);

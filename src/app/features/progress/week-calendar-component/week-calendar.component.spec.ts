@@ -1,12 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { MemoryRoutineRepository } from '../../../core/data/memory-routine.repository';
+import { ROUTINE_REPOSITORY } from '../../../core/data/routine.repository';
+import { RoutineStore } from '../../../core/routine-store';
 import { WeekCalendarComponent } from './week-calendar.component';
 
 describe('WeekCalendarComponent', () => {
   let fixture: ComponentFixture<WeekCalendarComponent>;
 
   function build(selected: string, firstLogged: string | null): void {
-    TestBed.configureTestingModule({ imports: [WeekCalendarComponent] });
+    TestBed.configureTestingModule({
+      imports: [WeekCalendarComponent],
+      providers: [{ provide: ROUTINE_REPOSITORY, useClass: MemoryRoutineRepository }],
+    });
     fixture = TestBed.createComponent(WeekCalendarComponent);
     fixture.componentRef.setInput('selected', selected);
     fixture.componentRef.setInput('firstLogged', firstLogged);
@@ -25,6 +31,17 @@ describe('WeekCalendarComponent', () => {
     const days = fixture.nativeElement.querySelectorAll('.day');
     expect(days.length).toBe(42);
     expect(day('19').classList).toContain('day--selected');
+  });
+
+  it('marks the day with the monthly step record in orange', () => {
+    build('2026-11-19', '2026-11-11');
+    const store = TestBed.inject(RoutineStore);
+    store.saveTodaySteps(5000, new Date(2026, 10, 20, 10, 0, 0));
+    store.saveTodaySteps(9000, new Date(2026, 10, 17, 10, 0, 0));
+    fixture.detectChanges();
+
+    expect(day('17').classList).toContain('day--record');
+    expect(day('20').classList).not.toContain('day--record');
   });
 
   it('disables every day before the first workout', () => {

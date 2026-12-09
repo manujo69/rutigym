@@ -38,6 +38,8 @@
         [class.day--selected]="day.selected"
         [class.day--today]="day.today"
         [class.day--logged]="day.logged"
+        [class.day--record]="day.record"
+        [attr.title]="day.record ? 'Récord de pasos del mes' : null"
         [disabled]="day.disabled"
         [attr.aria-pressed]="day.selected"
         (click)="pick(day)"
