@@ -81,7 +81,7 @@ export const EXERCISES: readonly Exercise[] = [
 
   {
     id: 'piernas-sentadilla',
-    name: 'Sentadilla con barra',
+    name: 'Sentadilla trasera',
     group: 'PIERNAS',
     image: '/exercises/piernas-sentadilla.webp',
     muscles: ['cuadriceps', 'gluteos'],
@@ -139,9 +139,9 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'piernas-talones',
-    name: 'Elevación de talones de pie',
+    name: 'Elevación de talones',
     group: 'PIERNAS',
-    image: '/exercises/standing-calf.webp',
+    image: '/exercises/piernas-talones.webp',
     muscles: ['gemelos'],
   },
 
@@ -177,7 +177,7 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'brazos-jalon-triceps',
     name: 'Pulldown de tríceps en polea',
     group: 'BRAZOS',
-    image: '/exercises/triceps-pushdown.webp',
+    image: '/exercises/brazos-jalon-triceps.webp',
     muscles: ['triceps'],
   },
   {
@@ -191,7 +191,7 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'brazos-press-hombros',
     name: 'Press de hombros en máquina',
     group: 'BRAZOS',
-    image: '/exercises/shoulder-press.webp',
+    image: '/exercises/brazos-press-hombros.webp',
     muscles: ['deltoides frontales', 'triceps'],
   },
   {
@@ -243,7 +243,7 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'espalda-hiperextensiones',
     name: 'Hiperextensiones',
     group: 'ESPALDA',
-    image: '/exercises/hyperextension-bench.webp',
+    image: '/exercises/espalda-hiperextensiones.webp',
     muscles: ['lumbares', 'gluteos', 'isquiotibiales'],
   },
   // --- PECHO ---
@@ -251,7 +251,7 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'pecho-banca-inclinado',
     name: 'Press de banca inclinado',
     group: 'PECHO',
-    image: '/exercises/incline-bench.webp',
+    image: '/exercises/pecho-banca-inclinado.webp',
     muscles: ['pecho', 'deltoides frontales'],
   },
   {
@@ -272,7 +272,7 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'pecho-press-inclinado',
     name: 'Press de pecho inclinado',
     group: 'PECHO',
-    image: '/exercises/chest-press.webp',
+    image: '/exercises/pecho-press-inclinado.webp',
     muscles: ['pecho', 'deltoides frontales', 'triceps'],
   },
   {
@@ -309,7 +309,7 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'hombro-elevacion-frontal',
     name: 'Elevación frontal',
     group: 'HOMBRO',
-    image: '/exercises/dumbbell-rack.webp',
+    image: '/exercises/hombro-elevacion-frontal.webp',
     muscles: ['deltoides frontales'],
   },
   {
@@ -331,7 +331,7 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'hombro-encoger',
     name: 'Encoger hombros',
     group: 'HOMBRO',
-    image: '/exercises/dumbbell-rack.webp',
+    image: '/exercises/hombro-encoger.webp',
     muscles: ['trapecios'],
   },
   {
@@ -345,7 +345,7 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'hombro-rotacion-cubana',
     name: 'Rotación cubana',
     group: 'HOMBRO',
-    image: '/exercises/dumbbell-rack.webp',
+    image: '/exercises/hombro-rotacion-cubana.webp',
     muscles: ['deltoides posteriores'],
   },
   {
@@ -398,7 +398,7 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'brazos-curl-predicador',
     name: 'Curl predicador',
     group: 'BRAZOS',
-    image: '/exercises/preacher-curl.webp',
+    image: '/exercises/brazos-curl-predicador.webp',
     muscles: ['biceps'],
   },
   {
@@ -456,35 +456,35 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'piernas-bulgara',
     name: 'Sentadilla búlgara dividida',
     group: 'PIERNAS',
-    image: '/exercises/bench-dumbbell.webp',
+    image: '/exercises/piernas-bulgara.webp',
     muscles: ['cuadriceps', 'gluteos'],
   },
   {
     id: 'piernas-frontal',
     name: 'Sentadilla frontal',
     group: 'PIERNAS',
-    image: '/exercises/multi-gym.webp',
+    image: '/exercises/piernas-frontal.webp',
     muscles: ['cuadriceps', 'gluteos'],
   },
   {
     id: 'piernas-sumo',
     name: 'Sentadilla de sumo',
     group: 'PIERNAS',
-    image: '/exercises/dumbbell-rack.webp',
+    image: '/exercises/piernas-sumo.webp',
     muscles: ['gluteos', 'cuadriceps'],
   },
   {
     id: 'piernas-una-pierna',
     name: 'Sentadilla con una pierna',
     group: 'PIERNAS',
-    image: '/exercises/floor-mat.webp',
+    image: '/exercises/piernas-una-pierna.webp',
     muscles: ['cuadriceps', 'gluteos'],
   },
   {
     id: 'piernas-en-banco',
     name: 'Sentadilla en banco',
     group: 'PIERNAS',
-    image: '/exercises/bench.webp',
+    image: '/exercises/piernas-en-banco.webp',
     muscles: ['cuadriceps', 'gluteos'],
   },
   {
