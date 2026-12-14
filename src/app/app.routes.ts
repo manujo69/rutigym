@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { routineExitGuard } from './core/routine-exit.guard';
 
 export const routes: Routes = [
   {
@@ -41,6 +42,7 @@ export const routes: Routes = [
   {
     path: 'entrenar/:day',
     title: 'Rutina del día · Rutigym',
+    canDeactivate: [routineExitGuard],
     loadComponent: () => import('./features/train/train-day-component/train-day.component').then((m) => m.TrainDayComponent),
   },
   {

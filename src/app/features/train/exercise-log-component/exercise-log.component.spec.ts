@@ -110,12 +110,20 @@ describe('ExerciseLogComponent', () => {
   });
 
   it('shows the series of the last session when the exercise is opened again', () => {
+    jasmine.clock().install();
+    jasmine.clock().mockDate(new Date(2026, 10, 16, 10, 0, 0)); // lunes 16
+    store.syncWeek();
     store.saveSets('mon', 'core-plancha', [
       { reps: 20, kg: 0, done: true },
       { reps: 18, kg: 0, done: true },
       { reps: 16, kg: 0, done: true },
     ]);
-    store.finishDay('mon');
+    store.leaveRoutine('mon');
+
+    // La semana siguiente el registro activo arranca de cero con los últimos valores.
+    jasmine.clock().mockDate(new Date(2026, 10, 23, 10, 0, 0));
+    store.syncWeek();
+    jasmine.clock().uninstall();
 
     build();
 

@@ -26,18 +26,6 @@
   box-shadow: var(--shadow-card);
 }
 
-.summary__routine {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  text-align: left;
-  text-transform: uppercase;
-  color: var(--blue-500);
-  border-bottom: 2px solid var(--blue-500);
-  padding-bottom: 6px;
-}
-
 .summary__stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

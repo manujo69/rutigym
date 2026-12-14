@@ -28,6 +28,7 @@ import {
   defaultRoutineName,
   dayKeyFromJsDay,
   formatDays,
+  parseIsoDate,
   sortDays,
   startOfWeek,
   toIsoDate,
@@ -43,6 +44,7 @@ const LEGACY_SESSIONS_KEY = 'rutigym.sessions.v1';
 const LEGACY_DEMO_KEY = 'rutigym.demo-seeded.v1';
 const LEGACY_MIGRATED_META = 'legacy_migrated';
 const DEMO_SEEDED_META = 'demo_seeded';
+const ACTIVE_WEEK_META = 'active_week';
 
 type LastValues = Readonly<Record<string, ExerciseValues>>;
 type LastSets = Readonly<Record<string, readonly SetEntry[]>>;
@@ -102,6 +104,8 @@ export class RoutineStore {
   private readonly stepsState = signal<Readonly<Record<string, number>>>({});
   private readonly draftDaysState = signal<readonly DayKey[] | null>(null);
   private readonly demoSeededState = signal(false);
+  /** Lunes ISO de la semana a la que pertenecen los registros activos. */
+  private activeWeek: string | null = null;
   private initialized = false;
 
   readonly plan = this.planState.asReadonly();
@@ -142,6 +146,16 @@ export class RoutineStore {
     }
 
     this.loadState(snapshot);
+    const storedWeek = snapshot.meta[ACTIVE_WEEK_META];
+    if (storedWeek) {
+      this.activeWeek = storedWeek;
+      this.syncWeek();
+    } else {
+      // Primera vez con este modelo: los registros abiertos son de la semana en curso.
+      this.activeWeek = toIsoDate(startOfWeek(new Date()));
+      const week = this.activeWeek;
+      this.persist(() => this.repository.setMeta(ACTIVE_WEEK_META, week));
+    }
     this.initialized = true;
   }
 
@@ -273,6 +287,7 @@ export class RoutineStore {
     this.sessionsState.set(sessions);
     this.stepsState.set(steps);
     this.draftDaysState.set(null);
+    this.activeWeek = toIsoDate(startOfWeek(new Date()));
 
     try {
       await this.repository.savePlan(days, routines as RoutineMap);
@@ -292,6 +307,7 @@ export class RoutineStore {
         await this.repository.saveLastValue(exerciseId, values);
       }
       await this.repository.replaceSessions(sessions);
+      await this.repository.setMeta(ACTIVE_WEEK_META, this.activeWeek);
       for (const [date, count] of stepsToSave) {
         await this.repository.saveSteps(date, count);
       }
@@ -550,36 +566,83 @@ export class RoutineStore {
   });
 
   /**
-   * Sella las series hechas de ese día como una sesión fechada y vacía su registro:
-   * la rutina queda terminada en el historial y la próxima vez empieza de cero.
-   * Un día sin series hechas no registra nada y, si ya estaba sellado, lo retira.
+   * Guarda el avance de una rutina en Progreso con la fecha de su día dentro de la
+   * semana activa. Si ya había sesión esa semana se actualiza; si no queda ninguna
+   * serie hecha, se retira. El registro activo no se toca.
    */
-  finishDay(day: DayKey, reference: Date = new Date()): void {
-    const date = toIsoDate(reference);
+  saveRoutineProgress(day: DayKey): void {
+    this.storeRoutineSession(day, this.activeWeekIso());
+  }
+
+  /**
+   * Sale de la rutina hacia «Elige tu día»: guarda lo hecho en la semana activa y,
+   * si mientras tanto ha empezado otra semana, vacía los registros activos.
+   */
+  leaveRoutine(day: DayKey, reference: Date = new Date()): void {
+    this.saveRoutineProgress(day);
+    this.syncWeek(reference);
+  }
+
+  /**
+   * Cambia la semana activa. Al entrar en una semana nueva guarda las sesiones de la
+   * anterior y vacía los registros activos; el historial de sesiones se conserva.
+   */
+  syncWeek(reference: Date = new Date()): void {
+    const week = toIsoDate(startOfWeek(reference));
+    if (this.activeWeek === week) {
+      return;
+    }
+    if (this.activeWeek !== null) {
+      this.snapshotWeek(this.activeWeek);
+    }
+    this.clearActiveLogs();
+    this.activeWeek = week;
+    this.persist(() => this.repository.setMeta(ACTIVE_WEEK_META, week));
+  }
+
+  private activeWeekIso(): string {
+    return this.activeWeek ?? toIsoDate(startOfWeek(new Date()));
+  }
+
+  /** Fecha ISO del día de la rutina en la semana que empieza en `weekStart` (lunes). */
+  private routineDate(weekStart: string, day: DayKey): string {
+    return toIsoDate(addDays(parseIsoDate(weekStart), DAY_ORDER.indexOf(day)));
+  }
+
+  private storeRoutineSession(day: DayKey, weekStart: string): void {
+    const date = this.routineDate(weekStart, day);
+    const id = `${date}-${day}`;
     const session = this.snapshotDay(day, date);
+    const sessions = this.sessionsState();
+
     if (!session) {
-      // El día quedó sin series hechas: si ya estaba sellado, se retira.
-      const id = `${date}-${day}`;
-      if (this.sessionsState().some((item) => item.id === id)) {
-        this.persistSessions(this.sessionsState().filter((item) => item.id !== id));
+      if (sessions.some((item) => item.id === id)) {
+        this.persistSessions(sessions.filter((item) => item.id !== id));
       }
       return;
     }
 
-    this.persistSessions([
-      ...this.sessionsState().filter((item) => item.id !== session.id),
-      session,
-    ]);
-
-    this.clearDayLogs(day);
+    this.persistSessions([...sessions.filter((item) => item.id !== id), session]);
   }
 
-  /** Borra el registro activo de un día, en memoria y en SQLite. */
-  private clearDayLogs(day: DayKey): void {
-    const logs = { ...this.logsState() };
-    delete logs[day];
-    this.logsState.set(logs);
-    this.persist(() => this.repository.deleteDayLogs(day));
+  private snapshotWeek(weekStart: string): void {
+    const logs = this.logsState();
+    for (const day of DAY_ORDER) {
+      if (logs[day] && Object.keys(logs[day] ?? {}).length > 0) {
+        this.storeRoutineSession(day, weekStart);
+      }
+    }
+  }
+
+  private clearActiveLogs(): void {
+    const days = Object.keys(this.logsState()) as DayKey[];
+    if (days.length === 0) {
+      return;
+    }
+    this.logsState.set({});
+    for (const day of days) {
+      this.persist(() => this.repository.deleteDayLogs(day));
+    }
   }
 
   /** The seven days of the week that contains `reference`, with their state. */

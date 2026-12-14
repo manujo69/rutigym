@@ -92,13 +92,12 @@ export class TrainDayComponent {
     }
   }
 
-  /** Snapshots the finished day into the history and clears its active log. */
-  protected finishDay(): void {
+  /** Guarda el avance de la rutina en Progreso y vuelve a «Elige tu día». */
+  protected exit(): void {
     const key = this.dayKey();
-    if (!key) {
-      return;
+    if (key) {
+      this.store.leaveRoutine(key);
     }
-    this.store.finishDay(key);
     void this.router.navigate(['/entrenar']);
   }
 }

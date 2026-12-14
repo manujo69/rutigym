@@ -118,4 +118,28 @@ describe('TrainDayComponent', () => {
 
     expect(navigate).toHaveBeenCalledWith(['/entrenar', 'mon', 'core-plancha']);
   });
+
+  function exitButton(): HTMLButtonElement {
+    return [...fixture.nativeElement.querySelectorAll('.sticky-actions button')].find(
+      (button: HTMLButtonElement) => button.textContent?.includes('Salir de la rutina'),
+    ) as HTMLButtonElement;
+  }
+
+  it('saves progress and returns with the back arrow and with Salir de la rutina', async () => {
+    store.addExercise('mon', 'core-plancha', 1);
+    store.saveSets('mon', 'core-plancha', [{ reps: 10, kg: 20, done: true }]);
+    await setup('mon');
+
+    const back = fixture.nativeElement.querySelector('header .icon-button') as HTMLButtonElement;
+    back.click();
+
+    expect(navigate).toHaveBeenCalledWith(['/entrenar']);
+    expect(store.sessions().length).toBe(1);
+    expect(store.setsFor('mon', 'core-plancha')[0].done).toBeTrue();
+
+    navigate.calls.reset();
+    exitButton().click();
+    expect(navigate).toHaveBeenCalledWith(['/entrenar']);
+    expect(store.sessions().length).toBe(1);
+  });
 });

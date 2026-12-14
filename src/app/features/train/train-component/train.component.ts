@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { DAY_LABELS, DayKey, todayKey } from '../../../core/models';
@@ -12,7 +19,7 @@ import { StepCounterService } from '../../../core/step-counter.service';
   templateUrl: './train.component.html',
   styleUrl: './train.component.scss',
 })
-export class TrainComponent {
+export class TrainComponent implements OnInit {
   protected readonly store = inject(RoutineStore);
   private readonly router = inject(Router);
   private readonly stepsCounter = inject(StepCounterService);
@@ -24,6 +31,11 @@ export class TrainComponent {
   /** Pasos de hoy; null mientras no haya sensor disponible. */
   protected readonly steps = this.stepsCounter.steps;
 
+  ngOnInit(): void {
+    // Si la app quedó abierta de una semana para otra, aquí se vacían los registros.
+    this.store.syncWeek();
+  }
+
   protected pick(day: DayKey): void {
     this.selected.set(day);
   }
@@ -31,6 +43,7 @@ export class TrainComponent {
   protected start(): void {
     const day = this.selected();
     if (day) {
+      this.store.syncWeek();
       void this.router.navigate(['/entrenar', day]);
     }
   }

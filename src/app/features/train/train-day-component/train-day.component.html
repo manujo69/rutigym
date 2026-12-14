@@ -1,10 +1,10 @@
 <section class="page">
   <header class="topbar">
-    <a class="icon-button" routerLink="/entrenar" aria-label="Volver a los días">
+    <button type="button" class="icon-button" (click)="exit()" aria-label="Volver a los días">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M15 18l-6-6 6-6" />
       </svg>
-    </a>
+    </button>
     <div class="topbar__body">
       <span class="eyebrow">Rutina del día</span>
       <h1 class="topbar__title">{{ dayLabel() || 'Día' }}</h1>
@@ -70,7 +70,7 @@
     }
 
     <div class="sticky-actions">
-      <button type="button" class="btn btn--outline" (click)="finishDay()">Salir de la rutina</button>
+      <button type="button" class="btn btn--outline" (click)="exit()">Salir de la rutina</button>
       <button type="button" class="btn btn--primary" (click)="continueRoutine()">Continuar</button>
     </div>
   }

@@ -147,7 +147,7 @@ describe('ProgressComponent', () => {
     store.savePlan(['mon']);
     store.addExercise('mon', 'core-plancha', 1);
     store.saveSets('mon', 'core-plancha', [{ reps: 12, kg: 0, done: true }]);
-    store.finishDay('mon');
+    store.leaveRoutine('mon');
     fixture.detectChanges();
 
     const exercise = fixture.nativeElement.querySelector('.exercise');
@@ -163,8 +163,8 @@ describe('ProgressComponent', () => {
     store.addExercise('wed', 'piernas-prensa', 1);
     store.saveSets('mon', 'core-plancha', [{ reps: 12, kg: 0, done: true }]);
     store.saveSets('wed', 'piernas-prensa', [{ reps: 10, kg: 80, done: true }]);
-    store.finishDay('mon', new Date(2026, 10, 16));
-    store.finishDay('wed', new Date(2026, 10, 18));
+    store.leaveRoutine('mon', new Date(2026, 10, 16));
+    store.leaveRoutine('wed', new Date(2026, 10, 18));
     fixture.detectChanges();
 
     // Por defecto, el último día con sesión.
@@ -182,7 +182,7 @@ describe('ProgressComponent', () => {
     store.savePlan(['mon']);
     store.addExercise('mon', 'core-plancha', 1);
     store.saveSets('mon', 'core-plancha', [{ reps: 12, kg: 0, done: true }]);
-    store.finishDay('mon', new Date(2026, 10, 16));
+    store.leaveRoutine('mon', new Date(2026, 10, 16));
     fixture.detectChanges();
 
     const head = fixture.nativeElement.querySelector('.detail__head').textContent;
@@ -191,48 +191,16 @@ describe('ProgressComponent', () => {
     expect(head).not.toContain('Rutina del');
   });
 
-  it('notes the routine when the day does not match the date', () => {
-    store.clearDemoSessions();
-    store.savePlan(['mon']);
-    store.addExercise('mon', 'core-plancha', 1);
-    store.saveSets('mon', 'core-plancha', [{ reps: 12, kg: 0, done: true }]);
-    store.finishDay('mon', new Date(2026, 10, 19));
-    fixture.detectChanges();
-
-    const head = fixture.nativeElement.querySelector('.detail__head').textContent;
-    const routine = fixture.nativeElement.querySelector('.summary__routine').textContent;
-
-    expect(head).toContain('JUEVES, 19 NOV');
-    expect(routine).toContain('Rutina del Lunes');
-  });
-
-  it('stacks both routines when two are finished the same day', () => {
-    store.clearDemoSessions();
-    store.savePlan(['mon', 'wed']);
-    store.addExercise('mon', 'core-plancha', 1);
-    store.addExercise('wed', 'piernas-prensa', 1);
-    store.saveSets('mon', 'core-plancha', [{ reps: 12, kg: 0, done: true }]);
-    store.finishDay('mon', new Date(2026, 10, 18));
-    store.saveSets('wed', 'piernas-prensa', [{ reps: 10, kg: 70, done: true }]);
-    store.finishDay('wed', new Date(2026, 10, 18));
-    fixture.detectChanges();
-
-    const blocks = fixture.nativeElement.querySelectorAll('.detail__session');
-    const text = [...blocks].map((block: HTMLElement) => block.textContent).join(' ');
-
-    expect(blocks.length).toBe(2);
-    expect(text).toContain('Plancha abdominal');
-    expect(text).toContain('Prensa de piernas');
-    expect(text).toContain('Rutina del Lunes');
-    expect(text).toContain('Rutina del Miércoles');
-  });
-
   it('loads the week of the date chosen in the calendar', () => {
     store.clearDemoSessions();
+    jasmine.clock().mockDate(new Date(2026, 10, 11, 10, 0, 0));
+    store.syncWeek();
     store.savePlan(['wed']);
     store.addExercise('wed', 'piernas-prensa', 1);
     store.saveSets('wed', 'piernas-prensa', [{ reps: 10, kg: 70, done: true }]);
-    store.finishDay('wed', new Date(2026, 10, 11));
+    store.leaveRoutine('wed');
+    jasmine.clock().mockDate(new Date(2026, 10, 17, 10, 0, 0));
+    store.syncWeek();
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Aún no hay sesiones esta semana');

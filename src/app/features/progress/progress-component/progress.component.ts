@@ -8,15 +8,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import {
-  DAY_LABELS,
-  WeekDay,
-  WorkoutSession,
-  dayKeyFromJsDay,
-  parseIsoDate,
-  startOfWeek,
-  toIsoDate,
-} from '../../../core/models';
+import { WeekDay, WorkoutSession, parseIsoDate, startOfWeek, toIsoDate } from '../../../core/models';
 import { RoutineStore } from '../../../core/routine-store';
 import { SessionDetailComponent } from '../session-detail-component/session-detail.component';
 import { WeekCalendarComponent } from '../week-calendar-component/week-calendar.component';
@@ -38,7 +30,6 @@ interface WeekStepDay extends WeekDay {
 export class ProgressComponent implements OnDestroy {
   private readonly store = inject(RoutineStore);
 
-  protected readonly labels = DAY_LABELS;
   /** Objetivo diario de pasos; la barra se llena al alcanzarlo. */
   protected readonly stepsGoal = 10_000;
   /** Semana mostrada; cambia con el calendario. */
@@ -98,23 +89,6 @@ export class ProgressComponent implements OnDestroy {
     const day = this.detailDay();
     return day ? this.dateTitle(day) : '';
   });
-  /**
-   * Etiqueta de la rutina. Se omite cuando coincide con el día de la fecha,
-   * salvo que ese día haya varias rutinas: ahí hace falta para distinguirlas.
-   */
-  protected routineLabel(session: WorkoutSession, always = false): string {
-    const weekday = dayKeyFromJsDay(parseIsoDate(session.date).getDay());
-    if (!always && weekday === session.day) {
-      return '';
-    }
-    const custom = this.store.customRoutineName(session.day);
-    if (custom) {
-      return custom;
-    }
-    const label = this.labels[session.day].long;
-    return `Rutina del ${label.charAt(0) + label.slice(1).toLowerCase()}`;
-  }
-
   protected readonly calendarOpen = signal(false);
   /** Leyenda del día destacado: verde (mejor de la semana) o naranja (récord del mes). */
   protected readonly stepLegend = signal<StepTone>(null);

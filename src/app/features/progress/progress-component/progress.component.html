@@ -124,10 +124,7 @@
     </div>
     @for (session of detailSessions(); track session.id) {
       <div class="detail__session">
-        <app-session-detail
-          [sessionId]="session.id"
-          [routineLabel]="routineLabel(session, detailSessions().length > 1)"
-        />
+        <app-session-detail [sessionId]="session.id" />
       </div>
     }
   } @else {
