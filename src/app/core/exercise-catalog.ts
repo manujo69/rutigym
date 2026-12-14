@@ -147,9 +147,9 @@ export const EXERCISES: readonly Exercise[] = [
 
   {
     id: 'brazos-curl-barra',
-    name: 'Curl de bíceps con barra',
+    name: 'Curl de bíceps en máquina',
     group: 'BRAZOS',
-    image: '/exercises/preacher-curl.webp',
+    image: '/exercises/brazos-curl-barra.webp',
     muscles: ['biceps', 'antebrazos'],
   },
   {
