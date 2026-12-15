@@ -538,9 +538,9 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'piernas-aductor',
-    name: 'Aductor de cadera',
+    name: 'Aductor de cadera en máquina',
     group: 'PIERNAS',
-    image: '/exercises/piernas-abduccion.webp',
+    image: '/exercises/piernas-aductor.webp',
     muscles: ['gluteos'],
     names: ['Aductores'],
   },
