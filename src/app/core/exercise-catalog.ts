@@ -380,9 +380,9 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'espalda-dominada-cerrada',
-    name: 'Dominada (Agarre cerrado)',
+    name: 'Dominada asistida',
     group: 'ESPALDA',
-    image: '/exercises/assisted-pullup.webp',
+    image: '/exercises/espalda-dominada-cerrada.webp',
     muscles: ['dorsales', 'biceps'],
   },
   {
