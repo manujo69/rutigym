@@ -42,6 +42,33 @@ describe('RoutineStore', () => {
     expect(reloaded.stepsOn('2026-11-19')).toBeNull();
   });
 
+  it('uses the system step history over what was stored or imported', async () => {
+    store.saveTodaySteps(4000, new Date(2026, 10, 10, 20, 0, 0));
+
+    store.mergeStepsFromSystem({ '2026-11-10': 3000, '2026-11-11': 7000 });
+
+    expect(store.stepsOn('2026-11-10')).toBe(3000);
+    expect(store.stepsOn('2026-11-11')).toBe(7000);
+
+    const reloaded = TestBed.runInInjectionContext(() => new RoutineStore());
+    await reloaded.init();
+    expect(reloaded.stepsOn('2026-11-10')).toBe(3000);
+    expect(reloaded.stepsOn('2026-11-11')).toBe(7000);
+  });
+
+  it('merges closed sensor days without lowering stored steps', async () => {
+    store.saveTodaySteps(4000, new Date(2026, 10, 10, 20, 0, 0));
+
+    store.mergeStepsFromSensor({ '2026-11-10': 3000, '2026-11-11': 7000 });
+
+    expect(store.stepsOn('2026-11-10')).toBe(4000);
+    expect(store.stepsOn('2026-11-11')).toBe(7000);
+
+    const reloaded = TestBed.runInInjectionContext(() => new RoutineStore());
+    await reloaded.init();
+    expect(reloaded.stepsOn('2026-11-11')).toBe(7000);
+  });
+
   it('starts every configured day with an empty routine', () => {
     store.savePlan(['mon', 'wed']);
 

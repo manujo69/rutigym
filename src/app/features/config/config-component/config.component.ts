@@ -6,6 +6,7 @@ import { Share } from '@capacitor/share';
 
 import { DAY_LABELS } from '../../../core/models';
 import { RoutineStore } from '../../../core/routine-store';
+import { StepCounterService } from '../../../core/step-counter.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -16,6 +17,7 @@ import { RoutineStore } from '../../../core/routine-store';
 })
 export class ConfigComponent {
   protected readonly store = inject(RoutineStore);
+  private readonly stepsCounter = inject(StepCounterService);
   protected readonly labels = DAY_LABELS;
   protected readonly confirmingDelete = signal(false);
   protected readonly selections = computed(() => this.store.daySelections());
@@ -73,6 +75,8 @@ export class ConfigComponent {
       this.message.set({ kind: 'error', text: result.error });
       return;
     }
+    // Si Health Connect es la fuente, sus pasos mandan sobre los del JSON.
+    await this.stepsCounter.resyncHistory();
 
     this.message.set({
       kind: 'ok',

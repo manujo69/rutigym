@@ -673,6 +673,61 @@ export class RoutineStore {
   }
 
   /**
+   * Aplica los pasos por fecha procedentes del sistema (Health Connect). Manda el
+   * sistema: en las fechas que devuelve sustituye lo guardado o importado del JSON.
+   */
+  mergeStepsFromSystem(entries: Readonly<Record<string, number>>): void {
+    const current = { ...this.stepsState() };
+    const changed: Array<[string, number]> = [];
+    for (const [date, raw] of Object.entries(entries)) {
+      if (!Number.isFinite(raw)) {
+        continue;
+      }
+      const count = Math.max(0, Math.round(raw));
+      if (current[date] === count) {
+        continue;
+      }
+      current[date] = count;
+      changed.push([date, count]);
+    }
+    if (changed.length === 0) {
+      return;
+    }
+    this.stepsState.set(current);
+    for (const [date, count] of changed) {
+      this.persist(() => this.repository.saveSteps(date, count));
+    }
+  }
+
+  /**
+   * Importa días ya cerrados por el servicio del sensor. Nunca baja un valor
+   * ya guardado (el JSON o una corrección manual pueden ser mayores).
+   */
+  mergeStepsFromSensor(entries: Readonly<Record<string, number>>): void {
+    const current = { ...this.stepsState() };
+    const changed: Array<[string, number]> = [];
+    for (const [date, raw] of Object.entries(entries)) {
+      if (!Number.isFinite(raw)) {
+        continue;
+      }
+      const count = Math.max(0, Math.round(raw));
+      const known = current[date];
+      if (known !== undefined && known >= count) {
+        continue;
+      }
+      current[date] = count;
+      changed.push([date, count]);
+    }
+    if (changed.length === 0) {
+      return;
+    }
+    this.stepsState.set(current);
+    for (const [date, count] of changed) {
+      this.persist(() => this.repository.saveSteps(date, count));
+    }
+  }
+
+  /**
    * Guarda los pasos del día en curso. La pantalla se entera al instante y la
    * escritura en SQLite va por detrás, sin bloquear al sensor.
    */
