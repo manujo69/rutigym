@@ -8,7 +8,8 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import { DAY_LABELS, DayKey, todayKey } from '../../../core/models';
+import { DayKey, todayKey } from '../../../core/models';
+import { I18nService } from '../../../core/i18n.service';
 import { RoutineStore } from '../../../core/routine-store';
 import { StepCounterService } from '../../../core/step-counter.service';
 
@@ -23,8 +24,8 @@ export class TrainComponent implements OnInit {
   protected readonly store = inject(RoutineStore);
   private readonly router = inject(Router);
   private readonly stepsCounter = inject(StepCounterService);
+  protected readonly i18n = inject(I18nService);
 
-  protected readonly labels = DAY_LABELS;
   protected readonly today = todayKey();
   protected readonly selections = computed(() => this.store.daySelections());
   protected readonly selected = signal<DayKey | null>(this.store.defaultDay());

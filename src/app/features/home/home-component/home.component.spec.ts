@@ -33,6 +33,29 @@ describe('HomeComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('.home__actions a').length).toBe(3);
   });
 
+  it('links the header shortcuts to the settings sections', () => {
+    fixture.detectChanges();
+    const tools = [
+      ...fixture.nativeElement.querySelectorAll('.home__tool'),
+    ] as HTMLAnchorElement[];
+
+    expect(tools.length).toBe(2);
+    expect(tools[0].getAttribute('href')).toBe('/configurar#image-model');
+    expect(tools[1].getAttribute('href')).toBe('/configurar#language');
+    expect(tools[0].getAttribute('aria-label')).toContain('Masculino');
+    expect(tools[0].getAttribute('data-model')).toBe('man');
+
+    store.setImageModel('woman');
+    fixture.detectChanges();
+    expect(tools[0].getAttribute('aria-label')).toContain('Femenino');
+    expect(tools[0].getAttribute('data-model')).toBe('woman');
+
+    store.setLanguage('en');
+    fixture.detectChanges();
+    expect(tools[0].getAttribute('aria-label')).toContain('Female');
+    expect(tools[1].getAttribute('aria-label')).toContain('English');
+  });
+
   it('shows the configured days when a plan exists', async () => {
     store.savePlan(['mon', 'wed', 'fri']);
     fixture.detectChanges();

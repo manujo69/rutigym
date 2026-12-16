@@ -20,7 +20,10 @@ export const appConfig: ApplicationConfig = {
       routes,
       withComponentInputBinding(),
       // Cada pantalla arranca arriba: sin esto el scroll de la anterior se arrastra.
-      withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
+      withInMemoryScrolling({
+        scrollPositionRestoration: 'top',
+        anchorScrolling: 'enabled',
+      }),
     ),
     { provide: ROUTINE_REPOSITORY, useClass: SqliteRoutineRepository },
     // Hydrates the store from SQLite before the first render.

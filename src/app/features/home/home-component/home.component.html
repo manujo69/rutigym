@@ -3,41 +3,143 @@
     <img class="home__logo" src="favicon.svg" alt="" />
     <div class="home__brand">
       <p class="home__name">Rutigym</p>
-      <span class="eyebrow">VERSIÓN 0.2</span>
+      <span class="eyebrow">{{ i18n.t('VERSIÓN 0.2') }}</span>
+    </div>
+    <div class="home__tools">
+      <a
+        class="home__tool home__tool--gender"
+        routerLink="/configurar"
+        fragment="image-model"
+        [attr.data-model]="store.imageModel()"
+        [attr.aria-label]="
+          i18n.t('Modelo de imágenes') +
+          ': ' +
+          (store.imageModel() === 'man' ? i18n.t('Masculino') : i18n.t('Femenino')) +
+          ' · ' +
+          i18n.t('Ir a configuración')
+        "
+      >
+        @if (store.imageModel() === 'man') {
+          <svg class="home__avatar" viewBox="0 0 46 46" aria-hidden="true">
+            <circle cx="23" cy="23" r="23" fill="var(--avatar-male-bg)" />
+            <path
+              d="M6 46 C6 35 14 31 23 31 C32 31 40 35 40 46 Z"
+              fill="var(--avatar-male-shirt)"
+            />
+            <path d="M19 26 H27 V33 C27 34 26 35 23 35 C20 35 19 34 19 33 Z" fill="var(--avatar-skin)" />
+            <path d="M20.5 32 L23 36.5 L25.5 32 Z" fill="var(--surface)" />
+            <ellipse cx="23" cy="20" rx="8" ry="9.5" fill="var(--avatar-skin)" />
+            <path
+              d="M14.5 20 C14 12 18 7.5 23 7.5 C28 7.5 32 12 31.5 20 C30 15.5 27 13 23 13 C19 13 16 15.5 14.5 20 Z"
+              fill="var(--avatar-hair)"
+            />
+          </svg>
+        } @else {
+          <svg class="home__avatar" viewBox="0 0 46 46" aria-hidden="true">
+            <circle cx="23" cy="23" r="23" fill="var(--avatar-female-bg)" />
+            <path
+              d="M13 38 C11 27 13 12 23 10 C33 12 35 27 33 38 Z"
+              fill="var(--avatar-hair)"
+            />
+            <path
+              d="M8 46 C9 37 16 33 23 33 C30 33 37 37 38 46 Z"
+              fill="var(--avatar-female-top)"
+            />
+            <path d="M18 31 L20 38 L23 33 L26 38 L28 31 Z" fill="var(--avatar-skin)" />
+            <path d="M19 34 C21 35 25 35 27 34" stroke="var(--avatar-female-top)" stroke-width="1.5" fill="none" />
+            <ellipse cx="23" cy="21" rx="7.5" ry="9" fill="var(--avatar-skin)" />
+            <path
+              d="M15.5 20 C15.5 12 18.5 8 23 8 C27.5 8 30.5 12 30.5 20 C28.5 15.5 26 14 23 14 C20 14 17.5 15.5 15.5 20 Z"
+              fill="var(--avatar-hair)"
+            />
+          </svg>
+        }
+      </a>
+      <a
+        class="home__tool home__tool--flag"
+        routerLink="/configurar"
+        fragment="language"
+        [attr.aria-label]="
+          i18n.t('Idioma') + ': ' + languageLabel() + ' · ' + i18n.t('Ir a configuración')
+        "
+      >
+        <span class="home__flag" aria-hidden="true">
+          @switch (store.language()) {
+            @case ('es') {
+              <svg viewBox="0 0 32 32">
+                <rect width="32" height="32" fill="var(--flag-red)" />
+                <rect y="8" width="32" height="16" fill="var(--flag-yellow)" />
+              </svg>
+            }
+            @case ('en') {
+              <svg viewBox="0 0 32 32">
+                <rect width="32" height="32" fill="var(--flag-blue)" />
+                <path d="M0 0 L32 32 M32 0 L0 32" stroke="var(--surface)" stroke-width="6" />
+                <path d="M0 0 L32 32 M32 0 L0 32" stroke="var(--flag-red)" stroke-width="2.5" />
+                <path d="M16 0 V32 M0 16 H32" stroke="var(--surface)" stroke-width="8" />
+                <path d="M16 0 V32 M0 16 H32" stroke="var(--flag-red)" stroke-width="4.5" />
+              </svg>
+            }
+            @case ('ca') {
+              <svg viewBox="0 0 32 32">
+                <rect width="32" height="32" fill="var(--flag-yellow)" />
+                <rect x="3" width="3" height="32" fill="var(--flag-red)" />
+                <rect x="9" width="3" height="32" fill="var(--flag-red)" />
+                <rect x="15" width="3" height="32" fill="var(--flag-red)" />
+                <rect x="21" width="3" height="32" fill="var(--flag-red)" />
+                <rect x="27" width="3" height="32" fill="var(--flag-red)" />
+              </svg>
+            }
+            @case ('gl') {
+              <svg viewBox="0 0 32 32">
+                <rect width="32" height="32" fill="var(--surface)" />
+                <path d="M0 0 H12 L32 20 V32 H20 L0 12 Z" fill="var(--flag-sky)" />
+              </svg>
+            }
+            @case ('eu') {
+              <svg viewBox="0 0 32 32">
+                <rect width="32" height="32" fill="var(--flag-red)" />
+                <path d="M0 0 L32 32 M32 0 L0 32" stroke="var(--flag-green)" stroke-width="6" />
+                <path d="M16 0 V32 M0 16 H32" stroke="var(--surface)" stroke-width="6" />
+              </svg>
+            }
+          }
+        </span>
+      </a>
     </div>
   </header>
 
   <div class="home__hero">
     <div class="home__hero-body">
-      <span class="eyebrow home__eyebrow">Semana a la vista</span>
-      <h1 class="home__title">Entrena<br /><span>con foco.</span></h1>
+      <span class="eyebrow home__eyebrow">{{ i18n.t('Semana a la vista') }}</span>
+      <h1 class="home__title">{{ i18n.t('Entrena') }}<br /><span>{{ i18n.t('con foco.') }}</span></h1>
       <p class="home__subtitle">
-        Planifica tus días, elige tus series y registra cada repetición.
+        {{ i18n.t('Planifica tus días, elige tus series y registra cada repetición.') }}
       </p>
     </div>
 
     <div class="home__plan">
       @if (store.hasPlan()) {
-        <span class="home__plan-label">Tu plan</span>
+        <span class="home__plan-label">{{ i18n.t('Tu plan') }}</span>
         <p class="home__plan-days">{{ store.daysLabel() }}</p>
         <p class="home__plan-meta">
-          {{ store.totalExercises() }} ejercicios · {{ store.totalSeries() }} series por semana
+          {{ i18n.t('{e} ejercicios · {s} series por semana', { e: store.totalExercises(), s: store.totalSeries() }) }}
         </p>
       } @else {
-        <span class="home__plan-label">Sin rutina</span>
-        <p class="home__plan-days">Todavía sin configurar</p>
-        <p class="home__plan-meta">Elige tus días para empezar</p>
+        <span class="home__plan-label">{{ i18n.t('Sin rutina') }}</span>
+        <p class="home__plan-days">{{ i18n.t('Todavía sin configurar') }}</p>
+        <p class="home__plan-meta">{{ i18n.t('Elige tus días para empezar') }}</p>
       }
     </div>
   </div>
 
-  <nav class="home__actions" aria-label="Acciones principales">
-    <a class="btn btn--primary btn--lg" routerLink="/entrenar">Entrenar</a>
+  <nav class="home__actions" [attr.aria-label]="i18n.t('Acciones principales')">
+    <a class="btn btn--primary btn--lg" routerLink="/entrenar">{{ i18n.t('Entrenar') }}</a>
     <div class="home__secondary">
-      <a class="btn btn--outline" routerLink="/configurar">Configurar</a>
-      <a class="btn btn--outline" routerLink="/progreso">Progreso</a>
+      <a class="btn btn--outline" routerLink="/configurar">{{ i18n.t('Configurar') }}</a>
+      <a class="btn btn--outline" routerLink="/progreso">{{ i18n.t('Progreso') }}</a>
     </div>
   </nav>
 
-  <p class="home__footnote">Tus datos se guardan en este dispositivo.</p>
+  <p class="home__footnote">{{ i18n.t('Tus datos se guardan en este dispositivo.') }}</p>
 </section>

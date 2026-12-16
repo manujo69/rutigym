@@ -1,31 +1,31 @@
 <section class="page">
   <div class="picker__fixed" #header>
     <header class="topbar">
-      <a class="icon-button" [routerLink]="['/configurar/rutinas', day()]" aria-label="Volver a la rutina del día">
+      <a class="icon-button" [routerLink]="['/configurar/rutinas', day()]" [attr.aria-label]="i18n.t('Volver a la rutina del día')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M15 18l-6-6 6-6" />
         </svg>
       </a>
       <div class="topbar__body">
-        <span class="eyebrow">{{ dayLabel() || 'Día' }}</span>
-        <h1 class="topbar__title">Añadir ejercicios</h1>
+        <span class="eyebrow">{{ dayLabel() || i18n.t('Día') }}</span>
+        <h1 class="topbar__title">{{ i18n.t('Añadir ejercicios') }}</h1>
       </div>
     </header>
 
     @if (configured()) {
-      <p class="picker__hint">Marca los ejercicios que quieras sumar a esta rutina.</p>
+      <p class="picker__hint">{{ i18n.t('Marca los ejercicios que quieras sumar a esta rutina.') }}</p>
 
       <div class="picker__search">
         <ng-select
           class="picker__select"
-          [items]="groupOptions"
+          [items]="groupOptions()"
           bindLabel="label"
           bindValue="value"
           [searchable]="false"
           [clearable]="false"
           [ngModel]="groupFilter()"
           (ngModelChange)="pickGroup($event)"
-          aria-label="Filtrar por grupo"
+          [attr.aria-label]="i18n.t('Filtrar por grupo')"
         ></ng-select>
 
         <input
@@ -34,12 +34,12 @@
           inputmode="search"
           [value]="query()"
           (input)="pickQuery($event)"
-          placeholder="Buscar ejercicio"
-          aria-label="Buscar ejercicio"
+          [placeholder]="i18n.t('Buscar ejercicio')"
+          [attr.aria-label]="i18n.t('Buscar ejercicio')"
         />
 
         @if (filtering()) {
-          <button type="button" class="picker__icon picker__icon--button" (click)="clearSearch()" aria-label="Limpiar la búsqueda">
+          <button type="button" class="picker__icon picker__icon--button" (click)="clearSearch()" [attr.aria-label]="i18n.t('Limpiar la búsqueda')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
@@ -59,23 +59,23 @@
   <div class="picker__body" [style.padding-top.px]="headerHeight()">
     @if (!configured()) {
       <div class="empty-state">
-        <p class="empty-state__title">Día no configurado</p>
-        <p class="muted">Ese día no forma parte de tu plan semanal.</p>
-        <a class="btn btn--primary btn--sm" routerLink="/configurar/dias">Editar días</a>
+        <p class="empty-state__title">{{ i18n.t('Día no configurado') }}</p>
+        <p class="muted">{{ i18n.t('Ese día no forma parte de tu plan semanal.') }}</p>
+        <a class="btn btn--primary btn--sm" routerLink="/configurar/dias">{{ i18n.t('Editar días') }}</a>
       </div>
     } @else if (resultCount() === 0) {
       <div class="empty-state">
-        <p class="empty-state__title">Sin resultados</p>
-        <p class="muted">Prueba con otro nombre o cambia el grupo.</p>
+        <p class="empty-state__title">{{ i18n.t('Sin resultados') }}</p>
+        <p class="muted">{{ i18n.t('Prueba con otro nombre o cambia el grupo.') }}</p>
         <button type="button" class="btn btn--primary btn--sm" (click)="clearSearch()">
-          Limpiar filtros
+          {{ i18n.t('Limpiar filtros') }}
         </button>
       </div>
     } @else {
       @for (section of filteredGroups(); track section.group) {
         <section class="picker__group">
           <p class="group-heading">
-            {{ section.group }}
+            {{ i18n.group(section.group) }}
             <span class="group-heading__count">{{ section.exercises.length }}</span>
           </p>
 
@@ -99,12 +99,12 @@
                 </span>
                 @if (exercise.image) {
                   <span class="pick-row__thumb" aria-hidden="true">
-                    <img [src]="exercise.image" alt="" loading="lazy" decoding="async" />
+                    <img [src]="imageFor(exercise)" alt="" loading="lazy" decoding="async" />
                   </span>
                 }
-                <span class="pick-row__name">{{ exercise.name }}</span>
+                <span class="pick-row__name">{{ i18n.exerciseName(exercise) }}</span>
                 @if (isAdded(exercise.id)) {
-                  <span class="badge">Añadido</span>
+                  <span class="badge">{{ i18n.t('Añadido') }}</span>
                 }
               </button>
             }
@@ -119,7 +119,7 @@
           [disabled]="count() === 0"
           (click)="addSelected()"
         >
-          {{ count() === 0 ? 'Añadir ejercicios' : 'Añadir ' + count() }}
+          {{ count() === 0 ? i18n.t('Añadir ejercicios') : i18n.t('Añadir {n}', { n: count() }) }}
         </button>
       </div>
     }

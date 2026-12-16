@@ -1,4 +1,4 @@
-import { Exercise, ExerciseGroup } from './models';
+import { Exercise, ExerciseGroup, ImageModel } from './models';
 
 export const EXERCISES: readonly Exercise[] = [
   {
@@ -6,6 +6,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Plancha abdominal',
     group: 'CORE',
     image: '/exercises/core-plancha.webp',
+    womanImage: '/exercises/core-plancha-woman.webp',
     muscles: ['abdominales', 'oblicuos'],
   },
   {
@@ -13,6 +14,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Elevación de piernas',
     group: 'CORE',
     image: '/exercises/core-elevacion-piernas.webp',
+    womanImage: '/exercises/core-elevacion-piernas-woman.webp',
     muscles: ['abdominales'],
   },
   {
@@ -20,6 +22,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Crunch en polea alta',
     group: 'CORE',
     image: '/exercises/core-crunch-polea.webp',
+    womanImage: '/exercises/core-crunch-polea-woman.webp',
     muscles: ['abdominales', 'oblicuos'],
   },
   {
@@ -27,6 +30,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Crunch en máquina',
     group: 'CORE',
     image: '/exercises/core-crunch-maquina.webp',
+    womanImage: '/exercises/core-crunch-maquina-woman.webp',
     muscles: ['abdominales'],
   },
   {
@@ -34,6 +38,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Rueda abdominal',
     group: 'CORE',
     image: '/exercises/core-rueda.webp',
+    womanImage: '/exercises/core-rueda-woman.webp',
     muscles: ['abdominales', 'oblicuos'],
   },
   {
@@ -41,6 +46,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Hollow hold',
     group: 'CORE',
     image: '/exercises/core-hollow.webp',
+    womanImage: '/exercises/core-hollow-woman.webp',
     muscles: ['abdominales'],
   },
   {
@@ -48,6 +54,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Press Pallof',
     group: 'CORE',
     image: '/exercises/core-press-pallof.webp',
+    womanImage: '/exercises/core-press-pallof-woman.webp',
     muscles: ['oblicuos', 'abdominales'],
   },
   {
@@ -55,6 +62,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Dead bug',
     group: 'CORE',
     image: '/exercises/core-dead-bug.webp',
+    womanImage: '/exercises/core-dead-bug-woman.webp',
     muscles: ['abdominales'],
   },
   {
@@ -62,6 +70,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Aperturas en contractora',
     group: 'CORE',
     image: '/exercises/core-contractora.webp',
+    womanImage: '/exercises/core-contractora-woman.webp',
     muscles: ['pecho', 'deltoides frontales'],
   },
   {
@@ -69,6 +78,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Press de pecho en máquina',
     group: 'CORE',
     image: '/exercises/core-press-pecho.webp',
+    womanImage: '/exercises/core-press-pecho-woman.webp',
     muscles: ['pecho', 'deltoides frontales', 'triceps'],
   },
   {
@@ -76,6 +86,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Press de banca plano',
     group: 'CORE',
     image: '/exercises/core-press-banca.webp',
+    womanImage: '/exercises/core-press-banca-woman.webp',
     muscles: ['pecho', 'deltoides frontales', 'triceps'],
   },
 
@@ -84,6 +95,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Sentadilla trasera',
     group: 'PIERNAS',
     image: '/exercises/piernas-sentadilla.webp',
+    womanImage: '/exercises/piernas-sentadilla-woman.webp',
     muscles: ['cuadriceps', 'gluteos'],
   },
   {
@@ -91,6 +103,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Prensa de piernas',
     group: 'PIERNAS',
     image: '/exercises/piernas-prensa.webp',
+    womanImage: '/exercises/piernas-prensa-woman.webp',
     muscles: ['cuadriceps', 'gluteos'],
   },
   {
@@ -98,6 +111,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Zancadas con mancuernas',
     group: 'PIERNAS',
     image: '/exercises/piernas-zancadas.webp',
+    womanImage: '/exercises/piernas-zancadas-woman.webp',
     muscles: ['cuadriceps', 'gluteos'],
   },
   {
@@ -105,6 +119,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Extensión de cuádriceps',
     group: 'PIERNAS',
     image: '/exercises/piernas-extension.webp',
+    womanImage: '/exercises/piernas-extension-woman.webp',
     muscles: ['cuadriceps'],
   },
   {
@@ -112,6 +127,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Curl femoral de pie',
     group: 'PIERNAS',
     image: '/exercises/piernas-curl-femoral.webp',
+    womanImage: '/exercises/piernas-curl-femoral-woman.webp',
     muscles: ['isquiotibiales'],
   },
   {
@@ -119,6 +135,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Curl femoral tumbado',
     group: 'PIERNAS',
     image: '/exercises/piernas-curl-femoral-tumbado.webp',
+    womanImage: '/exercises/piernas-curl-femoral-tumbado-woman.webp',
     muscles: ['isquiotibiales'],
   },
   {
@@ -126,6 +143,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Abducción de cadera en máquina',
     group: 'PIERNAS',
     image: '/exercises/piernas-abduccion.webp',
+    womanImage: '/exercises/piernas-abduccion-woman.webp',
     muscles: ['gluteos'],
     // El esquema no dibuja el glúteo medio: el nombre lo precisa.
     names: ['Glúteo medio', 'Tensor de la fascia lata'],
@@ -135,6 +153,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Extensión de cadera en máquina',
     group: 'PIERNAS',
     image: '/exercises/piernas-cadera.webp',
+    womanImage: '/exercises/piernas-cadera-woman.webp',
     muscles: ['gluteos'],
   },
   {
@@ -142,6 +161,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Elevación de talones',
     group: 'PIERNAS',
     image: '/exercises/piernas-talones.webp',
+    womanImage: '/exercises/piernas-talones-woman.webp',
     muscles: ['gemelos'],
   },
 
@@ -150,6 +170,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Curl de bíceps en máquina',
     group: 'BRAZOS',
     image: '/exercises/brazos-curl-barra.webp',
+    womanImage: '/exercises/brazos-curl-barra-woman.webp',
     muscles: ['biceps', 'antebrazos'],
   },
   {
@@ -157,6 +178,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Curl de bíceps con mancuernas',
     group: 'BRAZOS',
     image: '/exercises/brazos-curl-mancuernas.webp',
+    womanImage: '/exercises/brazos-curl-mancuernas-woman.webp',
     muscles: ['biceps'],
   },
   {
@@ -164,6 +186,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Curl martillo',
     group: 'BRAZOS',
     image: '/exercises/brazos-curl-martillo.webp',
+    womanImage: '/exercises/brazos-curl-martillo-woman.webp',
     muscles: ['biceps', 'antebrazos'],
   },
   {
@@ -171,6 +194,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Press francés',
     group: 'BRAZOS',
     image: '/exercises/brazos-press-frances.webp',
+    womanImage: '/exercises/brazos-press-frances-woman.webp',
     muscles: ['triceps'],
   },
   {
@@ -178,6 +202,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Pulldown de tríceps en polea',
     group: 'BRAZOS',
     image: '/exercises/brazos-jalon-triceps.webp',
+    womanImage: '/exercises/brazos-jalon-triceps-woman.webp',
     muscles: ['triceps'],
   },
   {
@@ -185,6 +210,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Fondos en paralelas',
     group: 'BRAZOS',
     image: '/exercises/brazos-fondos.webp',
+    womanImage: '/exercises/brazos-fondos-woman.webp',
     muscles: ['triceps', 'pecho'],
   },
   {
@@ -192,6 +218,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Press de hombros en máquina',
     group: 'BRAZOS',
     image: '/exercises/brazos-press-hombros.webp',
+    womanImage: '/exercises/brazos-press-hombros-woman.webp',
     muscles: ['deltoides frontales', 'triceps'],
   },
   {
@@ -199,6 +226,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Deltoides posterior en máquina',
     group: 'BRAZOS',
     image: '/exercises/brazos-deltoides-posterior.webp',
+    womanImage: '/exercises/brazos-deltoides-posterior-woman.webp',
     muscles: ['deltoides posteriores'],
   },
   {
@@ -206,6 +234,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Elevaciones laterales en máquina',
     group: 'BRAZOS',
     image: '/exercises/brazos-elevaciones-laterales.webp',
+    womanImage: '/exercises/brazos-elevaciones-laterales-woman.webp',
     muscles: ['deltoides frontales'],
     // El esquema solo distingue deltoides anterior y posterior.
     names: ['Deltoides lateral'],
@@ -216,6 +245,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Pulldown al pecho',
     group: 'ESPALDA',
     image: '/exercises/espalda-jalon-pecho.webp',
+    womanImage: '/exercises/espalda-jalon-pecho-woman.webp',
     muscles: ['dorsales', 'biceps'],
   },
   {
@@ -223,6 +253,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Remo sentado',
     group: 'ESPALDA',
     image: '/exercises/espalda-remo-sentado.webp',
+    womanImage: '/exercises/espalda-remo-sentado-woman.webp',
     muscles: ['dorsales', 'biceps', 'trapecios'],
   },
   {
@@ -230,6 +261,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Remo a una mano',
     group: 'ESPALDA',
     image: '/exercises/espalda-remo-mancuerna.webp',
+    womanImage: '/exercises/espalda-remo-mancuerna-woman.webp',
     muscles: ['dorsales', 'biceps'],
   },
   {
@@ -237,6 +269,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Dominadas',
     group: 'ESPALDA',
     image: '/exercises/espalda-dominadas.webp',
+    womanImage: '/exercises/espalda-dominadas-woman.webp',
     muscles: ['dorsales', 'biceps'],
   },
   {
@@ -244,6 +277,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Hiperextensiones',
     group: 'ESPALDA',
     image: '/exercises/espalda-hiperextensiones.webp',
+    womanImage: '/exercises/espalda-hiperextensiones-woman.webp',
     muscles: ['lumbares', 'gluteos', 'isquiotibiales'],
   },
   // --- PECHO ---
@@ -252,6 +286,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Press de banca inclinado',
     group: 'PECHO',
     image: '/exercises/pecho-banca-inclinado.webp',
+    womanImage: '/exercises/pecho-banca-inclinado-woman.webp',
     muscles: ['pecho', 'deltoides frontales'],
   },
   {
@@ -259,6 +294,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Apertura de banco',
     group: 'PECHO',
     image: '/exercises/pecho-apertura-banco.webp',
+    womanImage: '/exercises/pecho-apertura-banco-woman.webp',
     muscles: ['pecho'],
   },
   {
@@ -266,6 +302,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Apertura de banco inclinado',
     group: 'PECHO',
     image: '/exercises/pecho-apertura-inclinado.webp',
+    womanImage: '/exercises/pecho-apertura-inclinado-woman.webp',
     muscles: ['pecho', 'deltoides frontales'],
   },
   {
@@ -273,6 +310,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Press de pecho inclinado',
     group: 'PECHO',
     image: '/exercises/pecho-press-inclinado.webp',
+    womanImage: '/exercises/pecho-press-inclinado-woman.webp',
     muscles: ['pecho', 'deltoides frontales', 'triceps'],
   },
   {
@@ -280,6 +318,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Pullover',
     group: 'PECHO',
     image: '/exercises/pecho-pullover.webp',
+    womanImage: '/exercises/pecho-pullover-woman.webp',
     muscles: ['pecho', 'dorsales'],
   },
   {
@@ -287,6 +326,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Flexiones',
     group: 'PECHO',
     image: '/exercises/pecho-flexion.webp',
+    womanImage: '/exercises/pecho-flexion-woman.webp',
     muscles: ['pecho', 'triceps', 'deltoides frontales'],
   },
 
@@ -296,6 +336,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Press de hombros',
     group: 'HOMBRO',
     image: '/exercises/hombro-press-barra.webp',
+    womanImage: '/exercises/hombro-press-barra-woman.webp',
     muscles: ['deltoides frontales', 'triceps'],
   },
   {
@@ -303,6 +344,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Press Arnold',
     group: 'HOMBRO',
     image: '/exercises/hombro-press-arnold.webp',
+    womanImage: '/exercises/hombro-press-arnold-woman.webp',
     muscles: ['deltoides frontales'],
   },
   {
@@ -310,6 +352,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Elevación frontal',
     group: 'HOMBRO',
     image: '/exercises/hombro-elevacion-frontal.webp',
+    womanImage: '/exercises/hombro-elevacion-frontal-woman.webp',
     muscles: ['deltoides frontales'],
   },
   {
@@ -317,6 +360,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Elevación lateral',
     group: 'HOMBRO',
     image: '/exercises/hombro-elevacion-lateral.webp',
+    womanImage: '/exercises/hombro-elevacion-lateral-woman.webp',
     muscles: ['deltoides frontales'],
     names: ['Deltoides lateral'],
   },
@@ -325,6 +369,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Apertura inversa',
     group: 'HOMBRO',
     image: '/exercises/hombro-apertura-inversa.webp',
+    womanImage: '/exercises/hombro-apertura-inversa-woman.webp',
     muscles: ['deltoides posteriores'],
   },
   {
@@ -332,6 +377,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Encoger hombros',
     group: 'HOMBRO',
     image: '/exercises/hombro-encoger.webp',
+    womanImage: '/exercises/hombro-encoger-woman.webp',
     muscles: ['trapecios'],
   },
   {
@@ -339,6 +385,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Remo trasero deltoides',
     group: 'HOMBRO',
     image: '/exercises/hombro-face-pull.webp',
+    womanImage: '/exercises/hombro-face-pull-woman.webp',
     muscles: ['deltoides posteriores', 'trapecios'],
   },
   {
@@ -346,6 +393,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Rotación cubana',
     group: 'HOMBRO',
     image: '/exercises/hombro-rotacion-cubana.webp',
+    womanImage: '/exercises/hombro-rotacion-cubana-woman.webp',
     muscles: ['deltoides posteriores'],
   },
   {
@@ -353,6 +401,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Flexión de brazos en pico',
     group: 'HOMBRO',
     image: '/exercises/hombro-pike-push-up.webp',
+    womanImage: '/exercises/hombro-pike-push-up-woman.webp',
     muscles: ['deltoides frontales', 'triceps'],
   },
 
@@ -362,6 +411,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Remo con inclinación',
     group: 'ESPALDA',
     image: '/exercises/espalda-remo-barra.webp',
+    womanImage: '/exercises/espalda-remo-barra-woman.webp',
     muscles: ['dorsales', 'trapecios'],
   },
   {
@@ -369,6 +419,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Remo invertido',
     group: 'ESPALDA',
     image: '/exercises/espalda-remo-invertido.webp',
+    womanImage: '/exercises/espalda-remo-invertido-woman.webp',
     muscles: ['dorsales', 'biceps'],
   },
   {
@@ -376,6 +427,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Tirón de dorsales (Brazo recto)',
     group: 'ESPALDA',
     image: '/exercises/espalda-tiron-brazo-recto.webp',
+    womanImage: '/exercises/espalda-tiron-brazo-recto-woman.webp',
     muscles: ['dorsales', 'triceps'],
   },
   {
@@ -383,6 +435,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Dominada asistida',
     group: 'ESPALDA',
     image: '/exercises/espalda-dominada-cerrada.webp',
+    womanImage: '/exercises/espalda-dominada-cerrada-woman.webp',
     muscles: ['dorsales', 'biceps'],
   },
   {
@@ -390,6 +443,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Tirón de dorsal con un solo brazo',
     group: 'ESPALDA',
     image: '/exercises/espalda-tiron-un-brazo.webp',
+    womanImage: '/exercises/espalda-tiron-un-brazo-woman.webp',
     muscles: ['dorsales', 'biceps'],
   },
 
@@ -399,6 +453,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Curl predicador',
     group: 'BRAZOS',
     image: '/exercises/brazos-curl-predicador.webp',
+    womanImage: '/exercises/brazos-curl-predicador-woman.webp',
     muscles: ['biceps'],
   },
   {
@@ -406,6 +461,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Curl de bíceps inclinado',
     group: 'BRAZOS',
     image: '/exercises/brazos-curl-inclinado.webp',
+    womanImage: '/exercises/brazos-curl-inclinado-woman.webp',
     muscles: ['biceps'],
   },
   {
@@ -413,6 +469,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Curl de concentración',
     group: 'BRAZOS',
     image: '/exercises/brazos-curl-concentracion.webp',
+    womanImage: '/exercises/brazos-curl-concentracion-woman.webp',
     muscles: ['biceps'],
   },
   {
@@ -420,6 +477,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Curl invertido',
     group: 'BRAZOS',
     image: '/exercises/brazos-curl-invertido.webp',
+    womanImage: '/exercises/brazos-curl-invertido-woman.webp',
     muscles: ['biceps', 'antebrazos'],
   },
   {
@@ -427,6 +485,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Flexiones de diamante',
     group: 'BRAZOS',
     image: '/exercises/brazos-flexiones-diamante.webp',
+    womanImage: '/exercises/brazos-flexiones-diamante-woman.webp',
     muscles: ['triceps', 'pecho'],
   },
   {
@@ -434,6 +493,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Dominada de tríceps en banco',
     group: 'BRAZOS',
     image: '/exercises/brazos-fondos-banco.webp',
+    womanImage: '/exercises/brazos-fondos-banco-woman.webp',
     muscles: ['triceps'],
   },
   {
@@ -441,6 +501,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Curl de muñeca',
     group: 'BRAZOS',
     image: '/exercises/brazos-curl-muneca.webp',
+    womanImage: '/exercises/brazos-curl-muneca-woman.webp',
     muscles: ['antebrazos'],
   },
   {
@@ -448,6 +509,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Curl de muñeca invertido',
     group: 'BRAZOS',
     image: '/exercises/brazos-curl-muneca-invertido.webp',
+    womanImage: '/exercises/brazos-curl-muneca-invertido-woman.webp',
     muscles: ['antebrazos'],
   },
 
@@ -457,6 +519,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Sentadilla búlgara dividida',
     group: 'PIERNAS',
     image: '/exercises/piernas-bulgara.webp',
+    womanImage: '/exercises/piernas-bulgara-woman.webp',
     muscles: ['cuadriceps', 'gluteos'],
   },
   {
@@ -464,6 +527,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Sentadilla frontal',
     group: 'PIERNAS',
     image: '/exercises/piernas-frontal.webp',
+    womanImage: '/exercises/piernas-frontal-woman.webp',
     muscles: ['cuadriceps', 'gluteos'],
   },
   {
@@ -471,6 +535,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Sentadilla de sumo',
     group: 'PIERNAS',
     image: '/exercises/piernas-sumo.webp',
+    womanImage: '/exercises/piernas-sumo-woman.webp',
     muscles: ['gluteos', 'cuadriceps'],
   },
   {
@@ -478,6 +543,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Sentadilla con una pierna',
     group: 'PIERNAS',
     image: '/exercises/piernas-una-pierna.webp',
+    womanImage: '/exercises/piernas-una-pierna-woman.webp',
     muscles: ['cuadriceps', 'gluteos'],
   },
   {
@@ -485,6 +551,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Sentadilla en banco',
     group: 'PIERNAS',
     image: '/exercises/piernas-en-banco.webp',
+    womanImage: '/exercises/piernas-en-banco-woman.webp',
     muscles: ['cuadriceps', 'gluteos'],
   },
   {
@@ -492,6 +559,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Levantamiento de peso muerto',
     group: 'PIERNAS',
     image: '/exercises/piernas-peso-muerto-barra.webp',
+    womanImage: '/exercises/piernas-peso-muerto-barra-woman.webp',
     muscles: ['isquiotibiales', 'gluteos', 'lumbares'],
   },
   {
@@ -499,6 +567,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Peso muerto con una pierna',
     group: 'PIERNAS',
     image: '/exercises/piernas-peso-muerto-una-pierna.webp',
+    womanImage: '/exercises/piernas-peso-muerto-una-pierna-woman.webp',
     muscles: ['isquiotibiales', 'gluteos'],
   },
   {
@@ -506,6 +575,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Zancada lateral',
     group: 'PIERNAS',
     image: '/exercises/piernas-zancada-lateral.webp',
+    womanImage: '/exercises/piernas-zancada-lateral-woman.webp',
     muscles: ['cuadriceps', 'gluteos'],
   },
   {
@@ -513,6 +583,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Zancada cruzada',
     group: 'PIERNAS',
     image: '/exercises/piernas-zancada-cruzada.webp',
+    womanImage: '/exercises/piernas-zancada-cruzada-woman.webp',
     muscles: ['cuadriceps', 'gluteos'],
   },
   {
@@ -520,6 +591,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Subir escalón',
     group: 'PIERNAS',
     image: '/exercises/piernas-subir-escalon.webp',
+    womanImage: '/exercises/piernas-subir-escalon-woman.webp',
     muscles: ['cuadriceps', 'gluteos'],
   },
   {
@@ -527,6 +599,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Elevación de gemelos sentado',
     group: 'PIERNAS',
     image: '/exercises/piernas-gemelo-sentado.webp',
+    womanImage: '/exercises/piernas-gemelo-sentado-woman.webp',
     muscles: ['gemelos'],
   },
   {
@@ -534,6 +607,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Aductor de cadera en máquina',
     group: 'PIERNAS',
     image: '/exercises/piernas-aductor.webp',
+    womanImage: '/exercises/piernas-aductor-woman.webp',
     muscles: ['gluteos'],
     names: ['Aductores'],
   },
@@ -544,6 +618,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Empuje de cadera',
     group: 'PIERNAS',
     image: '/exercises/piernas-empuje-cadera.webp',
+    womanImage: '/exercises/piernas-empuje-cadera-woman.webp',
     muscles: ['gluteos', 'isquiotibiales'],
   },
   {
@@ -551,6 +626,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Puente de glúteos',
     group: 'PIERNAS',
     image: '/exercises/piernas-puente-gluteos.webp',
+    womanImage: '/exercises/piernas-puente-gluteos-woman.webp',
     muscles: ['gluteos'],
   },
   {
@@ -558,6 +634,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Patada trasera de glúteos',
     group: 'PIERNAS',
     image: '/exercises/piernas-patada-gluteo.webp',
+    womanImage: '/exercises/piernas-patada-gluteo-woman.webp',
     muscles: ['gluteos'],
   },
 
@@ -567,6 +644,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Plancha lateral',
     group: 'CORE',
     image: '/exercises/core-plancha-lateral.webp',
+    womanImage: '/exercises/core-plancha-lateral-woman.webp',
     muscles: ['oblicuos', 'abdominales'],
   },
   {
@@ -574,6 +652,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Plancha lateral con las rodillas dobladas',
     group: 'CORE',
     image: '/exercises/core-plancha-lateral-rodillas.webp',
+    womanImage: '/exercises/core-plancha-lateral-rodillas-woman.webp',
     muscles: ['oblicuos'],
   },
   {
@@ -581,6 +660,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'V arriba',
     group: 'CORE',
     image: '/exercises/core-v-arriba.webp',
+    womanImage: '/exercises/core-v-arriba-woman.webp',
     muscles: ['abdominales'],
   },
   {
@@ -588,6 +668,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Giro ruso',
     group: 'CORE',
     image: '/exercises/core-giro-ruso.webp',
+    womanImage: '/exercises/core-giro-ruso-woman.webp',
     muscles: ['oblicuos', 'abdominales'],
   },
   {
@@ -595,6 +676,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Elevación de pierna colgado',
     group: 'CORE',
     image: '/exercises/core-elevacion-colgante.webp',
+    womanImage: '/exercises/core-elevacion-colgante-woman.webp',
     muscles: ['abdominales'],
   },
   {
@@ -602,6 +684,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Abdominales con pesas',
     group: 'CORE',
     image: '/exercises/core-abdominales-pesas.webp',
+    womanImage: '/exercises/core-abdominales-pesas-woman.webp',
     muscles: ['abdominales'],
   },
   {
@@ -609,6 +692,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Tijera boca abajo',
     group: 'CORE',
     image: '/exercises/core-tijera.webp',
+    womanImage: '/exercises/core-tijera-woman.webp',
     muscles: ['abdominales'],
   },
   {
@@ -616,6 +700,7 @@ export const EXERCISES: readonly Exercise[] = [
     name: 'Elevación de rodilla',
     group: 'CORE',
     image: '/exercises/core-elevacion-rodilla.webp',
+    womanImage: '/exercises/core-elevacion-rodilla-woman.webp',
     muscles: ['abdominales'],
   },
 ];
@@ -635,4 +720,15 @@ export function exerciseById(id: string): Exercise | undefined {
 
 export function exercisesOfGroup(group: ExerciseGroup): readonly Exercise[] {
   return EXERCISES.filter((exercise) => exercise.group === group);
+}
+
+/** Photo to show for the selected model; falls back to the default photo. */
+export function exerciseImage(
+  exercise: Exercise | undefined,
+  model: ImageModel,
+): string | null {
+  if (!exercise?.image) {
+    return null;
+  }
+  return model === 'woman' && exercise.womanImage ? exercise.womanImage : exercise.image;
 }

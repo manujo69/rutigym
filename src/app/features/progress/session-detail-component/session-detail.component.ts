@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 
 import { exerciseById } from '../../../core/exercise-catalog';
-import { formatKg } from '../../../core/models';
 import {
   hasPreviousSession,
   oneRepMax,
   sessionRecords,
   sessionVolume,
 } from '../../../core/session-stats';
+import { I18nService } from '../../../core/i18n.service';
 import { RoutineStore } from '../../../core/routine-store';
 import { ExerciseStatsComponent } from '../exercise-stats-component/exercise-stats.component';
 
@@ -39,6 +39,7 @@ interface DetailExercise {
 })
 export class SessionDetailComponent {
   private readonly store = inject(RoutineStore);
+  protected readonly i18n = inject(I18nService);
 
   readonly sessionId = input.required<string>();
 
@@ -79,14 +80,14 @@ export class SessionDetailComponent {
       const record = records.get(exercise.exerciseId);
       return {
         id: exercise.exerciseId,
-        name: catalog?.name ?? exercise.exerciseId,
-        group: catalog?.group ?? '',
+        name: catalog ? this.i18n.exerciseName(catalog) : exercise.exerciseId,
+        group: catalog ? this.i18n.group(catalog.group) : '',
         comparable: hasPreviousSession(others, exercise.exerciseId),
         sets: exercise.sets.map((set, position) => ({
           index: position + 1,
-          kg: formatKg(set.kg),
+          kg: this.i18n.formatKg(set.kg),
           reps: set.reps,
-          rm: formatKg(oneRepMax(set.kg, set.reps)),
+          rm: this.i18n.formatKg(oneRepMax(set.kg, set.reps)),
           done: set.done,
           best: record?.setIndex === position + 1,
           bodyweight: set.kg === 0,
@@ -105,5 +106,7 @@ export class SessionDetailComponent {
     this.openExercise.set(null);
   }
 
-  protected readonly format = formatKg;
+  protected format(value: number): string {
+    return this.i18n.formatKg(value);
+  }
 }

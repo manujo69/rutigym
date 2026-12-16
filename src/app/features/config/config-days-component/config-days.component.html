@@ -1,16 +1,16 @@
 <section class="page">
   <header class="topbar">
-    <a class="icon-button" routerLink="/configurar" aria-label="Volver a configuración">
+    <a class="icon-button" routerLink="/configurar" [attr.aria-label]="i18n.t('Volver a configuración')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M15 18l-6-6 6-6" />
       </svg>
     </a>
-    <h1 class="topbar__title">Días de entrenamiento</h1>
+    <h1 class="topbar__title">{{ i18n.t('Días de entrenamiento') }}</h1>
   </header>
 
   <div class="setup__head">
-    <h2 class="section-title">¿Cuántos días quieres entrenar?</h2>
-    <p class="muted">Elige la cantidad y marca los días de la semana.</p>
+    <h2 class="section-title">{{ i18n.t('¿Cuántos días quieres entrenar?') }}</h2>
+    <p class="muted">{{ i18n.t('Elige la cantidad y marca los días de la semana.') }}</p>
   </div>
 
   <div class="card stepper-card">
@@ -19,27 +19,27 @@
       class="stepper__btn stepper__btn--big"
       [disabled]="count() <= 1"
       (click)="setCount(count() - 1)"
-      aria-label="Un día menos"
+      [attr.aria-label]="i18n.t('Un día menos')"
     >
       −
     </button>
     <div class="stepper__value">
       <strong>{{ count() }}</strong>
-      <span>días / semana</span>
+      <span>{{ i18n.t('días / semana') }}</span>
     </div>
     <button
       type="button"
       class="stepper__btn stepper__btn--big"
       [disabled]="count() >= 7"
       (click)="setCount(count() + 1)"
-      aria-label="Un día más"
+      [attr.aria-label]="i18n.t('Un día más')"
     >
       +
     </button>
   </div>
 
   <div class="card">
-    <span class="eyebrow">Tus días</span>
+    <span class="eyebrow">{{ i18n.t('Tus días') }}</span>
     <div class="day-grid">
       @for (day of days; track day) {
         <button
@@ -47,10 +47,10 @@
           class="day-grid__item"
           [class.day-grid__item--on]="isSelected(day)"
           [attr.aria-pressed]="isSelected(day)"
-          [attr.aria-label]="labels[day].long"
+          [attr.aria-label]="i18n.dayName(day)"
           (click)="toggle(day)"
         >
-          {{ labels[day].letter }}
+          {{ i18n.dayLetter(day) }}
         </button>
       }
     </div>
@@ -58,22 +58,31 @@
     @if (ready()) {
       <p class="setup__hint setup__hint--ok">{{ selectedLabel() }}</p>
     } @else {
-      <p class="setup__hint">Te {{ remaining() === 1 ? 'falta' : 'faltan' }} {{ remaining() }} día(s) por marcar.</p>
+      <p class="setup__hint">
+        {{
+          remaining() === 1
+            ? i18n.t('Te falta {n} día por marcar.', { n: remaining() })
+            : i18n.t('Te faltan {n} días por marcar.', { n: remaining() })
+        }}
+      </p>
     }
   </div>
 
   <div class="card setup__preview">
-    <span class="eyebrow">Resumen</span>
-    <p class="setup__preview-days">{{ selectedLabel() || 'Sin días marcados' }}</p>
+    <span class="eyebrow">{{ i18n.t('Resumen') }}</span>
+    <p class="setup__preview-days">{{ selectedLabel() || i18n.t('Sin días marcados') }}</p>
     <p class="muted">
-      {{ count() }} {{ count() === 1 ? 'sesión' : 'sesiones' }} por semana · después añades los
-      ejercicios de cada día
+      {{
+        count() === 1
+          ? i18n.t('{n} sesión por semana · después añades los ejercicios de cada día', { n: count() })
+          : i18n.t('{n} sesiones por semana · después añades los ejercicios de cada día', { n: count() })
+      }}
     </p>
   </div>
 
   <div class="sticky-actions">
     <button type="button" class="btn btn--primary" [disabled]="!ready()" (click)="continueSetup()">
-      Continuar
+      {{ i18n.t('Continuar') }}
     </button>
   </div>
 </section>

@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 
 import { exerciseById } from '../../../core/exercise-catalog';
-import { DAY_LABELS, formatKg, parseIsoDate } from '../../../core/models';
+import { parseIsoDate } from '../../../core/models';
+import { I18nService } from '../../../core/i18n.service';
 import {
   ExerciseHistoryEntry,
   exerciseHistory,
@@ -46,6 +47,7 @@ const REP_MIN = 5;
 })
 export class ExerciseStatsComponent {
   private readonly store = inject(RoutineStore);
+  protected readonly i18n = inject(I18nService);
 
   readonly exerciseId = input.required<string>();
   readonly closed = output<void>();
@@ -127,7 +129,7 @@ export class ExerciseStatsComponent {
         const best = entry.sets[entry.bestIndex - 1];
         return {
           date: this.shortDate(entry.date),
-          set: best ? `${formatKg(best.kg)} kg × ${best.reps}` : '—',
+          set: best ? `${this.i18n.formatKg(best.kg)} kg × ${best.reps}` : '—',
           rm: entry.bestRm,
           delta: previous ? entry.bestRm - previous.bestRm : 0,
         };
@@ -142,7 +144,7 @@ export class ExerciseStatsComponent {
   protected readonly barWidth = BAR_W;
 
   protected format(value: number): string {
-    return formatKg(value);
+    return this.i18n.formatKg(value);
   }
 
   protected close(): void {
@@ -165,7 +167,7 @@ export class ExerciseStatsComponent {
   }
 
   private shortDate(iso: string): string {
-    return new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' })
+    return new Intl.DateTimeFormat(this.i18n.locale(), { day: 'numeric', month: 'short' })
       .format(parseIsoDate(iso))
       .replace('.', '')
       .toUpperCase();

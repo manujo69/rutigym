@@ -9,6 +9,7 @@ import {
 import { RouterLink } from '@angular/router';
 
 import { WeekDay, WorkoutSession, parseIsoDate, startOfWeek, toIsoDate } from '../../../core/models';
+import { I18nService } from '../../../core/i18n.service';
 import { RoutineStore } from '../../../core/routine-store';
 import { SessionDetailComponent } from '../session-detail-component/session-detail.component';
 import { WeekCalendarComponent } from '../week-calendar-component/week-calendar.component';
@@ -29,6 +30,7 @@ interface WeekStepDay extends WeekDay {
 })
 export class ProgressComponent implements OnDestroy {
   private readonly store = inject(RoutineStore);
+  protected readonly i18n = inject(I18nService);
 
   /** Objetivo diario de pasos; la barra se llena al alcanzarlo. */
   protected readonly stepsGoal = 10_000;
@@ -122,7 +124,7 @@ export class ProgressComponent implements OnDestroy {
   }
 
   protected formatSteps(value: number | null): string {
-    return value === null ? '—' : new Intl.NumberFormat('es-ES').format(value);
+    return value === null ? '—' : new Intl.NumberFormat(this.i18n.locale()).format(value);
   }
 
   /** ¿Ese día es el mejor del mes, contando todos los días guardados? */
@@ -205,10 +207,10 @@ export class ProgressComponent implements OnDestroy {
 
   private dateTitle(iso: string): string {
     const date = parseIsoDate(iso);
-    const weekday = new Intl.DateTimeFormat('es-ES', { weekday: 'long' })
+    const weekday = new Intl.DateTimeFormat(this.i18n.locale(), { weekday: 'long' })
       .format(date)
       .toUpperCase();
-    const month = new Intl.DateTimeFormat('es-ES', { month: 'short' })
+    const month = new Intl.DateTimeFormat(this.i18n.locale(), { month: 'short' })
       .format(date)
       .replace('.', '')
       .toUpperCase();
@@ -216,9 +218,10 @@ export class ProgressComponent implements OnDestroy {
   }
 
   private shortDate(iso: string): string {
-    const formatted = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' }).format(
-      parseIsoDate(iso),
-    );
+    const formatted = new Intl.DateTimeFormat(this.i18n.locale(), {
+      day: 'numeric',
+      month: 'short',
+    }).format(parseIsoDate(iso));
     return formatted.replace('.', '').toUpperCase();
   }
 

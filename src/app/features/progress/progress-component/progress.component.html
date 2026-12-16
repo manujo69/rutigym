@@ -1,18 +1,18 @@
 <section class="page">
   <header class="topbar">
-    <a class="icon-button" routerLink="/" aria-label="Volver al inicio">
+    <a class="icon-button" routerLink="/" [attr.aria-label]="i18n.t('Volver al inicio')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M15 18l-6-6 6-6" />
       </svg>
     </a>
-    <h1 class="topbar__title">Progreso</h1>
+    <h1 class="topbar__title">{{ i18n.t('Progreso') }}</h1>
   </header>
 
   <div class="progress__head">
     <div class="progress__title-row">
-      <h2 class="section-title">Tu semana</h2>
+      <h2 class="section-title">{{ i18n.t('Tu semana') }}</h2>
       <button type="button" class="week-picker" (click)="calendarOpen.set(true)"
-        aria-label="Elegir otra semana">
+        [attr.aria-label]="i18n.t('Elegir otra semana')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="5" width="18" height="16" rx="3" />
@@ -23,7 +23,7 @@
     <div class="progress__range-row">
       <p class="muted progress__range">{{ weekRange() }}</p>
       @if (!isCurrentWeek()) {
-        <button type="button" class="today-chip" (click)="goToday()">Volver a hoy</button>
+        <button type="button" class="today-chip" (click)="goToday()">{{ i18n.t('Volver a hoy') }}</button>
       }
     </div>
   </div>
@@ -66,10 +66,10 @@
     }
   </div>
 
-  <section class="steps" aria-label="Pasos de la semana">
+  <section class="steps" [attr.aria-label]="i18n.t('Pasos de la semana')">
     <div class="steps__head">
-      <h3 class="section-title">Pasos</h3>
-      <span class="steps__goal">Meta {{ formatSteps(stepsGoal) }}</span>
+      <h3 class="section-title">{{ i18n.t('Pasos') }}</h3>
+      <span class="steps__goal">{{ i18n.t('Meta {n}', { n: formatSteps(stepsGoal) }) }}</span>
     </div>
     <div class="steps__bars">
       @for (day of weekSteps(); track day.date) {
@@ -98,12 +98,12 @@
 
     @if (stepLegend() === 'best') {
       <p class="steps__legend steps__legend--best" aria-live="polite">
-        Verde: el día con más pasos de la semana.
+        {{ i18n.t('Verde: el día con más pasos de la semana.') }}
       </p>
     }
     @if (stepLegend() === 'record') {
       <p class="steps__legend steps__legend--record" aria-live="polite">
-        Naranja: récord de pasos del mes.
+        {{ i18n.t('Naranja: récord de pasos del mes.') }}
       </p>
     }
   </section>
@@ -111,10 +111,10 @@
   @if (hasDemo()) {
     <div class="progress__demo">
       <div>
-        <span class="badge">Ejemplo</span>
-        <p class="progress__demo-text">El histórico incluye una semana de ejemplo para ver la pantalla.</p>
+        <span class="badge">{{ i18n.t('Ejemplo') }}</span>
+        <p class="progress__demo-text">{{ i18n.t('El histórico incluye una semana de ejemplo para ver la pantalla.') }}</p>
       </div>
-      <button type="button" class="btn--link" (click)="clearDemo()">Quitar ejemplo</button>
+      <button type="button" class="btn--link" (click)="clearDemo()">{{ i18n.t('Quitar ejemplo') }}</button>
     </div>
   }
 
@@ -130,11 +130,11 @@
   } @else {
     <div class="empty-state">
       <p class="empty-state__title">
-        {{ isCurrentWeek() ? 'Aún no hay sesiones esta semana' : 'No hay sesiones en esta semana' }}
+        {{ isCurrentWeek() ? i18n.t('Aún no hay sesiones esta semana') : i18n.t('No hay sesiones en esta semana') }}
       </p>
-      <p class="muted">Termina un día de entrenamiento y su detalle aparecerá aquí.</p>
+      <p class="muted">{{ i18n.t('Termina un día de entrenamiento y su detalle aparecerá aquí.') }}</p>
       @if (isCurrentWeek()) {
-        <a class="btn btn--primary btn--sm" routerLink="/entrenar">Ir a entrenar</a>
+        <a class="btn btn--primary btn--sm" routerLink="/entrenar">{{ i18n.t('Ir a entrenar') }}</a>
       }
     </div>
   }

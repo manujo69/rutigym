@@ -6,11 +6,14 @@ import {
   DEFAULT_REPS,
   DEFAULT_SERIES,
   DAY_LABELS,
+  dayLetter,
   DAY_ORDER,
   DayKey,
   Exercise,
   ExerciseGroup,
   ExerciseValues,
+  ImageModel,
+  Language,
   MAX_SERIES,
   PlannedExercise,
   SessionExercise,
@@ -35,6 +38,7 @@ import {
   todayKey,
 } from './models';
 import { ROUTINE_REPOSITORY, RoutineMap, RoutineSnapshot } from './data/routine.repository';
+import { translate } from './i18n/i18n';
 import { parseBackup, serializeBackup } from './backup';
 
 const LEGACY_PLAN_KEY = 'rutigym.plan.v2';
@@ -45,6 +49,9 @@ const LEGACY_DEMO_KEY = 'rutigym.demo-seeded.v1';
 const LEGACY_MIGRATED_META = 'legacy_migrated';
 const DEMO_SEEDED_META = 'demo_seeded';
 const ACTIVE_WEEK_META = 'active_week';
+const IMAGE_MODEL_META = 'image_model';
+const LANGUAGE_META = 'language';
+const LANGUAGES: readonly Language[] = ['es', 'en', 'ca', 'gl', 'eu'];
 
 type LastValues = Readonly<Record<string, ExerciseValues>>;
 type LastSets = Readonly<Record<string, readonly SetEntry[]>>;
@@ -104,6 +111,8 @@ export class RoutineStore {
   private readonly stepsState = signal<Readonly<Record<string, number>>>({});
   private readonly draftDaysState = signal<readonly DayKey[] | null>(null);
   private readonly demoSeededState = signal(false);
+  private readonly imageModelState = signal<ImageModel>('man');
+  private readonly languageState = signal<Language>('es');
   /** Lunes ISO de la semana a la que pertenecen los registros activos. */
   private activeWeek: string | null = null;
   private initialized = false;
@@ -114,7 +123,7 @@ export class RoutineStore {
     return !!plan && plan.days.length > 0;
   });
   readonly days = computed<readonly DayKey[]>(() => this.planState()?.days ?? []);
-  readonly daysLabel = computed(() => formatDays(this.days()));
+  readonly daysLabel = computed(() => formatDays(this.days(), this.language()));
   readonly today = computed(() => todayKey());
   readonly totalExercises = computed(() =>
     this.days().reduce((total, day) => total + this.routinesFor(day).length, 0),
@@ -128,6 +137,10 @@ export class RoutineStore {
 
   /** Days picked in the setup flow before the plan is saved. */
   readonly draftDays = this.draftDaysState.asReadonly();
+  /** Model shown in the exercise photos. */
+  readonly imageModel = this.imageModelState.asReadonly();
+  /** Active UI language. */
+  readonly language = this.languageState.asReadonly();
 
   /** Loads the persisted state once. Called by the app initializer before rendering. */
   async init(): Promise<void> {
@@ -161,6 +174,22 @@ export class RoutineStore {
 
   setDraftDays(days: readonly DayKey[] | null): void {
     this.draftDaysState.set(days ? sortDays(days) : null);
+  }
+
+  setImageModel(model: ImageModel): void {
+    if (this.imageModelState() === model) {
+      return;
+    }
+    this.imageModelState.set(model);
+    this.persist(() => this.repository.setMeta(IMAGE_MODEL_META, model));
+  }
+
+  setLanguage(language: Language): void {
+    if (this.languageState() === language) {
+      return;
+    }
+    this.languageState.set(language);
+    this.persist(() => this.repository.setMeta(LANGUAGE_META, language));
   }
 
   /** Every configured day starts with an empty routine. */
@@ -312,7 +341,10 @@ export class RoutineStore {
         await this.repository.saveSteps(date, count);
       }
     } catch {
-      return { ok: false, error: 'No se pudo guardar la copia en este dispositivo.' };
+      return {
+        ok: false,
+        error: translate(this.language(), 'No se pudo guardar la copia en este dispositivo.'),
+      };
     }
 
     return {
@@ -468,7 +500,7 @@ export class RoutineStore {
   /** Nombre visible de la rutina: el editado o `Rutina Lunes`. */
   routineName(day: DayKey): string {
     const custom = this.planState()?.names?.[day]?.trim();
-    return custom || defaultRoutineName(day);
+    return custom || defaultRoutineName(day, this.language());
   }
 
   /** Tipo de rutina: el editado o el que se deduce del contenido. */
@@ -656,8 +688,8 @@ export class RoutineStore {
       return {
         date,
         day,
-        letter: DAY_LABELS[day].letter,
-        label: planned ? this.routineType(day) : 'Descanso',
+        letter: dayLetter(day, this.language()),
+        label: planned ? this.routineType(day) : translate(this.language(), 'Descanso'),
         state: sessions.some((session) => session.date === date)
           ? 'done'
           : planned
@@ -843,6 +875,13 @@ export class RoutineStore {
     this.sessionsState.set(snapshot.sessions);
     this.stepsState.set({ ...snapshot.steps });
     this.demoSeededState.set(snapshot.meta[DEMO_SEEDED_META] === '1');
+    this.imageModelState.set(
+      snapshot.meta[IMAGE_MODEL_META] === 'woman' ? 'woman' : 'man',
+    );
+    const storedLanguage = snapshot.meta[LANGUAGE_META] as Language | undefined;
+    this.languageState.set(
+      storedLanguage && LANGUAGES.includes(storedLanguage) ? storedLanguage : 'es',
+    );
   }
 
   private isBlank(snapshot: RoutineSnapshot): boolean {
@@ -922,12 +961,14 @@ export class RoutineStore {
   private focusFor(day: DayKey): string {
     const routine = this.routinesFor(day);
     if (routine.length === 0) {
-      return 'Libre';
+      return translate(this.language(), 'Libre');
     }
     const groups = new Set(
       routine.map((item) => exerciseById(item.exerciseId)?.group).filter(Boolean) as string[],
     );
-    return groups.size > 1 ? 'FULL BODY' : [...groups][0];
+    return groups.size > 1
+      ? 'FULL BODY'
+      : translate(this.language(), [...groups][0] as string);
   }
 
   private persist(write: () => Promise<void>): void {

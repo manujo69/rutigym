@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 
 import { addDays, parseIsoDate, toIsoDate } from '../../../core/models';
+import { I18nService } from '../../../core/i18n.service';
 import { RoutineStore } from '../../../core/routine-store';
 
 interface CalendarDay {
@@ -14,12 +15,7 @@ interface CalendarDay {
   readonly record: boolean;
 }
 
-const MONTHS = [
-  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
-];
-
-const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+const WEEK_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
 /** Calendario propio en modal: elige una fecha y deshabilita lo anterior al primer registro. */
 @Component({
@@ -31,6 +27,7 @@ const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 export class WeekCalendarComponent {
   /** Fecha mostrada, en ISO. */
   private readonly store = inject(RoutineStore);
+  protected readonly i18n = inject(I18nService);
 
   readonly selected = input.required<string>();
   /** Primer día con entrenamiento; todo lo anterior queda deshabilitado. */
@@ -41,7 +38,9 @@ export class WeekCalendarComponent {
   readonly picked = output<string>();
   readonly closed = output<void>();
 
-  protected readonly weekdays = WEEKDAYS;
+  protected readonly weekdays = computed(() =>
+    WEEK_DAYS.map((day) => this.i18n.dayLetter(day)),
+  );
   protected readonly todayIso = toIsoDate(new Date());
   /** Mes en pantalla; null hasta que el usuario navega (el inicial sale de la fecha elegida). */
   private readonly cursor = signal<{ year: number; month: number } | null>(null);
@@ -49,7 +48,10 @@ export class WeekCalendarComponent {
 
   protected readonly title = computed(() => {
     const { year, month } = this.view();
-    return `${MONTHS[month]} ${year}`;
+    const name = new Intl.DateTimeFormat(this.i18n.locale(), { month: 'long' }).format(
+      new Date(year, month, 1),
+    );
+    return `${name} ${year}`;
   });
 
   protected readonly canGoBack = computed(() => {

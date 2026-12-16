@@ -1,17 +1,17 @@
 <section class="page">
   <header class="topbar">
-    <a class="icon-button" routerLink="/" aria-label="Volver al inicio">
+    <a class="icon-button" routerLink="/" [attr.aria-label]="i18n.t('Volver al inicio')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M15 18l-6-6 6-6" />
       </svg>
     </a>
-    <h1 class="topbar__title">Entrenar</h1>
+    <h1 class="topbar__title">{{ i18n.t('Entrenar') }}</h1>
   </header>
 
   @if (store.hasPlan()) {
     <div class="train__head">
-      <h2 class="section-title">Elige tu día</h2>
-      <p class="muted">Tu plan: {{ store.daysLabel() }}</p>
+      <h2 class="section-title">{{ i18n.t('Elige tu día') }}</h2>
+      <p class="muted">{{ i18n.t('Tu plan: {days}', { days: store.daysLabel() }) }}</p>
     </div>
 
     <div class="list">
@@ -23,20 +23,23 @@
           [attr.aria-pressed]="selected() === selection.day"
           (click)="pick(selection.day)"
         >
-          <span class="day-row__letter">{{ labels[selection.day].letter }}</span>
+          <span class="day-row__letter">{{ i18n.dayLetter(selection.day) }}</span>
           <span class="day-row__body">
             <span class="day-row__name">{{ selection.label }}</span>
             <span class="day-row__meta">
               @if (selection.exercises === 0) {
-                Sin ejercicios
+                {{ i18n.t('Sin ejercicios') }}
               } @else {
-                {{ selection.exercises }} ejercicios · {{ selection.totalSeries }} series ·
-                {{ selection.doneSeries }} registradas
+                {{ i18n.t('{e} ejercicios · {s} series · {d} registradas', {
+                  e: selection.exercises,
+                  s: selection.totalSeries,
+                  d: selection.doneSeries,
+                }) }}
               }
             </span>
           </span>
           @if (today === selection.day) {
-            <span class="badge badge--today">Hoy</span>
+            <span class="badge badge--today">{{ i18n.t('Hoy') }}</span>
           }
           <span class="day-row__radio" aria-hidden="true"></span>
         </button>
@@ -46,20 +49,20 @@
     @if (steps() !== null) {
       <section class="train__steps" aria-live="off">
         <p class="train__steps-value">{{ steps() }}</p>
-        <p class="train__steps-label">Pasos hoy</p>
+        <p class="train__steps-label">{{ i18n.t('Pasos hoy') }}</p>
       </section>
     }
 
     <div class="sticky-actions">
       <button type="button" class="btn btn--primary" [disabled]="!selected()" (click)="start()">
-        Empezar
+        {{ i18n.t('Empezar') }}
       </button>
     </div>
   } @else {
     <div class="empty-state">
-      <p class="empty-state__title">Todavía no hay rutina</p>
-      <p class="muted">Configura tus días de entrenamiento y las series de cada ejercicio.</p>
-      <a class="btn btn--primary btn--sm" routerLink="/configurar/dias">Configurar rutina</a>
+      <p class="empty-state__title">{{ i18n.t('Todavía no hay rutina') }}</p>
+      <p class="muted">{{ i18n.t('Configura tus días de entrenamiento y las series de cada ejercicio.') }}</p>
+      <a class="btn btn--primary btn--sm" routerLink="/configurar/dias">{{ i18n.t('Configurar rutina') }}</a>
     </div>
   }
 </section>

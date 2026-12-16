@@ -15,8 +15,9 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
 
-import { GROUP_ORDER, exercisesOfGroup } from '../../../core/exercise-catalog';
-import { DAY_LABELS, DAY_ORDER, DayKey } from '../../../core/models';
+import { GROUP_ORDER, exerciseImage, exercisesOfGroup } from '../../../core/exercise-catalog';
+import { DAY_ORDER, DayKey, Exercise } from '../../../core/models';
+import { I18nService } from '../../../core/i18n.service';
 import { RoutineStore } from '../../../core/routine-store';
 
 /** Minúsculas y sin acentos, para comparar nombres al buscar. */
@@ -37,6 +38,7 @@ function normalize(value: string): string {
 export class ConfigAddExercisesComponent implements AfterViewInit {
   private readonly store = inject(RoutineStore);
   private readonly router = inject(Router);
+  protected readonly i18n = inject(I18nService);
   private readonly zone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
   private readonly header = viewChild<ElementRef<HTMLElement>>('header');
@@ -49,10 +51,10 @@ export class ConfigAddExercisesComponent implements AfterViewInit {
     group,
     exercises: exercisesOfGroup(group),
   }));
-  protected readonly groupOptions = [
-    { value: 'TODOS', label: 'TODOS' },
-    ...GROUP_ORDER.map((group) => ({ value: group, label: group })),
-  ];
+  protected readonly groupOptions = computed(() => [
+    { value: 'TODOS', label: this.i18n.t('TODOS') },
+    ...GROUP_ORDER.map((group) => ({ value: group, label: this.i18n.t(group) })),
+  ]);
   protected readonly groupFilter = signal<string>('TODOS');
   protected readonly query = signal('');
   /** Con texto o un grupo elegido, el buscador muestra la X de limpiar. */
@@ -70,7 +72,8 @@ export class ConfigAddExercisesComponent implements AfterViewInit {
       .map((section) => ({
         group: section.group,
         exercises: section.exercises.filter(
-          (exercise) => !byText || normalize(exercise.name).includes(term),
+          (exercise) =>
+            !byText || normalize(this.i18n.exerciseName(exercise)).includes(term),
         ),
       }))
       .filter((section) => section.exercises.length > 0);
@@ -92,6 +95,10 @@ export class ConfigAddExercisesComponent implements AfterViewInit {
   });
   protected readonly selected = signal<ReadonlySet<string>>(new Set<string>());
   protected readonly count = computed(() => this.selected().size);
+
+  protected imageFor(exercise: Exercise): string {
+    return exerciseImage(exercise, this.store.imageModel()) ?? '';
+  }
 
   protected isSelected(exerciseId: string): boolean {
     return this.selected().has(exerciseId);

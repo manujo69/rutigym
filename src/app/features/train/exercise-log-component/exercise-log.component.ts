@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import { exerciseById } from '../../../core/exercise-catalog';
-import { muscleName } from '../../../core/muscle-names';
+import { exerciseById, exerciseImage } from '../../../core/exercise-catalog';
 import {
   DAY_ORDER,
   DayKey,
@@ -13,6 +12,7 @@ import {
   clampKg,
   clampReps,
 } from '../../../core/models';
+import { I18nService } from '../../../core/i18n.service';
 import { RoutineStore } from '../../../core/routine-store';
 import { hasPreviousSession } from '../../../core/session-stats';
 import { ExerciseStatsComponent } from '../../progress/exercise-stats-component/exercise-stats.component';
@@ -28,6 +28,7 @@ import { MuscleMapComponent } from '../muscle-map-component/muscle-map.component
 export class ExerciseLogComponent {
   private readonly store = inject(RoutineStore);
   private readonly router = inject(Router);
+  protected readonly i18n = inject(I18nService);
 
   readonly day = input.required<string>();
   readonly exerciseId = input.required<string>();
@@ -49,7 +50,13 @@ export class ExerciseLogComponent {
     const index = routine.indexOf(this.exerciseId());
     return index >= 0 ? { index: index + 1, total: routine.length } : null;
   });
-  protected readonly heroImage = computed(() => this.exercise()?.image ?? null);
+  protected readonly heroImage = computed(() =>
+    exerciseImage(this.exercise(), this.store.imageModel()),
+  );
+  private readonly narrowImageSrc = signal<string | null>(null);
+  protected readonly narrowImage = computed(
+    () => this.narrowImageSrc() !== null && this.narrowImageSrc() === this.heroImage(),
+  );
   protected readonly muscles = computed(() => this.exercise()?.muscles ?? []);
   /** Solo hay comparación posible si el ejercicio ya se registró otro día. */
   protected readonly canCompare = computed(() =>
@@ -59,7 +66,17 @@ export class ExerciseLogComponent {
   /** One label per worked muscle: the exercise can override them for precision. */
   protected readonly labels = computed(() => {
     const names = this.exercise()?.names;
-    return names && names.length > 0 ? names : this.muscles().map(muscleName);
+    return names && names.length > 0
+      ? names.map((label) => this.i18n.t(label))
+      : this.muscles().map((muscle) => this.i18n.muscle(muscle));
+  });
+  protected readonly statsLabel = computed(() => {
+    const exercise = this.exercise();
+    return exercise
+      ? this.i18n.t('Ver estadísticas de {name}', {
+          name: this.i18n.exerciseName(exercise),
+        })
+      : this.i18n.t('Ver estadísticas de este ejercicio');
   });
   protected readonly planned = computed(() => {
     const day = this.dayKey();
@@ -77,8 +94,19 @@ export class ExerciseLogComponent {
     return total === 0 ? 0 : Math.round((this.doneCount() / total) * 100);
   });
 
+  protected onHeroImageLoad(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (img.naturalWidth <= 0 || img.naturalHeight <= 0) {
+      return;
+    }
+    // Las fotos con proporción muy vertical necesitan un respiro a la izquierda.
+    this.narrowImageSrc.set(
+      img.naturalWidth / img.naturalHeight < 0.55 ? this.heroImage() : null,
+    );
+  }
+
   protected formatKg(value: number): string {
-    return Number.isInteger(value) ? String(value) : value.toFixed(1).replace('.', ',');
+    return this.i18n.formatKg(value);
   }
 
   protected toggleDone(index: number): void {

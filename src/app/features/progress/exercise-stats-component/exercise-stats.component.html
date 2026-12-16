@@ -1,14 +1,14 @@
 <div class="veil" (click)="close()"></div>
 
-<section class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="exercise()?.name ?? 'Estadísticas'">
+<section class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="i18n.exerciseName(exercise(), i18n.t('Estadísticas'))">
   <span class="handle"></span>
 
   <header class="sheet__head">
     <div class="sheet__titles">
-      <span class="eyebrow">{{ exercise()?.group ?? 'Ejercicio' }}</span>
-      <h2 class="sheet__name">{{ exercise()?.name ?? exerciseId() }}</h2>
+      <span class="eyebrow">{{ exercise() ? i18n.group(exercise()!.group) : i18n.t('Ejercicio') }}</span>
+      <h2 class="sheet__name">{{ i18n.exerciseName(exercise(), exerciseId()) }}</h2>
     </div>
-    <button type="button" class="close" (click)="close()" aria-label="Cerrar estadísticas">
+    <button type="button" class="close" (click)="close()" [attr.aria-label]="i18n.t('Cerrar estadísticas')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
         <path d="M18 6L6 18M6 6l12 12" />
       </svg>
@@ -18,22 +18,22 @@
   <div class="metrics">
     <div class="metric">
       <span class="metric__value">{{ format(bestRm()) }} kg</span>
-      <span class="metric__label">Mejor 1 RM</span>
+      <span class="metric__label">{{ i18n.t('Mejor 1 RM') }}</span>
     </div>
     <div class="metric">
       <span class="metric__value">{{ sessions() }}</span>
-      <span class="metric__label">Sesiones</span>
+      <span class="metric__label">{{ i18n.t('Sesiones') }}</span>
     </div>
     <div class="metric">
       <span class="metric__value">{{ format(totalVolume()) }}</span>
-      <span class="metric__label">Volumen kg</span>
+      <span class="metric__label">{{ i18n.t('Volumen kg') }}</span>
     </div>
   </div>
 
-  <span class="caption">Peso por serie · el número son las repeticiones</span>
+  <span class="caption">{{ i18n.t('Peso por serie · el número son las repeticiones') }}</span>
 
   <svg class="chart" [attr.viewBox]="'0 0 ' + width + ' 172'" role="img"
-    [attr.aria-label]="'Peso por serie en ' + sessions() + ' sesiones'">
+    [attr.aria-label]="i18n.t('Peso por serie en {n} sesiones', { n: sessions() })">
     <line [attr.x1]="left" [attr.y1]="bottom" [attr.x2]="right" [attr.y2]="bottom"
       stroke="#c9d6ff" stroke-width="1.5" />
     @for (line of gridLines(); track line.kg) {
@@ -69,7 +69,6 @@
   </ul>
 
   <footer class="note">
-    1 RM = peso máximo estimado para una sola repetición (fórmula de Epley: peso × (1 +
-    repeticiones / 30)).
+    {{ i18n.t('1 RM = peso máximo estimado para una sola repetición (fórmula de Epley: peso × (1 + repeticiones / 30)).') }}
   </footer>
 </section>

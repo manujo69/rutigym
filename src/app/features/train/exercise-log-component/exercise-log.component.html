@@ -1,22 +1,22 @@
 <section class="page">
   <header class="topbar">
-    <a class="icon-button" [routerLink]="['/entrenar', day()]" aria-label="Volver al listado de ejercicios">
+    <a class="icon-button" [routerLink]="['/entrenar', day()]" [attr.aria-label]="i18n.t('Volver al listado de ejercicios')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M15 18l-6-6 6-6" />
       </svg>
     </a>
     <div class="topbar__body">
-      <span class="eyebrow">{{ exercise()?.group ?? 'Ejercicio' }}</span>
+      <span class="eyebrow">{{ exercise() ? i18n.group(exercise()!.group) : i18n.t('Ejercicio') }}</span>
       <h1 class="topbar__title">
-        <span class="log__name">{{ exercise()?.name ?? 'Ejercicio' }}</span>
+        <span class="log__name">{{ i18n.exerciseName(exercise(), i18n.t('Ejercicio')) }}</span>
         @if (position(); as at) {
-          <span class="log__position">({{ at.index }} de {{ at.total }})</span>
+          <span class="log__position">{{ i18n.t('({a} de {b})', { a: at.index, b: at.total }) }}</span>
         }
       </h1>
     </div>
     @if (canCompare()) {
       <button type="button" class="stats" (click)="statsOpen.set(true)"
-        [attr.aria-label]="'Ver estadísticas de ' + (exercise()?.name ?? 'este ejercicio')">
+        [attr.aria-label]="statsLabel()">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3" y="13" width="4" height="8" rx="1.2" fill="#0c1a4c" />
           <rect x="10" y="9" width="4" height="12" rx="1.2" fill="#0c1a4c" />
@@ -28,13 +28,13 @@
 
   @if (!dayKey() || !exercise() || !planned()) {
     <div class="empty-state">
-      <p class="empty-state__title">Ejercicio no válido</p>
-      <p class="muted">El ejercicio no forma parte de la rutina de ese día.</p>
-      <a class="btn btn--primary btn--sm" routerLink="/entrenar">Volver a entrenar</a>
+      <p class="empty-state__title">{{ i18n.t('Ejercicio no válido') }}</p>
+      <p class="muted">{{ i18n.t('El ejercicio no forma parte de la rutina de ese día.') }}</p>
+      <a class="btn btn--primary btn--sm" routerLink="/entrenar">{{ i18n.t('Volver a entrenar') }}</a>
     </div>
   } @else {
     <div class="log__meta">
-      <span class="log__count">{{ doneCount() }}/{{ entries().length }} Listo</span>
+      <span class="log__count">{{ i18n.t('{d}/{t} Listo', { d: doneCount(), t: entries().length }) }}</span>
       <span class="log__percent">{{ percent() }}%</span>
     </div>
     <span class="bar">
@@ -44,7 +44,12 @@
     @if (heroImage()) {
       <figure class="exercise-hero">
         <span class="exercise-hero__frame">
-          <img [src]="heroImage()" [alt]="'Máquina: ' + exercise()?.name" />
+          <img
+            [src]="heroImage()"
+            [alt]="i18n.t('Máquina: {name}', { name: i18n.exerciseName(exercise()) })"
+            [class.exercise-hero__img--narrow]="narrowImage()"
+            (load)="onHeroImageLoad($event)"
+          />
         </span>
         @if (muscles().length > 0) {
           <span class="exercise-hero__map">
@@ -66,7 +71,7 @@
             type="button"
             class="set__check"
             [attr.aria-pressed]="entry.done"
-            [attr.aria-label]="'Marcar serie ' + (i + 1)"
+            [attr.aria-label]="i18n.t('Marcar serie {n}', { n: i + 1 })"
             (click)="toggleDone(i)"
           >
             @if (entry.done) {
@@ -83,7 +88,7 @@
               <button
                 type="button"
                 class="set__arrow"
-                [attr.aria-label]="'Bajar kg en la serie ' + (i + 1)"
+                [attr.aria-label]="i18n.t('Bajar kg en la serie {n}', { n: i + 1 })"
                 (click)="adjustKg(i, -1)"
               >
                 ‹
@@ -92,7 +97,7 @@
               <button
                 type="button"
                 class="set__arrow"
-                [attr.aria-label]="'Subir kg en la serie ' + (i + 1)"
+                [attr.aria-label]="i18n.t('Subir kg en la serie {n}', { n: i + 1 })"
                 (click)="adjustKg(i, 1)"
               >
                 ›
@@ -106,7 +111,7 @@
               <button
                 type="button"
                 class="set__arrow"
-                [attr.aria-label]="'Bajar repeticiones en la serie ' + (i + 1)"
+                [attr.aria-label]="i18n.t('Bajar repeticiones en la serie {n}', { n: i + 1 })"
                 (click)="adjustReps(i, -1)"
               >
                 ‹
@@ -115,7 +120,7 @@
               <button
                 type="button"
                 class="set__arrow"
-                [attr.aria-label]="'Subir repeticiones en la serie ' + (i + 1)"
+                [attr.aria-label]="i18n.t('Subir repeticiones en la serie {n}', { n: i + 1 })"
                 (click)="adjustReps(i, 1)"
               >
                 ›
@@ -129,15 +134,15 @@
 
     <button type="button" class="add-set" (click)="addSeries()">
       <span class="add-set__icon" aria-hidden="true">+</span>
-      Añadir una serie
+      {{ i18n.t('Añadir una serie') }}
     </button>
 
     <div class="sticky-actions log__actions">
       <button type="button" class="btn btn--outline btn--caps" (click)="previous()">
-        &lt; Anterior
+        &lt; {{ i18n.t('Anterior') }}
       </button>
       <button type="button" class="btn btn--primary btn--caps" (click)="next()">
-        Siguiente &gt;
+        {{ i18n.t('Siguiente') }} &gt;
       </button>
     </div>
   }

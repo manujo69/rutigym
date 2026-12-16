@@ -31,6 +31,77 @@
   color: var(--blue-600);
 }
 
+.home__tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.home__tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--blue-600);
+  text-decoration: none;
+  box-shadow:
+    0 10px 18px -12px rgba(60, 107, 245, 0.9),
+    inset -2px -2px 2px rgba(11, 18, 40, 0.5);
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.14s ease;
+}
+
+.home__tool:hover {
+  border-color: var(--blue-200);
+  background: var(--blue-50);
+}
+
+.home__tool:active {
+  transform: scale(0.96);
+}
+
+.home__tool--gender {
+  background: var(--surface);
+}
+
+.home__tool--gender:hover {
+  background: var(--surface);
+}
+
+.home__tool--flag {
+  background: var(--surface);
+}
+
+.home__avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.home__flag {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.home__flag svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .home__hero {
   position: relative;
   display: flex;
