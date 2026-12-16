@@ -4,7 +4,7 @@ import { CA } from './ca';
 import { EN } from './en';
 import { EU } from './eu';
 import { GL } from './gl';
-import { formatDays, translate } from './i18n';
+import { dayLetter, formatDays, translate } from './i18n';
 
 describe('i18n', () => {
   const dictionaries = { en: EN, ca: CA, gl: GL, eu: EU };
@@ -61,5 +61,12 @@ describe('i18n', () => {
     expect(formatDays(['mon', 'wed'], 'es')).toBe('LUNES y MIÉRCOLES');
     expect(formatDays(['mon', 'wed'], 'en')).toBe('MONDAY and WEDNESDAY');
     expect(formatDays(['mon', 'wed'], 'eu')).toBe('ASTELEHENA eta ASTEAZKENA');
+  });
+
+  it('uses unambiguous weekday initials per language', () => {
+    expect(dayLetter('en', 'mon')).toBe('Mo');
+    expect(dayLetter('ca', 'mon')).toBe('Dl');
+    expect(dayLetter('gl', 'wed')).toBe('Mé');
+    expect(dayLetter('eu', 'thu')).toBe('Og');
   });
 });

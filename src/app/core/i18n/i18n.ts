@@ -28,10 +28,10 @@ export const LOCALES: Readonly<Record<Language, string>> = {
 
 const DAY_LETTERS: Readonly<Record<Language, Readonly<Record<DayKey, string>>>> = {
   es: { mon: 'L', tue: 'M', wed: 'X', thu: 'J', fri: 'V', sat: 'S', sun: 'D' },
-  en: { mon: 'M', tue: 'T', wed: 'W', thu: 'T', fri: 'F', sat: 'S', sun: 'S' },
-  ca: { mon: 'D', tue: 'M', wed: 'X', thu: 'J', fri: 'V', sat: 'S', sun: 'D' },
-  gl: { mon: 'L', tue: 'M', wed: 'M', thu: 'X', fri: 'V', sat: 'S', sun: 'D' },
-  eu: { mon: 'A', tue: 'A', wed: 'A', thu: 'O', fri: 'O', sat: 'L', sun: 'I' },
+  en: { mon: 'Mo', tue: 'Tu', wed: 'We', thu: 'Th', fri: 'Fr', sat: 'Sa', sun: 'Su' },
+  ca: { mon: 'Dl', tue: 'Dt', wed: 'Dc', thu: 'Dj', fri: 'Dv', sat: 'Ds', sun: 'Dg' },
+  gl: { mon: 'L', tue: 'M', wed: 'Mé', thu: 'X', fri: 'V', sat: 'S', sun: 'D' },
+  eu: { mon: 'Al', tue: 'Ar', wed: 'Az', thu: 'Og', fri: 'Ol', sat: 'Lr', sun: 'Ig' },
 };
 
 const DAY_NAMES: Readonly<Record<Language, Readonly<Record<DayKey, string>>>> = {
