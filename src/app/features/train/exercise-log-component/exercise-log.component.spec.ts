@@ -87,6 +87,18 @@ describe('ExerciseLogComponent', () => {
     expect(items).toEqual(['Glúteo medio', 'Tensor de la fascia lata']);
   });
 
+  it('flags very narrow hero photos so they get left padding', () => {
+    build();
+    const img = fixture.nativeElement.querySelector('.exercise-hero img') as HTMLImageElement;
+    Object.defineProperty(img, 'naturalWidth', { configurable: true, value: 418 });
+    Object.defineProperty(img, 'naturalHeight', { configurable: true, value: 1000 });
+
+    img.dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+
+    expect(img.classList).toContain('exercise-hero__img--narrow');
+  });
+
   it('changes the kg of a series with the arrows', () => {
     build();
 

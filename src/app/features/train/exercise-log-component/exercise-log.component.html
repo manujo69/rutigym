@@ -44,7 +44,12 @@
     @if (heroImage()) {
       <figure class="exercise-hero">
         <span class="exercise-hero__frame">
-          <img [src]="heroImage()" [alt]="'Máquina: ' + exercise()?.name" />
+          <img
+            [src]="heroImage()"
+            [alt]="'Máquina: ' + exercise()?.name"
+            [class.exercise-hero__img--narrow]="narrowImage()"
+            (load)="onHeroImageLoad($event)"
+          />
         </span>
         @if (muscles().length > 0) {
           <span class="exercise-hero__map">

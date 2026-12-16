@@ -50,6 +50,10 @@ export class ExerciseLogComponent {
     return index >= 0 ? { index: index + 1, total: routine.length } : null;
   });
   protected readonly heroImage = computed(() => this.exercise()?.image ?? null);
+  private readonly narrowImageSrc = signal<string | null>(null);
+  protected readonly narrowImage = computed(
+    () => this.narrowImageSrc() !== null && this.narrowImageSrc() === this.heroImage(),
+  );
   protected readonly muscles = computed(() => this.exercise()?.muscles ?? []);
   /** Solo hay comparación posible si el ejercicio ya se registró otro día. */
   protected readonly canCompare = computed(() =>
@@ -76,6 +80,17 @@ export class ExerciseLogComponent {
     const total = this.entries().length;
     return total === 0 ? 0 : Math.round((this.doneCount() / total) * 100);
   });
+
+  protected onHeroImageLoad(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (img.naturalWidth <= 0 || img.naturalHeight <= 0) {
+      return;
+    }
+    // Las fotos con proporción muy vertical necesitan un respiro a la izquierda.
+    this.narrowImageSrc.set(
+      img.naturalWidth / img.naturalHeight < 0.55 ? this.heroImage() : null,
+    );
+  }
 
   protected formatKg(value: number): string {
     return Number.isInteger(value) ? String(value) : value.toFixed(1).replace('.', ',');

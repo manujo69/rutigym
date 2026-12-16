@@ -143,6 +143,12 @@
   max-height: 260px;
   border-radius: var(--radius-sm);
   object-fit: contain;
+  object-position: left center;
+}
+
+/* Excepción: las fotos muy estrechas no quedan pegadas al borde izquierdo. */
+.exercise-hero img.exercise-hero__img--narrow {
+  padding-left: 50px;
 }
 
 .set {
