@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import { DAY_LABELS, DAY_ORDER, DayKey, formatDays, sortDays } from '../../../core/models';
+import { DAY_ORDER, DayKey, sortDays } from '../../../core/models';
+import { I18nService } from '../../../core/i18n.service';
 import { RoutineStore } from '../../../core/routine-store';
 
 const MIN_DAYS = 1;
@@ -17,15 +18,15 @@ const MAX_DAYS = 7;
 export class ConfigDaysComponent {
   private readonly store = inject(RoutineStore);
   private readonly router = inject(Router);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly days = DAY_ORDER;
-  protected readonly labels = DAY_LABELS;
   protected readonly count = signal(this.initialCount());
   protected readonly selected = signal<readonly DayKey[]>(this.initialSelection());
 
   protected readonly ready = computed(() => this.selected().length === this.count());
   protected readonly remaining = computed(() => this.count() - this.selected().length);
-  protected readonly selectedLabel = computed(() => formatDays(this.selected()));
+  protected readonly selectedLabel = computed(() => this.i18n.formatDays(this.selected()));
 
   protected setCount(next: number): void {
     const value = Math.min(MAX_DAYS, Math.max(MIN_DAYS, next));

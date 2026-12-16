@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { Router, RouterLink } from '@angular/router';
 
 import { exerciseById } from '../../../core/exercise-catalog';
-import { DAY_LABELS, DAY_ORDER, DayKey } from '../../../core/models';
+import { DAY_ORDER, DayKey } from '../../../core/models';
+import { I18nService } from '../../../core/i18n.service';
 import { RoutineStore } from '../../../core/routine-store';
 
 interface ExerciseRow {
@@ -27,6 +28,7 @@ interface ExerciseSection {
 export class TrainDayComponent {
   protected readonly store = inject(RoutineStore);
   private readonly router = inject(Router);
+  protected readonly i18n = inject(I18nService);
 
   readonly day = input.required<string>();
 
@@ -52,13 +54,13 @@ export class TrainDayComponent {
       return [];
     }
     return this.store.groupedExercises(key).map((section) => ({
-      group: section.group,
+      group: this.i18n.group(section.group),
       exercises: section.exercises.map((planned) => {
         const exercise = exerciseById(planned.exerciseId);
         const progress = this.store.progressFor(key, planned.exerciseId);
         return {
           id: planned.exerciseId,
-          name: exercise?.name ?? planned.exerciseId,
+          name: exercise ? this.i18n.exerciseName(exercise) : planned.exerciseId,
           total: progress.total,
           done: progress.done,
         };

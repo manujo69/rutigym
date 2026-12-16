@@ -1,11 +1,11 @@
 <div class="veil" (click)="close()"></div>
 
-<section class="sheet" role="dialog" aria-modal="true" aria-label="Elegir una semana">
+<section class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="i18n.t('Elegir una semana')">
   <span class="handle"></span>
 
   <header class="sheet__head">
-    <h2 class="sheet__title">Elegir semana</h2>
-    <button type="button" class="close" (click)="close()" aria-label="Cerrar calendario">
+    <h2 class="sheet__title">{{ i18n.t('Elegir semana') }}</h2>
+    <button type="button" class="close" (click)="close()" [attr.aria-label]="i18n.t('Cerrar calendario')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
         <path d="M18 6L6 18M6 6l12 12" />
       </svg>
@@ -13,13 +13,13 @@
   </header>
 
   <div class="month">
-    <button type="button" class="month__nav" (click)="back()" [disabled]="!canGoBack()" aria-label="Mes anterior">
+    <button type="button" class="month__nav" (click)="back()" [disabled]="!canGoBack()" [attr.aria-label]="i18n.t('Mes anterior')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M15 18l-6-6 6-6" />
       </svg>
     </button>
     <span class="month__title">{{ title() }}</span>
-    <button type="button" class="month__nav" (click)="forward()" aria-label="Mes siguiente">
+    <button type="button" class="month__nav" (click)="forward()" [attr.aria-label]="i18n.t('Mes siguiente')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M9 18l6-6-6-6" />
       </svg>
@@ -27,7 +27,7 @@
   </div>
 
   <div class="grid">
-    @for (label of weekdays; track label) {
+    @for (label of weekdays(); track $index) {
       <span class="grid__weekday">{{ label }}</span>
     }
     @for (day of days(); track day.iso) {
@@ -39,7 +39,7 @@
         [class.day--today]="day.today"
         [class.day--logged]="day.logged"
         [class.day--record]="day.record"
-        [attr.title]="day.record ? 'Récord de pasos del mes' : null"
+        [attr.title]="day.record ? i18n.t('Récord de pasos del mes') : null"
         [disabled]="day.disabled"
         [attr.aria-pressed]="day.selected"
         (click)="pick(day)"
@@ -49,5 +49,5 @@
     }
   </div>
 
-  <p class="hint">Elige cualquier día: se abrirá su semana completa.</p>
+  <p class="hint">{{ i18n.t('Elige cualquier día: se abrirá su semana completa.') }}</p>
 </section>

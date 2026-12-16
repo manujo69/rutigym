@@ -1,28 +1,28 @@
 <section class="page">
   <header class="topbar">
-    <button type="button" class="icon-button" (click)="exit()" aria-label="Volver a los días">
+    <button type="button" class="icon-button" (click)="exit()" [attr.aria-label]="i18n.t('Volver a los días')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M15 18l-6-6 6-6" />
       </svg>
     </button>
     <div class="topbar__body">
-      <span class="eyebrow">Rutina del día</span>
-      <h1 class="topbar__title">{{ dayLabel() || 'Día' }}</h1>
+      <span class="eyebrow">{{ i18n.t('Rutina del día') }}</span>
+      <h1 class="topbar__title">{{ dayLabel() || i18n.t('Día') }}</h1>
     </div>
   </header>
 
   @if (!dayKey()) {
     <div class="empty-state">
-      <p class="empty-state__title">Día no válido</p>
-      <p class="muted">Ese día no forma parte de tu plan semanal.</p>
-      <a class="btn btn--primary btn--sm" routerLink="/entrenar">Elegir otro día</a>
+      <p class="empty-state__title">{{ i18n.t('Día no válido') }}</p>
+      <p class="muted">{{ i18n.t('Ese día no forma parte de tu plan semanal.') }}</p>
+      <a class="btn btn--primary btn--sm" routerLink="/entrenar">{{ i18n.t('Elegir otro día') }}</a>
     </div>
   } @else if (plannedCount() === 0) {
     <div class="empty-state">
-      <p class="empty-state__title">Sin ejercicios para este día</p>
-      <p class="muted">Añade ejercicios a la rutina de {{ dayLabel() }} desde Configuración.</p>
+      <p class="empty-state__title">{{ i18n.t('Sin ejercicios para este día') }}</p>
+      <p class="muted">{{ i18n.t('Añade ejercicios a la rutina de {day} desde Configuración.', { day: dayLabel() }) }}</p>
       <a class="btn btn--primary btn--sm" [routerLink]="['/configurar/rutinas', day()]">
-        Configurar rutina
+        {{ i18n.t('Configurar rutina') }}
       </a>
     </div>
   } @else {
@@ -32,10 +32,10 @@
           <span>{{ percent() }}%</span>
         </div>
         <div class="day-progress__text">
-          <span class="eyebrow day-progress__eyebrow">Series completadas</span>
+          <span class="eyebrow day-progress__eyebrow">{{ i18n.t('Series completadas') }}</span>
           <p class="day-progress__count">{{ progress().done }} / {{ progress().total }}</p>
           <p class="day-progress__hint">
-            {{ sections().length }} grupos · {{ plannedCount() }} ejercicios
+            {{ i18n.t('{g} grupos · {e} ejercicios', { g: sections().length, e: plannedCount() }) }}
           </p>
         </div>
       </div>
@@ -56,7 +56,7 @@
               <span class="list-row__body">
                 <span class="list-row__title">{{ exercise.name }}</span>
                 <span class="list-row__meta">
-                  {{ exercise.total }} series · {{ exercise.done }} registradas
+                  {{ i18n.t('{t} series · {d} registradas', { t: exercise.total, d: exercise.done }) }}
                 </span>
               </span>
               <span class="badge" [class.badge--done]="exercise.done === exercise.total">
@@ -70,8 +70,8 @@
     }
 
     <div class="sticky-actions">
-      <button type="button" class="btn btn--outline" (click)="exit()">Salir de la rutina</button>
-      <button type="button" class="btn btn--primary" (click)="continueRoutine()">Continuar</button>
+      <button type="button" class="btn btn--outline" (click)="exit()">{{ i18n.t('Salir de la rutina') }}</button>
+      <button type="button" class="btn btn--primary" (click)="continueRoutine()">{{ i18n.t('Continuar') }}</button>
     </div>
   }
 </section>

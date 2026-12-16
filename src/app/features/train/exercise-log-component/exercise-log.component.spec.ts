@@ -99,6 +99,34 @@ describe('ExerciseLogComponent', () => {
     expect(img.classList).toContain('exercise-hero__img--narrow');
   });
 
+  it('shows the female photo when the female model is selected', () => {
+    build();
+    const img = fixture.nativeElement.querySelector('.exercise-hero img') as HTMLImageElement;
+
+    expect(img.getAttribute('src')).toBe('/exercises/core-plancha.webp');
+
+    store.setImageModel('woman');
+    fixture.detectChanges();
+
+    expect(img.getAttribute('src')).toBe('/exercises/core-plancha-woman.webp');
+  });
+
+
+  it('translates the exercise and muscle names when the language changes', () => {
+    build();
+
+    store.setLanguage('en');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.log__name').textContent).toContain(
+      'Abdominal plank',
+    );
+    const items = [...fixture.nativeElement.querySelectorAll('.exercise-hero__tag li')].map(
+      (item: HTMLElement) => item.textContent?.trim(),
+    );
+    expect(items).toEqual(['Abdominals', 'Obliques']);
+  });
+
   it('changes the kg of a series with the arrows', () => {
     build();
 

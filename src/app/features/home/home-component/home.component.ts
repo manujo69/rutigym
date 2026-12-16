@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { I18nService } from '../../../core/i18n.service';
 import { RoutineStore } from '../../../core/routine-store';
 
 @Component({
@@ -12,4 +13,5 @@ import { RoutineStore } from '../../../core/routine-store';
 })
 export class HomeComponent {
   protected readonly store = inject(RoutineStore);
+  protected readonly i18n = inject(I18nService);
 }

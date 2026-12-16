@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { Router, RouterLink } from '@angular/router';
 
 import { exerciseById } from '../../../core/exercise-catalog';
-import { DAY_LABELS, DAY_ORDER, DayKey } from '../../../core/models';
+import { DAY_ORDER, DayKey } from '../../../core/models';
+import { I18nService } from '../../../core/i18n.service';
 import { RoutineStore } from '../../../core/routine-store';
 
 interface RoutineRow {
@@ -22,10 +23,10 @@ interface RoutineRow {
 export class ConfigDayComponent {
   private readonly store = inject(RoutineStore);
   private readonly router = inject(Router);
+  protected readonly i18n = inject(I18nService);
 
   readonly day = input.required<string>();
 
-  protected readonly labels = DAY_LABELS;
   protected readonly chips = computed(() => this.store.days());
   protected readonly dayKey = computed<DayKey | null>(() => {
     const value = this.day() as DayKey;
@@ -37,7 +38,7 @@ export class ConfigDayComponent {
   });
   protected readonly dayLabel = computed(() => {
     const key = this.dayKey();
-    return key ? DAY_LABELS[key].long : '';
+    return key ? this.i18n.dayName(key) : '';
   });
   protected readonly routineName = computed(() => {
     const key = this.dayKey();
@@ -72,8 +73,8 @@ export class ConfigDayComponent {
       const exercise = exerciseById(planned.exerciseId);
       return {
         id: planned.exerciseId,
-        name: exercise?.name ?? planned.exerciseId,
-        group: exercise?.group ?? '',
+        name: exercise ? this.i18n.exerciseName(exercise) : planned.exerciseId,
+        group: exercise ? this.i18n.group(exercise.group) : '',
         series: planned.series,
       };
     });

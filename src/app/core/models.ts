@@ -2,12 +2,27 @@ export type DayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
 
 export type ExerciseGroup = 'CORE' | 'PIERNAS' | 'BRAZOS' | 'ESPALDA' | 'PECHO' | 'HOMBRO';
 
+import {
+  Language,
+  dayLetter as dayLetterIntl,
+  dayName as dayNameIntl,
+  formatKg as formatKgIntl,
+  formatSessionDate as formatSessionDateIntl,
+  translate,
+} from './i18n/i18n';
+
+export type { Language } from './i18n/i18n';
+
+export type ImageModel = 'man' | 'woman';
+
 export interface Exercise {
   readonly id: string;
   readonly name: string;
   readonly group: ExerciseGroup;
   /** Machine illustration served from `public/exercises/`. Omitted when there is no photo. */
   readonly image?: string;
+  /** Female-model version of the same photo; falls back to `image` when missing. */
+  readonly womanImage?: string;
   /** Muscles of the diagram (`data-muscle` names) that the exercise works. */
   readonly muscles?: readonly string[];
   /** Display names for the work, when the diagram lacks that exact muscle. */
@@ -115,18 +130,33 @@ export function sortDays(days: readonly DayKey[]): DayKey[] {
   return [...days].sort((a, b) => DAY_ORDER.indexOf(a) - DAY_ORDER.indexOf(b));
 }
 
-/** Formats `['mon','wed','fri']` as `LUNES, MIÉRCOLES y VIERNES`. */
-export function formatDays(days: readonly DayKey[]): string {
-  const long = sortDays(days).map((day) => DAY_LABELS[day].long);
-  if (long.length <= 1) {
-    return long.join('');
+/** Formats `['mon','wed','fri']` as `LUNES, MIÉRCOLES y VIERNES` in the active language. */
+export function dayLetter(day: DayKey, language: Language = 'es'): string {
+  return dayLetterIntl(language, day);
+}
+
+export function dayName(day: DayKey, language: Language = 'es'): string {
+  return dayNameIntl(language, day);
+}
+
+export function formatDays(days: readonly DayKey[], language: Language = 'es'): string {
+  const ordered = sortDays(days);
+  if (ordered.length === 0) {
+    return '';
   }
-  return `${long.slice(0, -1).join(', ')} y ${long[long.length - 1]}`;
+  const names = ordered.map((day) => dayNameIntl(language, day));
+  if (names.length === 1) {
+    return names[0];
+  }
+  return translate(language, '{a} y {b}', {
+    a: names.slice(0, -1).join(', '),
+    b: names[names.length - 1],
+  });
 }
 
 /** Nombre por defecto de la rutina de un día: `Rutina Lunes`. */
-export function defaultRoutineName(day: DayKey): string {
-  return `RUTINA ${DAY_LABELS[day].long}`;
+export function defaultRoutineName(day: DayKey, language: Language = 'es'): string {
+  return translate(language, 'RUTINA {day}', { day: dayNameIntl(language, day) });
 }
 
 export function clampSeries(value: number): number {
@@ -175,18 +205,12 @@ export function startOfWeek(date: Date): Date {
   return addDays(date, -offset);
 }
 
-/** `2026-11-11` → `MIÉ 11 NOV`. */
-export function formatSessionDate(isoDate: string): string {
-  const date = parseIsoDate(isoDate);
-  const formatted = new Intl.DateTimeFormat('es-ES', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  }).format(date);
-  return formatted.replace(/\./g, '').toUpperCase();
+/** `2026-11-11` → `MIÉ 11 NOV` in the given locale. */
+export function formatSessionDate(isoDate: string, locale: string = 'es-ES'): string {
+  return formatSessionDateIntl(isoDate, locale);
 }
 
-/** `80` → `80`, `82.5` → `82,5`. */
-export function formatKg(value: number): string {
-  return Number.isInteger(value) ? String(value) : value.toFixed(1).replace('.', ',');
+/** `80` → `80`, `82.5` → `82,5` (or `82.5` in English). */
+export function formatKg(value: number, language: Language = 'es'): string {
+  return formatKgIntl(value, language);
 }

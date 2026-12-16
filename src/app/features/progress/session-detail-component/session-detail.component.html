@@ -2,15 +2,15 @@
   <div class="summary__stats">
     <div>
       <span class="summary__value">{{ format(volume()) }}</span>
-      <span class="summary__label">Volumen kg</span>
+      <span class="summary__label">{{ i18n.t('Volumen kg') }}</span>
     </div>
     <div>
       <span class="summary__value">{{ series() }}</span>
-      <span class="summary__label">Series</span>
+      <span class="summary__label">{{ i18n.t('Series') }}</span>
     </div>
     <div>
       <span class="summary__value">{{ recordsCount() }}</span>
-      <span class="summary__label">{{ recordsCount() === 1 ? 'Récord' : 'Récords' }}</span>
+      <span class="summary__label">{{ recordsCount() === 1 ? i18n.t('Récord') : i18n.t('Récords') }}</span>
     </div>
   </div>
 </section>
@@ -27,7 +27,7 @@
           type="button"
           class="stats"
           (click)="openStats(exercise.id)"
-          [attr.aria-label]="'Ver estadísticas de ' + exercise.name"
+          [attr.aria-label]="i18n.t('Ver estadísticas de {name}', { name: exercise.name })"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <rect x="3" y="13" width="4" height="8" rx="1.2" fill="#0c1a4c" />
@@ -44,16 +44,16 @@
           <span class="set__index">{{ set.index }}</span>
           <span class="set__value">
             @if (set.bodyweight) {
-              {{ set.reps }} reps
+              {{ i18n.t('{r} reps', { r: set.reps }) }}
             } @else {
               {{ set.kg }} kg × {{ set.reps }}
             }
           </span>
           @if (set.done) {
-            <span class="set__rm">1 RM = {{ set.rm }} kg</span>
+            <span class="set__rm">{{ i18n.t('1 RM = {rm} kg', { rm: set.rm }) }}</span>
           }
           @if (set.best) {
-            <span class="set__best">Mejor</span>
+            <span class="set__best">{{ i18n.t('Mejor') }}</span>
           }
         </li>
       }
@@ -62,8 +62,7 @@
 }
 
 <footer class="note">
-  1 RM = peso máximo estimado para una sola repetición (fórmula de Epley: peso × (1 +
-  repeticiones / 30)).
+  {{ i18n.t('1 RM = peso máximo estimado para una sola repetición (fórmula de Epley: peso × (1 + repeticiones / 30)).') }}
 </footer>
 
 @if (openExercise(); as exerciseId) {

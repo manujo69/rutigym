@@ -3,41 +3,41 @@
     <img class="home__logo" src="favicon.svg" alt="" />
     <div class="home__brand">
       <p class="home__name">Rutigym</p>
-      <span class="eyebrow">VERSIÓN 0.2</span>
+      <span class="eyebrow">{{ i18n.t('VERSIÓN 0.2') }}</span>
     </div>
   </header>
 
   <div class="home__hero">
     <div class="home__hero-body">
-      <span class="eyebrow home__eyebrow">Semana a la vista</span>
-      <h1 class="home__title">Entrena<br /><span>con foco.</span></h1>
+      <span class="eyebrow home__eyebrow">{{ i18n.t('Semana a la vista') }}</span>
+      <h1 class="home__title">{{ i18n.t('Entrena') }}<br /><span>{{ i18n.t('con foco.') }}</span></h1>
       <p class="home__subtitle">
-        Planifica tus días, elige tus series y registra cada repetición.
+        {{ i18n.t('Planifica tus días, elige tus series y registra cada repetición.') }}
       </p>
     </div>
 
     <div class="home__plan">
       @if (store.hasPlan()) {
-        <span class="home__plan-label">Tu plan</span>
+        <span class="home__plan-label">{{ i18n.t('Tu plan') }}</span>
         <p class="home__plan-days">{{ store.daysLabel() }}</p>
         <p class="home__plan-meta">
-          {{ store.totalExercises() }} ejercicios · {{ store.totalSeries() }} series por semana
+          {{ i18n.t('{e} ejercicios · {s} series por semana', { e: store.totalExercises(), s: store.totalSeries() }) }}
         </p>
       } @else {
-        <span class="home__plan-label">Sin rutina</span>
-        <p class="home__plan-days">Todavía sin configurar</p>
-        <p class="home__plan-meta">Elige tus días para empezar</p>
+        <span class="home__plan-label">{{ i18n.t('Sin rutina') }}</span>
+        <p class="home__plan-days">{{ i18n.t('Todavía sin configurar') }}</p>
+        <p class="home__plan-meta">{{ i18n.t('Elige tus días para empezar') }}</p>
       }
     </div>
   </div>
 
-  <nav class="home__actions" aria-label="Acciones principales">
-    <a class="btn btn--primary btn--lg" routerLink="/entrenar">Entrenar</a>
+  <nav class="home__actions" [attr.aria-label]="i18n.t('Acciones principales')">
+    <a class="btn btn--primary btn--lg" routerLink="/entrenar">{{ i18n.t('Entrenar') }}</a>
     <div class="home__secondary">
-      <a class="btn btn--outline" routerLink="/configurar">Configurar</a>
-      <a class="btn btn--outline" routerLink="/progreso">Progreso</a>
+      <a class="btn btn--outline" routerLink="/configurar">{{ i18n.t('Configurar') }}</a>
+      <a class="btn btn--outline" routerLink="/progreso">{{ i18n.t('Progreso') }}</a>
     </div>
   </nav>
 
-  <p class="home__footnote">Tus datos se guardan en este dispositivo.</p>
+  <p class="home__footnote">{{ i18n.t('Tus datos se guardan en este dispositivo.') }}</p>
 </section>

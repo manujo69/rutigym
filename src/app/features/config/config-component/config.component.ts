@@ -4,7 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 
-import { DAY_LABELS } from '../../../core/models';
+import { I18nService } from '../../../core/i18n.service';
 import { RoutineStore } from '../../../core/routine-store';
 
 @Component({
@@ -16,7 +16,7 @@ import { RoutineStore } from '../../../core/routine-store';
 })
 export class ConfigComponent {
   protected readonly store = inject(RoutineStore);
-  protected readonly labels = DAY_LABELS;
+  protected readonly i18n = inject(I18nService);
   protected readonly confirmingDelete = signal(false);
   protected readonly selections = computed(() => this.store.daySelections());
 
@@ -40,10 +40,14 @@ export class ConfigComponent {
           directory: Directory.Cache,
           encoding: Encoding.UTF8,
         });
-        await Share.share({ title: fileName, url: uri, dialogTitle: 'Guardar mi-plan.json' });
-        this.message.set({ kind: 'ok', text: 'Archivo listo: elige dónde guardarlo.' });
+        await Share.share({
+          title: fileName,
+          url: uri,
+          dialogTitle: this.i18n.t('Guardar mi-plan.json'),
+        });
+        this.message.set({ kind: 'ok', text: this.i18n.t('Archivo listo: elige dónde guardarlo.') });
       } catch {
-        this.message.set({ kind: 'error', text: 'No se pudo generar el archivo.' });
+        this.message.set({ kind: 'error', text: this.i18n.t('No se pudo generar el archivo.') });
       }
       return;
     }
@@ -55,7 +59,7 @@ export class ConfigComponent {
     link.download = fileName;
     link.click();
     URL.revokeObjectURL(url);
-    this.message.set({ kind: 'ok', text: 'Descargado mi-plan.json.' });
+    this.message.set({ kind: 'ok', text: this.i18n.t('Descargado mi-plan.json.') });
   }
 
   /** Importa el archivo elegido en el selector del sistema. */
@@ -70,13 +74,24 @@ export class ConfigComponent {
     this.message.set(null);
     const result = await this.store.importBackup(await file.text());
     if (!result.ok) {
-      this.message.set({ kind: 'error', text: result.error });
+      this.message.set({ kind: 'error', text: this.errorText(result.error) });
       return;
     }
 
     this.message.set({
       kind: 'ok',
-      text: `Plan importado: ${result.days} días y ${result.exercises} ejercicios.`,
+      text: this.i18n.t('Plan importado: {d} días y {e} ejercicios.', {
+        d: result.days,
+        e: result.exercises,
+      }),
     });
+  }
+
+  private errorText(error: string): string {
+    const version = /^Versión de copia no soportada: (.+)\.$/.exec(error);
+    if (version) {
+      return this.i18n.t('Versión de copia no soportada: {version}.', { version: version[1] });
+    }
+    return this.i18n.t(error);
   }
 }

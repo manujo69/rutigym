@@ -1,18 +1,18 @@
 <section class="page">
   <header class="topbar">
-    <a class="icon-button" routerLink="/configurar" aria-label="Volver a configuración">
+    <a class="icon-button" routerLink="/configurar" [attr.aria-label]="i18n.t('Volver a configuración')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M15 18l-6-6 6-6" />
       </svg>
     </a>
-    <h1 class="topbar__title">Rutinas por día</h1>
+    <h1 class="topbar__title">{{ i18n.t('Rutinas por día') }}</h1>
   </header>
 
   @if (!configured()) {
     <div class="empty-state">
-      <p class="empty-state__title">Día no configurado</p>
-      <p class="muted">Ese día no forma parte de tu plan semanal.</p>
-      <a class="btn btn--primary btn--sm" routerLink="/configurar/dias">Editar días</a>
+      <p class="empty-state__title">{{ i18n.t('Día no configurado') }}</p>
+      <p class="muted">{{ i18n.t('Ese día no forma parte de tu plan semanal.') }}</p>
+      <a class="btn btn--primary btn--sm" routerLink="/configurar/dias">{{ i18n.t('Editar días') }}</a>
     </div>
   } @else {
     <div class="day-chips">
@@ -21,33 +21,33 @@
           class="day-chips__item"
           [class.day-chips__item--on]="chip === dayKey()"
           [routerLink]="['/configurar/rutinas', chip]"
-          [attr.aria-label]="labels[chip].long"
+          [attr.aria-label]="i18n.dayName(chip)"
           [attr.aria-current]="chip === dayKey() ? 'true' : null"
         >
-          {{ labels[chip].letter }}
+          {{ i18n.dayLetter(chip) }}
         </a>
       }
     </div>
 
     <label class="day-editor__name">
-      <span class="eyebrow">Nombre de la rutina</span>
+      <span class="eyebrow">{{ i18n.t('Nombre de la rutina') }}</span>
       <input
         type="text"
         [value]="routineName()"
         (change)="rename($event)"
         maxlength="40"
-        aria-label="Nombre de la rutina"
+        [attr.aria-label]="i18n.t('Nombre de la rutina')"
       />
     </label>
 
     <label class="day-editor__name">
-      <span class="eyebrow">Tipo de rutina</span>
+      <span class="eyebrow">{{ i18n.t('Tipo de rutina') }}</span>
       <input
         type="text"
         [value]="routineType()"
         (change)="retype($event)"
         maxlength="40"
-        aria-label="Tipo de rutina"
+        [attr.aria-label]="i18n.t('Tipo de rutina')"
       />
     </label>
 
@@ -55,19 +55,19 @@
       <h2 class="section-title">{{ dayLabel() }}</h2>
       <p class="muted">
         @if (rows().length === 0) {
-          Todavía sin ejercicios
+          {{ i18n.t('Todavía sin ejercicios') }}
         } @else {
-          {{ rows().length }} ejercicios · {{ totalSeries() }} series
+          {{ i18n.t('{e} ejercicios · {s} series', { e: rows().length, s: totalSeries() }) }}
         }
       </p>
     </div>
 
     @if (rows().length === 0) {
       <div class="empty-state">
-        <p class="empty-state__title">Esta rutina está vacía</p>
-        <p class="muted">Añade los ejercicios que quieras hacer este día.</p>
+        <p class="empty-state__title">{{ i18n.t('Esta rutina está vacía') }}</p>
+        <p class="muted">{{ i18n.t('Añade los ejercicios que quieras hacer este día.') }}</p>
         <button type="button" class="btn btn--primary btn--sm" (click)="addExercises()">
-          Añadir ejercicio
+          {{ i18n.t('Añadir ejercicio') }}
         </button>
       </div>
     } @else {
@@ -84,7 +84,7 @@
                 class="stepper__btn"
                 [disabled]="row.series <= 1"
                 (click)="adjust(row.id, -1)"
-                [attr.aria-label]="'Quitar una serie a ' + row.name"
+                [attr.aria-label]="i18n.t('Quitar una serie a {name}', { name: row.name })"
               >
                 −
               </button>
@@ -94,7 +94,7 @@
                 class="stepper__btn"
                 [disabled]="row.series >= 10"
                 (click)="adjust(row.id, 1)"
-                [attr.aria-label]="'Añadir una serie a ' + row.name"
+                [attr.aria-label]="i18n.t('Añadir una serie a {name}', { name: row.name })"
               >
                 +
               </button>
@@ -103,7 +103,7 @@
               type="button"
               class="exercise__remove"
               (click)="remove(row.id)"
-              [attr.aria-label]="'Quitar ' + row.name"
+              [attr.aria-label]="i18n.t('Quitar {name}', { name: row.name })"
             >
               ×
             </button>
@@ -112,12 +112,12 @@
       </div>
 
       <button type="button" class="btn btn--dash" (click)="addExercises()">
-        Añadir ejercicio
+        {{ i18n.t('Añadir ejercicio') }}
       </button>
     }
 
     <div class="sticky-actions">
-      <a class="btn btn--primary" routerLink="/configurar">Listo</a>
+      <a class="btn btn--primary" routerLink="/configurar">{{ i18n.t('Listo') }}</a>
     </div>
   }
 </section>

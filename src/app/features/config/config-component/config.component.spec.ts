@@ -47,6 +47,38 @@ describe('ConfigComponent', () => {
     expect(store.hasPlan()).toBeFalse();
   });
 
+  it('lets choosing the images model and persists it', async () => {
+    fixture.detectChanges();
+
+    const options = fixture.nativeElement.querySelectorAll(
+      '.model-picker__option',
+    ) as NodeListOf<HTMLButtonElement>;
+    options[1].click();
+    fixture.detectChanges();
+
+    expect(store.imageModel()).toBe('woman');
+    expect(options[1].getAttribute('aria-pressed')).toBe('true');
+    const snapshot = await TestBed.inject(ROUTINE_REPOSITORY).load();
+    expect(snapshot.meta['image_model']).toBe('woman');
+  });
+
+
+  it('lets choosing the language and persists it', async () => {
+    fixture.detectChanges();
+
+    const options = [
+      ...fixture.nativeElement.querySelectorAll('.language-picker .model-picker__option'),
+    ] as HTMLButtonElement[];
+    expect(options.length).toBe(5);
+    options[1].click();
+    fixture.detectChanges();
+
+    expect(store.language()).toBe('en');
+    expect(options[1].getAttribute('aria-pressed')).toBe('true');
+    const snapshot = await TestBed.inject(ROUTINE_REPOSITORY).load();
+    expect(snapshot.meta['language']).toBe('en');
+  });
+
   it('cancels the confirmation without touching the plan', async () => {
     store.savePlan(['mon']);
     fixture.detectChanges();
