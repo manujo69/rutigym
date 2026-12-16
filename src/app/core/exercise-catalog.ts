@@ -236,7 +236,7 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'espalda-dominadas',
     name: 'Dominadas',
     group: 'ESPALDA',
-    image: '/exercises/multi-gym.webp',
+    image: '/exercises/espalda-dominadas.webp',
     muscles: ['dorsales', 'biceps'],
   },
   {
@@ -419,7 +419,7 @@ export const EXERCISES: readonly Exercise[] = [
     id: 'brazos-curl-invertido',
     name: 'Curl invertido',
     group: 'BRAZOS',
-    image: '/exercises/curl-barra-invertido-man.webp',
+    image: '/exercises/brazos-curl-invertido.webp',
     muscles: ['biceps', 'antebrazos'],
   },
   {
