@@ -48,6 +48,7 @@ export const CA: Readonly<Record<string, string>> = {
   Configurar: "Configurar",
   Progreso: "Progrés",
   "Tus datos se guardan en este dispositivo.": "Les teves dades es guarden en aquest dispositiu.",
+  'Ir a configuración': 'Anar a la configuració',
 
   "Días de entrenamiento": "Dies d'entrenament",
   "{d} días · {e} ejercicios · {s} series por semana": "{d} dies · {e} exercicis · {s} sèries per setmana",

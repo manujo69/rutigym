@@ -50,6 +50,7 @@ export const EN: Readonly<Record<string, string>> = {
   Configurar: 'Configure',
   Progreso: 'Progress',
   'Tus datos se guardan en este dispositivo.': 'Your data is saved on this device.',
+  'Ir a configuración': 'Go to settings',
 
   // Settings
   'Días de entrenamiento': 'Training days',

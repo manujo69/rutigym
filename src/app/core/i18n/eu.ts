@@ -48,6 +48,7 @@ export const EU: Readonly<Record<string, string>> = {
   Configurar: "Konfiguratu",
   Progreso: "Aurrerapena",
   "Tus datos se guardan en este dispositivo.": "Zure datuak gailu honetan gordetzen dira.",
+  'Ir a configuración': 'Ezarpenetara joan',
 
   "Días de entrenamiento": "Entrenamendu-egunak",
   "{d} días · {e} ejercicios · {s} series por semana": "{d} egun · {e} ariketa · {s} serie asteko",

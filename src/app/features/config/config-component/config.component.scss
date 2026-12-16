@@ -128,3 +128,12 @@
 .config__message--error {
   color: var(--danger);
 }
+
+.config__section {
+  scroll-margin-top: 20px;
+}
+
+.config__section:target {
+  border-color: var(--blue-300);
+  box-shadow: 0 0 0 2px var(--blue-100), var(--shadow-card);
+}

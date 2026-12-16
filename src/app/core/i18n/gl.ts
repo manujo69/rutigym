@@ -48,6 +48,7 @@ export const GL: Readonly<Record<string, string>> = {
   Configurar: "Configurar",
   Progreso: "Progreso",
   "Tus datos se guardan en este dispositivo.": "Os teus datos gárdanse neste dispositivo.",
+  'Ir a configuración': 'Ir á configuración',
 
   "Días de entrenamiento": "Días de adestramento",
   "{d} días · {e} ejercicios · {s} series por semana": "{d} días · {e} exercicios · {s} series por semana",
