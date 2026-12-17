@@ -31,7 +31,7 @@
             ],
             "styles": [
               "node_modules/@ng-select/ng-select/themes/default.theme.css",
-              "node_modules/@fontsource-variable/plus-jakarta-sans/index.css",
+              "node_modules/@fontsource-variable/wix-madefor-display/index.css",
               "src/styles.scss"
             ]
           },
@@ -91,7 +91,7 @@
             ],
             "styles": [
               "node_modules/@ng-select/ng-select/themes/default.theme.css",
-              "node_modules/@fontsource-variable/plus-jakarta-sans/index.css",
+              "node_modules/@fontsource-variable/wix-madefor-display/index.css",
               "src/styles.scss"
             ]
           }

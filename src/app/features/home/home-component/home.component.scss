@@ -205,6 +205,24 @@
   gap: 10px;
 }
 
+.home__action-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  color: var(--blue-500);
+}
+
+.home__action-icon--play {
+  width: 16px;
+  height: 16px;
+  color: currentColor;
+}
+
+.home__secondary .btn {
+  gap: 8px;
+  padding: 0 12px;
+}
+
 .home__footnote {
   margin-top: auto;
   padding-bottom: 4px;

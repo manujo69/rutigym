@@ -130,10 +130,30 @@
   </div>
 
   <nav class="home__actions" [attr.aria-label]="i18n.t('Acciones principales')">
-    <a class="btn btn--primary btn--lg" routerLink="/entrenar">{{ i18n.t('Entrenar') }}</a>
+    <a class="btn btn--primary btn--lg" routerLink="/entrenar">
+      <svg class="home__action-icon home__action-icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M7 4.5v15l12-7.5-12-7.5z" />
+      </svg>
+      <span>{{ i18n.t('Entrenar') }}</span>
+    </a>
     <div class="home__secondary">
-      <a class="btn btn--outline" routerLink="/configurar">{{ i18n.t('Configurar') }}</a>
-      <a class="btn btn--outline" routerLink="/progreso">{{ i18n.t('Progreso') }}</a>
+      <a class="btn btn--outline" routerLink="/configurar">
+        <svg class="home__action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h8M16 7h4M4 12h2M10 12h10M4 17h9M17 17h3" />
+          <circle cx="14" cy="7" r="2" fill="var(--surface)" />
+          <circle cx="8" cy="12" r="2" fill="var(--surface)" />
+          <circle cx="15" cy="17" r="2" fill="var(--surface)" />
+        </svg>
+        <span>{{ i18n.t('Configurar') }}</span>
+      </a>
+      <a class="btn btn--outline" routerLink="/progreso">
+        <svg class="home__action-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="4" y="13" width="4" height="7" rx="1.2" />
+          <rect x="10" y="8" width="4" height="12" rx="1.2" />
+          <rect x="16" y="4" width="4" height="16" rx="1.2" />
+        </svg>
+        <span>{{ i18n.t('Progreso') }}</span>
+      </a>
     </div>
   </nav>
 
