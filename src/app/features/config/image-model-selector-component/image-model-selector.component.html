@@ -1,0 +1,23 @@
+<div class="card">
+  <span class="eyebrow">{{ i18n.t('Modelo de imágenes') }}</span>
+  <p class="muted">
+    {{ i18n.t('Elige si los ejercicios muestran las fotos del modelo masculino o femenino.') }}
+  </p>
+  <div
+    class="option-grid"
+    role="group"
+    [attr.aria-label]="i18n.t('Modelo de imágenes')"
+  >
+    @for (model of models; track model.id) {
+      <button
+        type="button"
+        class="option-grid__option"
+        [class.option-grid__option--on]="store.imageModel() === model.id"
+        [attr.aria-pressed]="store.imageModel() === model.id"
+        (click)="pick(model.id)"
+      >
+        {{ i18n.t(model.label) }}
+      </button>
+    }
+  </div>
+</div>

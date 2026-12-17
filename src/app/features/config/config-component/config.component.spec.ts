@@ -51,7 +51,7 @@ describe('ConfigComponent', () => {
     fixture.detectChanges();
 
     const options = fixture.nativeElement.querySelectorAll(
-      '.model-picker__option',
+      '.option-grid:not(.option-grid--language) .option-grid__option',
     ) as NodeListOf<HTMLButtonElement>;
     options[1].click();
     fixture.detectChanges();
@@ -67,7 +67,7 @@ describe('ConfigComponent', () => {
     fixture.detectChanges();
 
     const options = [
-      ...fixture.nativeElement.querySelectorAll('.language-picker .model-picker__option'),
+      ...fixture.nativeElement.querySelectorAll('.option-grid--language .option-grid__option'),
     ] as HTMLButtonElement[];
     expect(options.length).toBe(5);
     options[1].click();

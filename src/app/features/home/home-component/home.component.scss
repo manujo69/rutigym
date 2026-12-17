@@ -40,6 +40,7 @@
 
 .home__tool {
   display: inline-flex;
+  cursor: pointer;
   align-items: center;
   justify-content: center;
   width: 34px;
@@ -202,6 +203,24 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+
+.home__action-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  color: var(--blue-500);
+}
+
+.home__action-icon--play {
+  width: 16px;
+  height: 16px;
+  color: currentColor;
+}
+
+.home__secondary .btn {
+  gap: 8px;
+  padding: 0 12px;
 }
 
 .home__footnote {

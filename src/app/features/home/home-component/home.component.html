@@ -6,18 +6,16 @@
       <span class="eyebrow">{{ i18n.t('VERSIÓN 0.2') }}</span>
     </div>
     <div class="home__tools">
-      <a
+      <button
+        type="button"
         class="home__tool home__tool--gender"
-        routerLink="/configurar"
-        fragment="image-model"
         [attr.data-model]="store.imageModel()"
         [attr.aria-label]="
           i18n.t('Modelo de imágenes') +
           ': ' +
-          (store.imageModel() === 'man' ? i18n.t('Masculino') : i18n.t('Femenino')) +
-          ' · ' +
-          i18n.t('Ir a configuración')
+          (store.imageModel() === 'man' ? i18n.t('Masculino') : i18n.t('Femenino'))
         "
+        (click)="openImageModel()"
       >
         @if (store.imageModel() === 'man') {
           <svg class="home__avatar" viewBox="0 0 46 46" aria-hidden="true">
@@ -54,14 +52,12 @@
             />
           </svg>
         }
-      </a>
-      <a
+      </button>
+      <button
+        type="button"
         class="home__tool home__tool--flag"
-        routerLink="/configurar"
-        fragment="language"
-        [attr.aria-label]="
-          i18n.t('Idioma') + ': ' + languageLabel() + ' · ' + i18n.t('Ir a configuración')
-        "
+        [attr.aria-label]="i18n.t('Idioma') + ': ' + languageLabel()"
+        (click)="openLanguage()"
       >
         <span class="home__flag" aria-hidden="true">
           @switch (store.language()) {
@@ -105,11 +101,11 @@
             }
           }
         </span>
-      </a>
+      </button>
     </div>
   </header>
 
-  <div class="home__hero">
+  <div class="home__hero" #hero>
     <div class="home__hero-body">
       <span class="eyebrow home__eyebrow">{{ i18n.t('Semana a la vista') }}</span>
       <h1 class="home__title">{{ i18n.t('Entrena') }}<br /><span>{{ i18n.t('con foco.') }}</span></h1>
@@ -134,12 +130,44 @@
   </div>
 
   <nav class="home__actions" [attr.aria-label]="i18n.t('Acciones principales')">
-    <a class="btn btn--primary btn--lg" routerLink="/entrenar">{{ i18n.t('Entrenar') }}</a>
+    <a class="btn btn--primary btn--lg" routerLink="/entrenar">
+      <svg class="home__action-icon home__action-icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M7 4.5v15l12-7.5-12-7.5z" />
+      </svg>
+      <span>{{ i18n.t('Entrenar') }}</span>
+    </a>
     <div class="home__secondary">
-      <a class="btn btn--outline" routerLink="/configurar">{{ i18n.t('Configurar') }}</a>
-      <a class="btn btn--outline" routerLink="/progreso">{{ i18n.t('Progreso') }}</a>
+      <a class="btn btn--outline" routerLink="/configurar">
+        <svg class="home__action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h8M16 7h4M4 12h2M10 12h10M4 17h9M17 17h3" />
+          <circle cx="14" cy="7" r="2" fill="var(--surface)" />
+          <circle cx="8" cy="12" r="2" fill="var(--surface)" />
+          <circle cx="15" cy="17" r="2" fill="var(--surface)" />
+        </svg>
+        <span>{{ i18n.t('Configurar') }}</span>
+      </a>
+      <a class="btn btn--outline" routerLink="/progreso">
+        <svg class="home__action-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="4" y="13" width="4" height="7" rx="1.2" />
+          <rect x="10" y="8" width="4" height="12" rx="1.2" />
+          <rect x="16" y="4" width="4" height="16" rx="1.2" />
+        </svg>
+        <span>{{ i18n.t('Progreso') }}</span>
+      </a>
     </div>
   </nav>
 
   <p class="home__footnote">{{ i18n.t('Tus datos se guardan en este dispositivo.') }}</p>
 </section>
+
+@if (imageModelOpen()) {
+  <app-modal [label]="i18n.t('Modelo de imágenes')" [top]="modalTop()" (closed)="imageModelOpen.set(false)">
+    <app-image-model-selector (picked)="imageModelOpen.set(false)" />
+  </app-modal>
+}
+
+@if (languageOpen()) {
+  <app-modal [label]="i18n.t('Idioma')" [top]="modalTop()" (closed)="languageOpen.set(false)">
+    <app-language-selector (picked)="languageOpen.set(false)" />
+  </app-modal>
+}

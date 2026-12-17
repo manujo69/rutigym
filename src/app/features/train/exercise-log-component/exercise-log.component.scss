@@ -73,6 +73,7 @@
 .exercise-hero {
   position: relative;
   display: block;
+  min-height: 200px;
   margin: 2px 0 0;
   padding: 10px 10px 10px 0;
   border: 1px solid var(--line);
@@ -83,7 +84,9 @@
 
 /* Máscara: la foto no puede salirse del rectángulo redondeado de la tarjeta. */
 .exercise-hero__frame {
-  display: block;
+  display: flex;
+  align-items: center;
+  min-height: 180px;
   overflow: hidden;
   border-radius: calc(var(--radius-lg) - 10px);
   /* La foto toca el borde izquierdo de la tarjeta: sus esquinas siguen el radio externo. */
@@ -138,17 +141,23 @@
 
 .exercise-hero img {
   display: block;
-  width: 100%;
-  margin-inline: auto;
+  width: calc(100% - 190px);
   max-height: 260px;
+  margin-left: 40px;
   border-radius: var(--radius-sm);
   object-fit: contain;
   object-position: left center;
 }
 
-/* Excepción: las fotos muy estrechas no quedan pegadas al borde izquierdo. */
+/* Excepción: las fotos muy estrechas suman 10px al margen base (50px en total). */
 .exercise-hero img.exercise-hero__img--narrow {
-  padding-left: 50px;
+  padding-left: 10px;
+}
+
+/* Excepción: las fotos muy horizontales aprovechan más el ancho de la tarjeta. */
+.exercise-hero img.exercise-hero__img--wide {
+  width: calc(100% - 140px);
+  margin-left: 20px;
 }
 
 .set {

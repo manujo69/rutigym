@@ -33,27 +33,63 @@ describe('HomeComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('.home__actions a').length).toBe(3);
   });
 
-  it('links the header shortcuts to the settings sections', () => {
+  it('opens the image model dialog and closes it on any pick', () => {
     fixture.detectChanges();
-    const tools = [
-      ...fixture.nativeElement.querySelectorAll('.home__tool'),
-    ] as HTMLAnchorElement[];
+    const tools = [...fixture.nativeElement.querySelectorAll('.home__tool')] as HTMLButtonElement[];
 
     expect(tools.length).toBe(2);
-    expect(tools[0].getAttribute('href')).toBe('/configurar#image-model');
-    expect(tools[1].getAttribute('href')).toBe('/configurar#language');
-    expect(tools[0].getAttribute('aria-label')).toContain('Masculino');
-    expect(tools[0].getAttribute('data-model')).toBe('man');
-
-    store.setImageModel('woman');
+    tools[0].click();
     fixture.detectChanges();
-    expect(tools[0].getAttribute('aria-label')).toContain('Femenino');
-    expect(tools[0].getAttribute('data-model')).toBe('woman');
 
-    store.setLanguage('en');
+    let modal = fixture.nativeElement.querySelector('app-modal');
+    expect(modal).not.toBeNull();
+    let options = modal.querySelectorAll('.option-grid__option') as NodeListOf<HTMLButtonElement>;
+    expect(options.length).toBe(2);
+
+    // Picking the already active option also closes the dialog.
+    options[0].click();
     fixture.detectChanges();
-    expect(tools[0].getAttribute('aria-label')).toContain('Female');
-    expect(tools[1].getAttribute('aria-label')).toContain('English');
+    expect(store.imageModel()).toBe('man');
+    expect(fixture.nativeElement.querySelector('app-modal')).toBeNull();
+
+    tools[0].click();
+    fixture.detectChanges();
+    modal = fixture.nativeElement.querySelector('app-modal');
+    options = modal.querySelectorAll('.option-grid__option') as NodeListOf<HTMLButtonElement>;
+    options[1].click();
+    fixture.detectChanges();
+
+    expect(store.imageModel()).toBe('woman');
+    expect(fixture.nativeElement.querySelector('app-modal')).toBeNull();
+  });
+
+  it('opens the language dialog and closes it on any pick', () => {
+    fixture.detectChanges();
+    const tools = [...fixture.nativeElement.querySelectorAll('.home__tool')] as HTMLButtonElement[];
+
+    tools[1].click();
+    fixture.detectChanges();
+
+    let modal = fixture.nativeElement.querySelector('app-modal');
+    expect(modal).not.toBeNull();
+    let options = modal.querySelectorAll('.option-grid__option') as NodeListOf<HTMLButtonElement>;
+    expect(options.length).toBe(5);
+
+    // Picking the already active language also closes the dialog.
+    options[0].click();
+    fixture.detectChanges();
+    expect(store.language()).toBe('es');
+    expect(fixture.nativeElement.querySelector('app-modal')).toBeNull();
+
+    tools[1].click();
+    fixture.detectChanges();
+    modal = fixture.nativeElement.querySelector('app-modal');
+    options = modal.querySelectorAll('.option-grid__option') as NodeListOf<HTMLButtonElement>;
+    options[1].click();
+    fixture.detectChanges();
+
+    expect(store.language()).toBe('en');
+    expect(fixture.nativeElement.querySelector('app-modal')).toBeNull();
   });
 
   it('shows the configured days when a plan exists', async () => {
