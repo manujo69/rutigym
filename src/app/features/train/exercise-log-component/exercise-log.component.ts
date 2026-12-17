@@ -57,6 +57,10 @@ export class ExerciseLogComponent {
   protected readonly narrowImage = computed(
     () => this.narrowImageSrc() !== null && this.narrowImageSrc() === this.heroImage(),
   );
+  private readonly wideImageSrc = signal<string | null>(null);
+  protected readonly wideImage = computed(
+    () => this.wideImageSrc() !== null && this.wideImageSrc() === this.heroImage(),
+  );
   protected readonly muscles = computed(() => this.exercise()?.muscles ?? []);
   /** Solo hay comparación posible si el ejercicio ya se registró otro día. */
   protected readonly canCompare = computed(() =>
@@ -99,10 +103,11 @@ export class ExerciseLogComponent {
     if (img.naturalWidth <= 0 || img.naturalHeight <= 0) {
       return;
     }
+    const ratio = img.naturalWidth / img.naturalHeight;
     // Las fotos con proporción muy vertical necesitan un respiro a la izquierda.
-    this.narrowImageSrc.set(
-      img.naturalWidth / img.naturalHeight < 0.55 ? this.heroImage() : null,
-    );
+    this.narrowImageSrc.set(ratio < 0.55 ? this.heroImage() : null);
+    // Las muy horizontales usan un marco más ancho con menos margen izquierdo.
+    this.wideImageSrc.set(ratio >= 2.4 ? this.heroImage() : null);
   }
 
   protected formatKg(value: number): string {

@@ -48,6 +48,7 @@
             [src]="heroImage()"
             [alt]="i18n.t('Máquina: {name}', { name: i18n.exerciseName(exercise()) })"
             [class.exercise-hero__img--narrow]="narrowImage()"
+            [class.exercise-hero__img--wide]="wideImage()"
             (load)="onHeroImageLoad($event)"
           />
         </span>

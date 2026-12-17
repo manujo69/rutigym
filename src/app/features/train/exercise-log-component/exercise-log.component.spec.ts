@@ -99,6 +99,18 @@ describe('ExerciseLogComponent', () => {
     expect(img.classList).toContain('exercise-hero__img--narrow');
   });
 
+  it('flags very wide hero photos so they use the wider layout', () => {
+    build();
+    const img = fixture.nativeElement.querySelector('.exercise-hero img') as HTMLImageElement;
+    Object.defineProperty(img, 'naturalWidth', { configurable: true, value: 1000 });
+    Object.defineProperty(img, 'naturalHeight', { configurable: true, value: 377 });
+
+    img.dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+
+    expect(img.classList).toContain('exercise-hero__img--wide');
+  });
+
   it('shows the female photo when the female model is selected', () => {
     build();
     const img = fixture.nativeElement.querySelector('.exercise-hero img') as HTMLImageElement;
