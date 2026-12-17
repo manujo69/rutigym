@@ -90,50 +90,9 @@
       </ol>
     </div>
   }
-  <div class="card config__section" id="image-model">
-    <span class="eyebrow">{{ i18n.t('Modelo de imágenes') }}</span>
-    <p class="muted">
-      {{ i18n.t('Elige si los ejercicios muestran las fotos del modelo masculino o femenino.') }}
-    </p>
-    <div class="model-picker" role="group" [attr.aria-label]="i18n.t('Modelo de imágenes')">
-      <button
-        type="button"
-        class="model-picker__option"
-        [class.model-picker__option--on]="store.imageModel() === 'man'"
-        [attr.aria-pressed]="store.imageModel() === 'man'"
-        (click)="store.setImageModel('man')"
-      >
-        {{ i18n.t('Masculino') }}
-      </button>
-      <button
-        type="button"
-        class="model-picker__option"
-        [class.model-picker__option--on]="store.imageModel() === 'woman'"
-        [attr.aria-pressed]="store.imageModel() === 'woman'"
-        (click)="store.setImageModel('woman')"
-      >
-        {{ i18n.t('Femenino') }}
-      </button>
-    </div>
-  </div>
+  <app-image-model-selector />
 
-  <div class="card config__section" id="language">
-    <span class="eyebrow">{{ i18n.t('Idioma') }}</span>
-    <p class="muted">{{ i18n.t('Elige el idioma de la aplicación.') }}</p>
-    <div class="language-picker" role="group" [attr.aria-label]="i18n.t('Idioma')">
-      @for (language of i18n.languages; track language.id) {
-        <button
-          type="button"
-          class="model-picker__option"
-          [class.model-picker__option--on]="store.language() === language.id"
-          [attr.aria-pressed]="store.language() === language.id"
-          (click)="store.setLanguage(language.id)"
-        >
-          {{ language.label }}
-        </button>
-      }
-    </div>
-  </div>
+  <app-language-selector />
 
   <div class="card">
     <span class="eyebrow">{{ i18n.t('Copia de seguridad') }}</span>

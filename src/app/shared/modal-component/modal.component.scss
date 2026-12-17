@@ -1,0 +1,29 @@
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: block;
+}
+
+.modal__veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 12, 36, 0.48);
+}
+
+.modal__content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  pointer-events: none;
+}
+
+.modal__dialog {
+  position: relative;
+  width: min(100%, 388px);
+  pointer-events: auto;
+}

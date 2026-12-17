@@ -466,6 +466,50 @@ a {
   transition: width 0.3s ease;
 }
 
+.option-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.option-grid--language .option-grid__option:last-child {
+  grid-column: 1 / -1;
+}
+
+.option-grid__option {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.option-grid__option:hover {
+  border-color: var(--blue-200);
+  background: var(--blue-50);
+  color: var(--ink);
+}
+
+.option-grid__option--on,
+.option-grid__option--on:hover {
+  border-color: transparent;
+  background: var(--blue-500);
+  color: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+
+.option-grid__option--on:hover {
+  background: var(--blue-600);
+}
+
 /* ============================================================
    Form controls
    ============================================================ */

@@ -6,11 +6,13 @@ import { Share } from '@capacitor/share';
 
 import { I18nService } from '../../../core/i18n.service';
 import { RoutineStore } from '../../../core/routine-store';
+import { ImageModelSelectorComponent } from '../image-model-selector-component/image-model-selector.component';
+import { LanguageSelectorComponent } from '../language-selector-component/language-selector.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-config',
-  imports: [RouterLink],
+  imports: [RouterLink, ImageModelSelectorComponent, LanguageSelectorComponent],
   templateUrl: './config.component.html',
   styleUrl: './config.component.scss',
 })
