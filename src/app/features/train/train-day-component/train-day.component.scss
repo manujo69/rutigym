@@ -4,13 +4,13 @@
   gap: 2px;
 }
 
-/* Al compactar la cabecera solo queda el nombre del día, con el azul del eyebrow. */
+/* Al compactar la cabecera solo queda el nombre del día, con el teal del eyebrow. */
 .topbar--sticky.is-compact .topbar__body .eyebrow {
   display: none;
 }
 
 .topbar--sticky.is-compact .topbar__title {
-  color: var(--blue-500);
+  color: var(--teal-500);
 }
 
 .day-progress {
@@ -65,7 +65,7 @@
 }
 
 .day-progress__eyebrow {
-  color: rgba(242, 246, 255, 0.82);
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .day-progress__count {
@@ -78,7 +78,7 @@
 .day-progress__hint {
   font-size: 13px;
   font-weight: 600;
-  color: rgba(242, 246, 255, 0.78);
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .bar--dark {

@@ -9,13 +9,13 @@
   width: 20px;
   height: 20px;
   flex: 0 0 auto;
-  border: 2px solid var(--blue-200);
+  border: 2px solid var(--teal-200);
   border-radius: 50%;
 }
 
 .day-row--on .day-row__radio {
-  border-color: var(--blue-500);
-  background: var(--blue-500);
+  border-color: var(--teal-500);
+  background: var(--teal-500);
   box-shadow: inset 0 0 0 3px #fff;
 }
 
@@ -36,7 +36,7 @@
   font-weight: 800;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
-  color: var(--blue-700);
+  color: var(--teal-700);
 }
 
 .train__steps-label {

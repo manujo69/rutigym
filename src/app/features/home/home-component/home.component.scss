@@ -15,7 +15,7 @@
   height: 46px;
   flex: 0 0 auto;
   border-radius: 50%;
-  box-shadow: 0 12px 22px -14px rgba(60, 107, 245, 0.9);
+  box-shadow: 0 12px 22px -14px rgba(0, 104, 93, 0.9);
 }
 
 .home__brand {
@@ -28,7 +28,7 @@
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--blue-600);
+  color: var(--teal-600);
 }
 
 .home__tools {
@@ -51,11 +51,11 @@
   border: 1px solid var(--line);
   border-radius: 50%;
   background: var(--surface);
-  color: var(--blue-600);
+  color: var(--teal-600);
   text-decoration: none;
   box-shadow:
-    0 10px 18px -12px rgba(60, 107, 245, 0.9),
-    inset -2px -2px 2px rgba(11, 18, 40, 0.5);
+    0 10px 18px -12px rgba(0, 104, 93, 0.9),
+    inset -2px -2px 2px rgba(24, 29, 27, 0.5);
   transition:
     background 0.18s ease,
     border-color 0.18s ease,
@@ -63,8 +63,8 @@
 }
 
 .home__tool:hover {
-  border-color: var(--blue-200);
-  background: var(--blue-50);
+  border-color: var(--teal-200);
+  background: var(--teal-50);
 }
 
 .home__tool:active {
@@ -115,13 +115,13 @@
   padding: 26px 22px;
   overflow: hidden;
   border-radius: var(--radius-xl);
-  /* La foto al 60%: el resto deja ver el azul de la tarjeta. */
+  /* La foto al 60%: el resto deja ver el teal de la tarjeta. */
   background:
-    linear-gradient(rgba(60, 107, 245, 0.4), rgba(60, 107, 245, 0.4)),
+    linear-gradient(rgba(0, 104, 93, 0.4), rgba(0, 104, 93, 0.4)),
     url('/home-hero.png') center / cover no-repeat,
-    var(--blue-500);
-  color: #f2f6ff;
-  box-shadow: 0 26px 44px -30px rgba(60, 107, 245, 0.95);
+    var(--teal-500);
+  color: var(--teal-50);
+  box-shadow: 0 26px 44px -30px rgba(0, 104, 93, 0.95);
 }
 
 .home__hero-body {
@@ -132,7 +132,7 @@
 }
 
 .home__eyebrow {
-  color: rgba(242, 246, 255, 0.82);
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .home__title {
@@ -150,7 +150,7 @@
   max-width: 26ch;
   font-size: 15.5px;
   line-height: 1.55;
-  color: rgba(242, 246, 255, 0.86);
+  color: rgba(255, 255, 255, 0.86);
 }
 
 /* La foto de fondo tiene zonas claras: la sombra sostiene el texto blanco. */
@@ -176,7 +176,7 @@
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(242, 246, 255, 0.78);
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .home__plan-days {
@@ -190,7 +190,7 @@
 .home__plan-meta {
   font-size: 13px;
   font-weight: 600;
-  color: rgba(242, 246, 255, 0.78);
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .home__actions {
@@ -209,7 +209,7 @@
   width: 20px;
   height: 20px;
   flex: 0 0 auto;
-  color: var(--blue-500);
+  color: var(--teal-500);
 }
 
 .home__action-icon--play {
