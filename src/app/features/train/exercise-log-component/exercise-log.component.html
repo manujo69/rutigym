@@ -1,29 +1,34 @@
 <section class="page">
-  <header class="topbar">
-    <a class="icon-button" [routerLink]="['/entrenar', day()]" [attr.aria-label]="i18n.t('Volver al listado de ejercicios')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M15 18l-6-6 6-6" />
-      </svg>
-    </a>
-    <div class="topbar__body">
-      <span class="eyebrow">{{ exercise() ? i18n.group(exercise()!.group) : i18n.t('Ejercicio') }}</span>
-      <h1 class="topbar__title">
-        <span class="log__name">{{ i18n.exerciseName(exercise(), i18n.t('Ejercicio')) }}</span>
-        @if (position(); as at) {
-          <span class="log__position">{{ i18n.t('({a} de {b})', { a: at.index, b: at.total }) }}</span>
-        }
-      </h1>
-    </div>
-    @if (canCompare()) {
-      <button type="button" class="stats" (click)="statsOpen.set(true)"
-        [attr.aria-label]="statsLabel()">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="3" y="13" width="4" height="8" rx="1.2" fill="#0c1a4c" />
-          <rect x="10" y="9" width="4" height="12" rx="1.2" fill="#0c1a4c" />
-          <rect x="17" y="4" width="4" height="17" rx="1.2" fill="#3c6bf5" />
+  <header class="topbar topbar--sticky" appStickyHeader>
+    <a class="topbar__bar" [routerLink]="['/entrenar', day()]" aria-hidden="true" tabindex="-1"></a>
+    <div class="topbar__content">
+      <a class="icon-button" [routerLink]="['/entrenar', day()]" [attr.aria-label]="i18n.t('Volver al listado de ejercicios')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6" />
         </svg>
-      </button>
-    }
+      </a>
+      <div class="topbar__body">
+        <div class="log__eyebrow-row">
+          <span class="eyebrow">{{ exercise() ? i18n.group(exercise()!.group) : i18n.t('Ejercicio') }}</span>
+          @if (position(); as at) {
+            <span class="log__position">{{ i18n.t('({a} de {b})', { a: at.index, b: at.total }) }}</span>
+          }
+        </div>
+        <h1 class="topbar__title">
+          <span class="log__name">{{ i18n.exerciseName(exercise(), i18n.t('Ejercicio')) }}</span>
+        </h1>
+      </div>
+      @if (canCompare()) {
+        <button type="button" class="stats" (click)="statsOpen.set(true)"
+          [attr.aria-label]="statsLabel()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="13" width="4" height="8" rx="1.2" fill="#0c1a4c" />
+            <rect x="10" y="9" width="4" height="12" rx="1.2" fill="#0c1a4c" />
+            <rect x="17" y="4" width="4" height="17" rx="1.2" fill="#3c6bf5" />
+          </svg>
+        </button>
+      }
+    </div>
   </header>
 
   @if (!dayKey() || !exercise() || !planned()) {

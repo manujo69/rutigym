@@ -10,9 +10,12 @@ import {
   dayLetter,
   dayName,
   defaultRoutineName,
+  formatDayMonth as formatDayMonthI18n,
   formatDays,
   formatKg,
-  formatSessionDate,
+  formatLongDate as formatLongDateI18n,
+  formatMonthYear as formatMonthYearI18n,
+  formatSessionDate as formatSessionDateI18n,
   groupLabel,
   translate,
 } from './i18n/i18n';
@@ -59,8 +62,20 @@ export class I18nService {
     return formatKg(value, this.language());
   }
 
+  formatMonthYear(year: number, monthIndex: number): string {
+    return formatMonthYearI18n(this.language(), year, monthIndex);
+  }
+
+  formatDayMonth(date: Date, withConnector = true): string {
+    return formatDayMonthI18n(this.language(), date, withConnector);
+  }
+
+  formatLongDate(date: Date): string {
+    return formatLongDateI18n(this.language(), date);
+  }
+
   formatSessionDate(isoDate: string): string {
-    return formatSessionDate(isoDate, this.locale());
+    return formatSessionDateI18n(isoDate, this.language());
   }
 
   group(group: ExerciseGroup | string): string {

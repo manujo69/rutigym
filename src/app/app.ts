@@ -2,10 +2,11 @@ import { Component, OnDestroy, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { StepCounterService } from './core/step-counter.service';
+import { ScrollTopButtonComponent } from './shared/scroll-top-button.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, ScrollTopButtonComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { exerciseById } from '../../../core/exercise-catalog';
 import { DAY_ORDER, DayKey } from '../../../core/models';
 import { I18nService } from '../../../core/i18n.service';
+import { StickyHeaderDirective } from '../../../shared/sticky-header.directive';
 import { RoutineStore } from '../../../core/routine-store';
 
 interface RoutineRow {
@@ -16,7 +17,7 @@ interface RoutineRow {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-config-day',
-  imports: [RouterLink],
+  imports: [RouterLink, StickyHeaderDirective],
   templateUrl: './config-day.component.html',
   styleUrl: './config-day.component.scss',
 })

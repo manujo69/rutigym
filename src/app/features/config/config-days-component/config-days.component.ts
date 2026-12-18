@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { DAY_ORDER, DayKey, sortDays } from '../../../core/models';
 import { I18nService } from '../../../core/i18n.service';
+import { StickyHeaderDirective } from '../../../shared/sticky-header.directive';
 import { RoutineStore } from '../../../core/routine-store';
 
 const MIN_DAYS = 1;
@@ -11,7 +12,7 @@ const MAX_DAYS = 7;
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-config-days',
-  imports: [RouterLink],
+  imports: [RouterLink, StickyHeaderDirective],
   templateUrl: './config-days.component.html',
   styleUrl: './config-days.component.scss',
 })

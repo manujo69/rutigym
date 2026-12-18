@@ -13,6 +13,7 @@ import {
   clampReps,
 } from '../../../core/models';
 import { I18nService } from '../../../core/i18n.service';
+import { StickyHeaderDirective } from '../../../shared/sticky-header.directive';
 import { RoutineStore } from '../../../core/routine-store';
 import { hasPreviousSession } from '../../../core/session-stats';
 import { ExerciseStatsComponent } from '../../progress/exercise-stats-component/exercise-stats.component';
@@ -21,7 +22,7 @@ import { MuscleMapComponent } from '../muscle-map-component/muscle-map.component
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-exercise-log',
-  imports: [RouterLink, MuscleMapComponent, ExerciseStatsComponent],
+  imports: [RouterLink, MuscleMapComponent, ExerciseStatsComponent, StickyHeaderDirective],
   templateUrl: './exercise-log.component.html',
   styleUrl: './exercise-log.component.scss',
 })

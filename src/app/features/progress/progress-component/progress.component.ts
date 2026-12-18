@@ -10,6 +10,7 @@ import { RouterLink } from '@angular/router';
 
 import { WeekDay, WorkoutSession, parseIsoDate, startOfWeek, toIsoDate } from '../../../core/models';
 import { I18nService } from '../../../core/i18n.service';
+import { StickyHeaderDirective } from '../../../shared/sticky-header.directive';
 import { RoutineStore } from '../../../core/routine-store';
 import { SessionDetailComponent } from '../session-detail-component/session-detail.component';
 import { WeekCalendarComponent } from '../week-calendar-component/week-calendar.component';
@@ -24,16 +25,14 @@ interface WeekStepDay extends WeekDay {
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-progress',
-  imports: [RouterLink, SessionDetailComponent, WeekCalendarComponent],
+  imports: [RouterLink, SessionDetailComponent, WeekCalendarComponent, StickyHeaderDirective],
   templateUrl: './progress.component.html',
   styleUrl: './progress.component.scss',
 })
 export class ProgressComponent implements OnDestroy {
-  private readonly store = inject(RoutineStore);
+  protected readonly store = inject(RoutineStore);
   protected readonly i18n = inject(I18nService);
 
-  /** Objetivo diario de pasos; la barra se llena al alcanzarlo. */
-  protected readonly stepsGoal = 10_000;
   /** Semana mostrada; cambia con el calendario. */
   private readonly reference = signal(new Date());
   protected readonly week = computed<WeekDay[]>(() => this.store.weekOverview(this.reference()));
@@ -120,7 +119,7 @@ export class ProgressComponent implements OnDestroy {
     if (steps === null || steps <= 0) {
       return 0;
     }
-    return Math.max(4, Math.min(100, (steps / this.stepsGoal) * 100));
+    return Math.max(4, Math.min(100, (steps / this.store.stepsGoal()) * 100));
   }
 
   protected formatSteps(value: number | null): string {
@@ -206,23 +205,11 @@ export class ProgressComponent implements OnDestroy {
   }
 
   private dateTitle(iso: string): string {
-    const date = parseIsoDate(iso);
-    const weekday = new Intl.DateTimeFormat(this.i18n.locale(), { weekday: 'long' })
-      .format(date)
-      .toUpperCase();
-    const month = new Intl.DateTimeFormat(this.i18n.locale(), { month: 'short' })
-      .format(date)
-      .replace('.', '')
-      .toUpperCase();
-    return `${weekday}, ${date.getDate()} ${month}`;
+    return this.i18n.formatLongDate(parseIsoDate(iso));
   }
 
   private shortDate(iso: string): string {
-    const formatted = new Intl.DateTimeFormat(this.i18n.locale(), {
-      day: 'numeric',
-      month: 'short',
-    }).format(parseIsoDate(iso));
-    return formatted.replace('.', '').toUpperCase();
+    return this.i18n.formatDayMonth(parseIsoDate(iso));
   }
 
 }

@@ -1,5 +1,6 @@
 export const EU: Readonly<Record<string, string>> = {
   "Volver al inicio": "Hasierara itzuli",
+  "Volver arriba": "Gora itzuli",
   "Volver a configuración": "Ezarpenetara itzuli",
   "Volver a la rutina del día": "Eguneko rutinara itzuli",
   "Volver al listado de ejercicios": "Ariketen zerrendara itzuli",
@@ -295,4 +296,9 @@ export const EU: Readonly<Record<string, string>> = {
   "Abdominales con pesas": "Abdominalak pisuekin",
   "Tijera boca abajo": "Guraizeak ahoz behera",
   "Elevación de rodilla": "Belaun-elevazioa",
+  "Objetivo de pasos": "Pauso-helburua",
+  "Define cuántos pasos quieres alcanzar cada día.": "Definitu zenbat pauso lortu nahi dituzun egunero.",
+  "Objetivo diario": "Eguneko helburua",
+  "pasos": "pauso",
+  "Mínimo {n} pasos.": "Gutxienez {n} pauso.",
 };

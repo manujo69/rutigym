@@ -305,7 +305,7 @@ describe('ExerciseLogComponent', () => {
     expect(buttons).toEqual(['< Anterior', 'Siguiente >']);
   });
 
-  it('numbers the exercise inside the routine next to its name', () => {
+  it('numbers the exercise inside the routine on the group line', () => {
     store.addExercise('mon', 'piernas-prensa', 1);
 
     fixture = TestBed.createComponent(ExerciseLogComponent);
@@ -314,7 +314,9 @@ describe('ExerciseLogComponent', () => {
     fixture.detectChanges();
 
     // Orden visible: CORE, PIERNAS, BRAZOS.
-    expect(fixture.nativeElement.querySelector('.topbar__title').textContent).toContain('(3 de 3)');
+    expect(fixture.nativeElement.querySelector('.log__eyebrow-row').textContent).toContain(
+      '(3 de 3)',
+    );
   });
 
   it('fits every series row in a narrow viewport without horizontal overflow', () => {

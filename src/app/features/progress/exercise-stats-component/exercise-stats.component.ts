@@ -16,6 +16,7 @@ interface ChartBar {
   readonly path: string;
   readonly badgeX: number;
   readonly badgeY: number;
+  readonly badgeWidth: number;
   readonly reps: number;
   readonly best: boolean;
 }
@@ -26,16 +27,22 @@ interface ChartGroup {
   readonly bars: readonly ChartBar[];
 }
 
-const WIDTH = 360;
-const LEFT = 36;
-const RIGHT = 352;
+const WIDTH = 380;
+const LEFT = 18;
+const RIGHT = 380;
 const TOP = 12;
 const BOTTOM = 150;
 const BAR_W = 14;
-const GAP = 5;
-const GROUP_GAP = 14;
+const GAP = 12;
+const GROUP_GAP = 18;
+/** Margen desde el eje hasta la primera barra y desde la última barra al borde. */
+const GROUP_LEFT_INSET = 8;
+const GROUP_RIGHT_INSET = 5.5;
 /** Radio del círculo con las repeticiones: el mismo `r` del SVG. */
 const BADGE_R = 9.4;
+/** Ancho mínimo y por dígito de la pastilla de repeticiones. */
+const BADGE_PADDING = 15;
+const BADGE_DIGIT_WIDTH = 5;
 /** Repeticiones que tocan la base de la escala vertical. */
 const REP_MIN = 5;
 
@@ -84,7 +91,11 @@ export class ExerciseStatsComponent {
   });
   protected readonly chart = computed<ChartGroup[]>(() => {
     const entries = this.visible();
-    const slot = (RIGHT - LEFT) / entries.length;
+    const groupWidth = BAR_W * 3 + GAP * 2;
+    const firstGroupStart = LEFT + GROUP_LEFT_INSET;
+    const lastGroupEnd = RIGHT - GROUP_RIGHT_INSET;
+    const span = lastGroupEnd - firstGroupStart - entries.length * groupWidth;
+    const groupGap = entries.length > 1 ? Math.max(0, span / (entries.length - 1)) : 0;
     // Escala de repeticiones: el mínimo toca la base y el máximo de la
     // gráfica queda arriba. El peso sigue mandando en el alto de las barras.
     const maxReps = Math.max(
@@ -92,8 +103,8 @@ export class ExerciseStatsComponent {
       ...entries.flatMap((entry) => entry.sets.slice(0, 3).map((set) => set.reps)),
     );
     return entries.map((entry, position) => {
-      const center = LEFT + slot * (position + 0.5);
-      const start = center - (BAR_W * 3 + GAP * 2) / 2;
+      const start = firstGroupStart + position * (groupWidth + groupGap);
+      const center = start + groupWidth / 2;
       const best = entry.sets.reduce(
         (index, set, setIndex) => (set.rm > (entry.sets[index]?.rm ?? 0) ? setIndex : index),
         0,
@@ -113,6 +124,10 @@ export class ExerciseStatsComponent {
               `L${(x + BAR_W).toFixed(1)},${BOTTOM} Z`,
             badgeX: x + BAR_W / 2,
             badgeY: this.badgeYFor(set.reps, maxReps),
+            badgeWidth: Math.max(
+              BADGE_R * 2,
+              BADGE_PADDING + String(set.reps).length * BADGE_DIGIT_WIDTH,
+            ),
             reps: set.reps,
             best: index === best,
           };
@@ -136,7 +151,6 @@ export class ExerciseStatsComponent {
       }),
   );
 
-  protected readonly blues = ['#2f57e0', '#3c6bf5', '#9db3ff'];
   protected readonly width = WIDTH;
   protected readonly bottom = BOTTOM;
   protected readonly left = LEFT;
@@ -167,9 +181,6 @@ export class ExerciseStatsComponent {
   }
 
   private shortDate(iso: string): string {
-    return new Intl.DateTimeFormat(this.i18n.locale(), { day: 'numeric', month: 'short' })
-      .format(parseIsoDate(iso))
-      .replace('.', '')
-      .toUpperCase();
+    return this.i18n.formatDayMonth(parseIsoDate(iso), false);
   }
 }

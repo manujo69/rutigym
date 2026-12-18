@@ -4,7 +4,15 @@ import { CA } from './ca';
 import { EN } from './en';
 import { EU } from './eu';
 import { GL } from './gl';
-import { dayLetter, formatDays, translate } from './i18n';
+import {
+  dayLetter,
+  formatDays,
+  formatLongDate,
+  formatMonthYear,
+  formatSessionDate,
+  monthName,
+  translate,
+} from './i18n';
 
 describe('i18n', () => {
   const dictionaries = { en: EN, ca: CA, gl: GL, eu: EU };
@@ -61,6 +69,15 @@ describe('i18n', () => {
     expect(formatDays(['mon', 'wed'], 'es')).toBe('LUNES y MIÉRCOLES');
     expect(formatDays(['mon', 'wed'], 'en')).toBe('MONDAY and WEDNESDAY');
     expect(formatDays(['mon', 'wed'], 'eu')).toBe('ASTELEHENA eta ASTEAZKENA');
+  });
+
+  it('formats dates with explicit localized month names', () => {
+    expect(formatMonthYear('eu', 2026, 11)).toBe('abendua 2026');
+    expect(formatMonthYear('eu', 2026, 0)).toBe('urtarrila 2026');
+    expect(monthName('eu', 11, 'short')).toBe('abe');
+    expect(formatLongDate('eu', new Date(2026, 11, 18))).toBe('OSTIRALA, 18 ABE');
+    expect(formatLongDate('es', new Date(2026, 11, 18))).toBe('VIERNES, 18 DIC');
+    expect(formatSessionDate('2026-12-18', 'eu')).toBe('OR, 18 ABE');
   });
 
   it('uses unambiguous weekday initials per language', () => {

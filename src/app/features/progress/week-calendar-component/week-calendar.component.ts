@@ -48,10 +48,7 @@ export class WeekCalendarComponent {
 
   protected readonly title = computed(() => {
     const { year, month } = this.view();
-    const name = new Intl.DateTimeFormat(this.i18n.locale(), { month: 'long' }).format(
-      new Date(year, month, 1),
-    );
-    return `${name} ${year}`;
+    return this.i18n.formatMonthYear(year, month);
   });
 
   protected readonly canGoBack = computed(() => {

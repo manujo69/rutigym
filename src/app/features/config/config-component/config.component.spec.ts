@@ -24,6 +24,25 @@ describe('ConfigComponent', () => {
     fixture = TestBed.createComponent(ConfigComponent);
   });
 
+  it('sticks and collapses the header with the scroll progress', () => {
+    fixture.detectChanges();
+    const header = fixture.nativeElement.querySelector('.topbar') as HTMLElement;
+    expect(header.querySelector('.topbar__content .topbar__title')).not.toBeNull();
+    const backLink = header.querySelector('a.topbar__bar') as HTMLAnchorElement;
+    expect(backLink).not.toBeNull();
+    expect(backLink.getAttribute('href')).toBe('/');
+
+    const scroll = spyOnProperty(window, 'scrollY', 'get').and.returnValue(32);
+    window.dispatchEvent(new Event('scroll'));
+    expect(Number(header.style.getPropertyValue('--header-progress'))).toBeCloseTo(0.5, 2);
+    expect(header.classList).not.toContain('is-compact');
+
+    scroll.and.returnValue(64);
+    window.dispatchEvent(new Event('scroll'));
+    expect(Number(header.style.getPropertyValue('--header-progress'))).toBe(1);
+    expect(header.classList).toContain('is-compact');
+  });
+
   it('offers EMPEZAR when there is no plan', () => {
     fixture.detectChanges();
 
@@ -77,6 +96,28 @@ describe('ConfigComponent', () => {
     expect(options[1].getAttribute('aria-pressed')).toBe('true');
     const snapshot = await TestBed.inject(ROUTINE_REPOSITORY).load();
     expect(snapshot.meta['language']).toBe('en');
+  });
+
+
+  it('lets setting a daily step goal with a minimum of 1000', async () => {
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector('.steps-goal__input') as HTMLInputElement;
+    expect(input.value).toBe('10000');
+
+    input.value = '500';
+    input.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(store.stepsGoal()).toBe(1000);
+    expect(input.value).toBe('1000');
+    let snapshot = await TestBed.inject(ROUTINE_REPOSITORY).load();
+    expect(snapshot.meta['steps_goal']).toBe('1000');
+
+    input.value = '12500';
+    input.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(store.stepsGoal()).toBe(12500);
+    snapshot = await TestBed.inject(ROUTINE_REPOSITORY).load();
+    expect(snapshot.meta['steps_goal']).toBe('12500');
   });
 
   it('cancels the confirmation without touching the plan', async () => {

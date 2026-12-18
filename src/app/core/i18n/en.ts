@@ -1,6 +1,7 @@
 export const EN: Readonly<Record<string, string>> = {
   // Navigation and common
   'Volver al inicio': 'Back to home',
+  'Volver arriba': 'Back to top',
   'Volver a configuración': 'Back to settings',
   'Volver a la rutina del día': 'Back to the day routine',
   'Volver al listado de ejercicios': 'Back to the exercise list',
@@ -305,4 +306,9 @@ export const EN: Readonly<Record<string, string>> = {
   'Abdominales con pesas': 'Weighted crunches',
   'Tijera boca abajo': 'Prone scissors',
   'Elevación de rodilla': 'Knee raise',
+  "Objetivo de pasos": "Step goal",
+  "Define cuántos pasos quieres alcanzar cada día.": "Set how many steps you want to reach each day.",
+  "Objetivo diario": "Daily goal",
+  "pasos": "steps",
+  "Mínimo {n} pasos.": "Minimum {n} steps.",
 };

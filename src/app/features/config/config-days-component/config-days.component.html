@@ -1,11 +1,14 @@
 <section class="page">
-  <header class="topbar">
-    <a class="icon-button" routerLink="/configurar" [attr.aria-label]="i18n.t('Volver a configuración')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M15 18l-6-6 6-6" />
-      </svg>
-    </a>
-    <h1 class="topbar__title">{{ i18n.t('Días de entrenamiento') }}</h1>
+  <header class="topbar topbar--sticky" appStickyHeader>
+    <a class="topbar__bar" routerLink="/configurar" aria-hidden="true" tabindex="-1"></a>
+    <div class="topbar__content">
+      <a class="icon-button" routerLink="/configurar" [attr.aria-label]="i18n.t('Volver a configuración')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </a>
+      <h1 class="topbar__title">{{ i18n.t('Días de entrenamiento') }}</h1>
+    </div>
   </header>
 
   <div class="setup__head">

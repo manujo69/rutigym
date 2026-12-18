@@ -1,11 +1,14 @@
 <section class="page">
-  <header class="topbar">
-    <a class="icon-button" routerLink="/" [attr.aria-label]="i18n.t('Volver al inicio')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M15 18l-6-6 6-6" />
-      </svg>
-    </a>
-    <h1 class="topbar__title">{{ i18n.t('Progreso') }}</h1>
+  <header class="topbar topbar--sticky" appStickyHeader>
+    <a class="topbar__bar" routerLink="/" aria-hidden="true" tabindex="-1"></a>
+    <div class="topbar__content">
+      <a class="icon-button" routerLink="/" [attr.aria-label]="i18n.t('Volver al inicio')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </a>
+      <h1 class="topbar__title">{{ i18n.t('Progreso') }}</h1>
+    </div>
   </header>
 
   <div class="progress__head">
@@ -69,7 +72,7 @@
   <section class="steps" [attr.aria-label]="i18n.t('Pasos de la semana')">
     <div class="steps__head">
       <h3 class="section-title">{{ i18n.t('Pasos') }}</h3>
-      <span class="steps__goal">{{ i18n.t('Meta {n}', { n: formatSteps(stepsGoal) }) }}</span>
+      <span class="steps__goal">{{ i18n.t('Meta {n}', { n: formatSteps(store.stepsGoal()) }) }}</span>
     </div>
     <div class="steps__bars">
       @for (day of weekSteps(); track day.date) {

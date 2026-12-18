@@ -3,72 +3,83 @@
 <section class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="i18n.exerciseName(exercise(), i18n.t('Estadísticas'))">
   <span class="handle"></span>
 
-  <header class="sheet__head">
-    <div class="sheet__titles">
-      <span class="eyebrow">{{ exercise() ? i18n.group(exercise()!.group) : i18n.t('Ejercicio') }}</span>
-      <h2 class="sheet__name">{{ i18n.exerciseName(exercise(), exerciseId()) }}</h2>
-    </div>
-    <button type="button" class="close" (click)="close()" [attr.aria-label]="i18n.t('Cerrar estadísticas')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-        <path d="M18 6L6 18M6 6l12 12" />
-      </svg>
-    </button>
-  </header>
+  <div class="sheet__fixed">
+    <header class="sheet__head">
+      <div class="sheet__titles">
+        <span class="eyebrow">{{ exercise() ? i18n.group(exercise()!.group) : i18n.t('Ejercicio') }}</span>
+        <h2 class="sheet__name">{{ i18n.exerciseName(exercise(), exerciseId()) }}</h2>
+      </div>
+      <button type="button" class="close" (click)="close()" [attr.aria-label]="i18n.t('Cerrar estadísticas')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </header>
 
-  <div class="metrics">
-    <div class="metric">
-      <span class="metric__value">{{ format(bestRm()) }} kg</span>
-      <span class="metric__label">{{ i18n.t('Mejor 1 RM') }}</span>
-    </div>
-    <div class="metric">
-      <span class="metric__value">{{ sessions() }}</span>
-      <span class="metric__label">{{ i18n.t('Sesiones') }}</span>
-    </div>
-    <div class="metric">
-      <span class="metric__value">{{ format(totalVolume()) }}</span>
-      <span class="metric__label">{{ i18n.t('Volumen kg') }}</span>
+    <div class="metrics">
+      <div class="metric">
+        <span class="metric__value">{{ format(bestRm()) }} kg</span>
+        <span class="metric__label">{{ i18n.t('Mejor 1 RM') }}</span>
+      </div>
+      <div class="metric">
+        <span class="metric__value">{{ sessions() }}</span>
+        <span class="metric__label">{{ i18n.t('Sesiones') }}</span>
+      </div>
+      <div class="metric">
+        <span class="metric__value">{{ format(totalVolume()) }}</span>
+        <span class="metric__label">{{ i18n.t('Volumen kg') }}</span>
+      </div>
     </div>
   </div>
 
-  <span class="caption">{{ i18n.t('Peso por serie · el número son las repeticiones') }}</span>
+  <div class="sheet__scroll">
+    <span class="caption">{{ i18n.t('Peso por serie · el número son las repeticiones') }}</span>
 
-  <svg class="chart" [attr.viewBox]="'0 0 ' + width + ' 172'" role="img"
+  <svg class="chart" [attr.viewBox]="'0 0 ' + width + ' 172'" preserveAspectRatio="xMidYMid meet" role="img"
     [attr.aria-label]="i18n.t('Peso por serie en {n} sesiones', { n: sessions() })">
-    <line [attr.x1]="left" [attr.y1]="bottom" [attr.x2]="right" [attr.y2]="bottom"
-      stroke="#c9d6ff" stroke-width="1.5" />
+    <line class="chart__baseline" [attr.x1]="left" [attr.y1]="bottom" [attr.x2]="right" [attr.y2]="bottom"
+      stroke-width="1.5" />
     @for (line of gridLines(); track line.kg) {
-      <line [attr.x1]="left" [attr.y1]="line.y" [attr.x2]="right" [attr.y2]="line.y"
-        stroke="#e2e9f7" stroke-width="1" stroke-dasharray="3 4" />
-      <text [attr.x]="left - 6" [attr.y]="line.y + 3" text-anchor="end" font-size="9"
-        font-weight="700" fill="#5d6c8c">{{ line.kg }}</text>
+      <line class="chart__grid" [attr.x1]="left" [attr.y1]="line.y" [attr.x2]="right" [attr.y2]="line.y"
+        stroke-width="1" stroke-dasharray="3 4" />
+      <text class="chart__label" [attr.x]="left - 6" [attr.y]="line.y + 3" text-anchor="end" font-size="10"
+        font-weight="700">{{ line.kg }}</text>
     }
     @for (group of chart(); track group.label) {
       @for (bar of group.bars; track $index) {
-        <path [attr.d]="bar.path" [attr.fill]="bar.best ? '#f0802b' : blues[$index]" />
-        <circle [attr.cx]="bar.badgeX" [attr.cy]="bar.badgeY" r="9.4" fill="#2b2b2b"
-          stroke="#fff" stroke-width="1.5" />
-        <text [attr.x]="bar.badgeX" [attr.y]="bar.badgeY + 3.6" text-anchor="middle" font-size="10.6"
-          font-weight="800" fill="#fff">{{ bar.reps }}</text>
+        <path class="chart__bar" [class.chart__bar--soft]="$index === 2" [class.chart__bar--best]="bar.best" [attr.d]="bar.path" />
+        <rect
+          class="chart__badge"
+          [attr.x]="bar.badgeX - bar.badgeWidth / 2"
+          [attr.y]="bar.badgeY - 9.4"
+          [attr.width]="bar.badgeWidth"
+          height="18.8"
+          rx="9.4"
+          stroke-width="1.5"
+        />
+        <text class="chart__badge-text" [attr.x]="bar.badgeX" [attr.y]="bar.badgeY + 3.6" text-anchor="middle" font-size="11"
+          font-weight="800">{{ bar.reps }}</text>
       }
-      <text [attr.x]="group.center" [attr.y]="bottom + 16" text-anchor="middle" font-size="10"
-        font-weight="800" fill="#5d6c8c">{{ group.label }}</text>
+      <text class="chart__label" [attr.x]="group.center" [attr.y]="bottom + 16" text-anchor="middle" font-size="12"
+        font-weight="800">{{ group.label }}</text>
     }
   </svg>
 
-  <ul class="history">
-    @for (row of rows(); track row.date) {
-      <li class="row">
-        <span class="row__date">{{ row.date }}</span>
-        <span class="row__set">{{ row.set }}</span>
-        <span class="row__rm">1 RM {{ format(row.rm) }}</span>
-        @if (row.delta > 0) {
-          <span class="row__delta">+{{ format(row.delta) }}</span>
-        }
-      </li>
-    }
-  </ul>
+    <ul class="history">
+      @for (row of rows(); track row.date) {
+        <li class="row">
+          <span class="row__date">{{ row.date }}</span>
+          <span class="row__set">{{ row.set }}</span>
+          <span class="row__rm">1 RM {{ format(row.rm) }}</span>
+          @if (row.delta > 0) {
+            <span class="row__delta">+{{ format(row.delta) }}</span>
+          }
+        </li>
+      }
+    </ul>
 
-  <footer class="note">
-    {{ i18n.t('1 RM = peso máximo estimado para una sola repetición (fórmula de Epley: peso × (1 + repeticiones / 30)).') }}
-  </footer>
+    <footer class="note">
+      {{ i18n.t('1 RM = peso máximo estimado para una sola repetición (fórmula de Epley: peso × (1 + repeticiones / 30)).') }}
+    </footer>
+  </div>
 </section>

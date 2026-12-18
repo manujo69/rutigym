@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { exerciseById } from '../../../core/exercise-catalog';
 import { DAY_ORDER, DayKey } from '../../../core/models';
 import { I18nService } from '../../../core/i18n.service';
+import { StickyHeaderDirective } from '../../../shared/sticky-header.directive';
 import { RoutineStore } from '../../../core/routine-store';
 
 interface ExerciseRow {
@@ -18,10 +19,13 @@ interface ExerciseSection {
   readonly exercises: readonly ExerciseRow[];
 }
 
+const RING_RADIUS = 29;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-train-day',
-  imports: [RouterLink],
+  imports: [RouterLink, StickyHeaderDirective],
   templateUrl: './train-day.component.html',
   styleUrl: './train-day.component.scss',
 })
@@ -48,6 +52,10 @@ export class TrainDayComponent {
     const { done, total } = this.progress();
     return total === 0 ? 0 : Math.round((done / total) * 100);
   });
+  protected readonly ringCircumference = Number(RING_CIRCUMFERENCE.toFixed(2));
+  protected readonly ringDashOffset = computed(() =>
+    Number((RING_CIRCUMFERENCE * (1 - this.percent() / 100)).toFixed(2)),
+  );
   protected readonly sections = computed<ExerciseSection[]>(() => {
     const key = this.dayKey();
     if (!key) {

@@ -1,5 +1,6 @@
 export const CA: Readonly<Record<string, string>> = {
   "Volver al inicio": "Tornar a l'inici",
+  "Volver arriba": "Tornar amunt",
   "Volver a configuración": "Tornar a la configuració",
   "Volver a la rutina del día": "Tornar a la rutina del dia",
   "Volver al listado de ejercicios": "Tornar a la llista d'exercicis",
@@ -295,4 +296,9 @@ export const CA: Readonly<Record<string, string>> = {
   "Abdominales con pesas": "Abdominals amb pes",
   "Tijera boca abajo": "Tisores panxa avall",
   "Elevación de rodilla": "Elevació de genoll",
+  "Objetivo de pasos": "Objectiu de passos",
+  "Define cuántos pasos quieres alcanzar cada día.": "Defineix quants passos vols assolir cada dia.",
+  "Objetivo diario": "Objectiu diari",
+  "pasos": "passos",
+  "Mínimo {n} pasos.": "Mínim {n} passos.",
 };

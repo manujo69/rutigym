@@ -11,7 +11,8 @@
   max-width: 520px;
   min-height: 100dvh;
   margin: 0 auto;
-  overflow-x: hidden;
+  /* `clip` evita scroll horizontal sin crear un scrollport que rompa `position: sticky`. */
+  overflow-x: clip;
   background: var(--bg);
   box-shadow: 0 0 90px rgba(8, 17, 51, 0.12);
 }

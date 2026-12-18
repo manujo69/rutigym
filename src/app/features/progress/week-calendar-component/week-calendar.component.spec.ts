@@ -80,6 +80,21 @@ describe('WeekCalendarComponent', () => {
     expect(picked).toEqual(['2026-12-01']);
   });
 
+  it('shows the month name in the active language', () => {
+    build('2026-11-19', '2026-11-11');
+    const store = TestBed.inject(RoutineStore);
+    store.setLanguage('eu');
+    fixture.detectChanges();
+
+    const forward = fixture.nativeElement.querySelectorAll('.month__nav')[1] as HTMLButtonElement;
+    forward.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.month__title').textContent).toContain(
+      'abendua 2026',
+    );
+  });
+
   it('also picks a day of the next month shown in the current grid', () => {
     build('2026-11-19', '2026-11-11');
     const picked: string[] = [];

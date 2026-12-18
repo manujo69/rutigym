@@ -5,15 +5,17 @@ import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 
 import { I18nService } from '../../../core/i18n.service';
+import { MIN_STEPS_GOAL } from '../../../core/models';
 import { RoutineStore } from '../../../core/routine-store';
 import { StepCounterService } from '../../../core/step-counter.service';
+import { StickyHeaderDirective } from '../../../shared/sticky-header.directive';
 import { ImageModelSelectorComponent } from '../image-model-selector-component/image-model-selector.component';
 import { LanguageSelectorComponent } from '../language-selector-component/language-selector.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-config',
-  imports: [RouterLink, ImageModelSelectorComponent, LanguageSelectorComponent],
+  imports: [RouterLink, ImageModelSelectorComponent, LanguageSelectorComponent, StickyHeaderDirective],
   templateUrl: './config.component.html',
   styleUrl: './config.component.scss',
 })
@@ -21,6 +23,7 @@ export class ConfigComponent {
   protected readonly store = inject(RoutineStore);
   private readonly stepsCounter = inject(StepCounterService);
   protected readonly i18n = inject(I18nService);
+  protected readonly minStepsGoal = MIN_STEPS_GOAL;
   protected readonly confirmingDelete = signal(false);
   protected readonly selections = computed(() => this.store.daySelections());
 
@@ -29,6 +32,17 @@ export class ConfigComponent {
   protected clearPlan(): void {
     this.store.clearPlan();
     this.confirmingDelete.set(false);
+  }
+
+  protected updateStepsGoal(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const parsed = Number(input.value);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      input.value = String(this.store.stepsGoal());
+      return;
+    }
+    this.store.setStepsGoal(parsed);
+    input.value = String(this.store.stepsGoal());
   }
 
   /** Guarda la copia como `mi-plan.json`, descargándola o compartiéndola. */

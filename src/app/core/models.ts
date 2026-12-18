@@ -109,6 +109,17 @@ export const MIN_SERIES = 1;
 export const MAX_SERIES = 10;
 export const DEFAULT_SERIES = 3;
 
+/** Objetivo diario de pasos. */
+export const DEFAULT_STEPS_GOAL = 10_000;
+export const MIN_STEPS_GOAL = 1_000;
+
+export function clampStepsGoal(value: number): number {
+  if (!Number.isFinite(value)) {
+    return DEFAULT_STEPS_GOAL;
+  }
+  return Math.max(MIN_STEPS_GOAL, Math.round(value));
+}
+
 /** Session defaults: used only when the exercise has never been logged. */
 export const DEFAULT_REPS = 10;
 export const DEFAULT_KG = 20;
@@ -205,9 +216,9 @@ export function startOfWeek(date: Date): Date {
   return addDays(date, -offset);
 }
 
-/** `2026-11-11` → `MIÉ 11 NOV` in the given locale. */
-export function formatSessionDate(isoDate: string, locale: string = 'es-ES'): string {
-  return formatSessionDateIntl(isoDate, locale);
+/** `2026-11-11` → `MIÉ, 11 NOV` in the given language. */
+export function formatSessionDate(isoDate: string, language: Language = 'es'): string {
+  return formatSessionDateIntl(isoDate, language);
 }
 
 /** `80` → `80`, `82.5` → `82,5` (or `82.5` in English). */

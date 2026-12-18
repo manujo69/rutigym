@@ -6,6 +6,8 @@ import {
   DEFAULT_REPS,
   DEFAULT_SERIES,
   DAY_LABELS,
+  DEFAULT_STEPS_GOAL,
+  MIN_STEPS_GOAL,
   dayLetter,
   DAY_ORDER,
   DayKey,
@@ -28,6 +30,7 @@ import {
   clampKg,
   clampReps,
   clampSeries,
+  clampStepsGoal,
   defaultRoutineName,
   dayKeyFromJsDay,
   formatDays,
@@ -51,6 +54,7 @@ const DEMO_SEEDED_META = 'demo_seeded';
 const ACTIVE_WEEK_META = 'active_week';
 const IMAGE_MODEL_META = 'image_model';
 const LANGUAGE_META = 'language';
+const STEPS_GOAL_META = 'steps_goal';
 const LANGUAGES: readonly Language[] = ['es', 'en', 'ca', 'gl', 'eu'];
 
 type LastValues = Readonly<Record<string, ExerciseValues>>;
@@ -113,6 +117,7 @@ export class RoutineStore {
   private readonly demoSeededState = signal(false);
   private readonly imageModelState = signal<ImageModel>('man');
   private readonly languageState = signal<Language>('es');
+  private readonly stepsGoalState = signal(DEFAULT_STEPS_GOAL);
   /** Lunes ISO de la semana a la que pertenecen los registros activos. */
   private activeWeek: string | null = null;
   private initialized = false;
@@ -141,6 +146,8 @@ export class RoutineStore {
   readonly imageModel = this.imageModelState.asReadonly();
   /** Active UI language. */
   readonly language = this.languageState.asReadonly();
+  /** Daily step goal. */
+  readonly stepsGoal = this.stepsGoalState.asReadonly();
 
   /** Loads the persisted state once. Called by the app initializer before rendering. */
   async init(): Promise<void> {
@@ -190,6 +197,15 @@ export class RoutineStore {
     }
     this.languageState.set(language);
     this.persist(() => this.repository.setMeta(LANGUAGE_META, language));
+  }
+
+  setStepsGoal(goal: number): void {
+    const normalized = clampStepsGoal(goal);
+    if (this.stepsGoalState() === normalized) {
+      return;
+    }
+    this.stepsGoalState.set(normalized);
+    this.persist(() => this.repository.setMeta(STEPS_GOAL_META, String(normalized)));
   }
 
   /** Every configured day starts with an empty routine. */
@@ -881,6 +897,12 @@ export class RoutineStore {
     const storedLanguage = snapshot.meta[LANGUAGE_META] as Language | undefined;
     this.languageState.set(
       storedLanguage && LANGUAGES.includes(storedLanguage) ? storedLanguage : 'es',
+    );
+    const storedStepsGoal = Number(snapshot.meta[STEPS_GOAL_META]);
+    this.stepsGoalState.set(
+      Number.isFinite(storedStepsGoal) && storedStepsGoal >= MIN_STEPS_GOAL
+        ? Math.round(storedStepsGoal)
+        : DEFAULT_STEPS_GOAL,
     );
   }
 

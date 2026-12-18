@@ -1,13 +1,16 @@
 <section class="page">
-  <header class="topbar">
-    <button type="button" class="icon-button" (click)="exit()" [attr.aria-label]="i18n.t('Volver a los días')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M15 18l-6-6 6-6" />
-      </svg>
-    </button>
-    <div class="topbar__body">
-      <span class="eyebrow">{{ i18n.t('Rutina del día') }}</span>
-      <h1 class="topbar__title">{{ dayLabel() || i18n.t('Día') }}</h1>
+  <header class="topbar topbar--sticky" appStickyHeader>
+    <button type="button" class="topbar__bar" (click)="exit()" aria-hidden="true" tabindex="-1"></button>
+    <div class="topbar__content">
+      <button type="button" class="icon-button" (click)="exit()" [attr.aria-label]="i18n.t('Volver a los días')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+      <div class="topbar__body">
+        <span class="eyebrow">{{ i18n.t('Rutina del día') }}</span>
+        <h1 class="topbar__title">{{ dayLabel() || i18n.t('Día') }}</h1>
+      </div>
     </div>
   </header>
 
@@ -28,7 +31,20 @@
   } @else {
     <div class="card card--dark day-progress">
       <div class="day-progress__top">
-        <div class="day-progress__ring">
+        <div class="day-progress__ring" role="img" [attr.aria-label]="percent() + '%'">
+          <svg viewBox="0 0 66 66" aria-hidden="true">
+            <circle class="day-progress__ring-track" cx="33" cy="33" r="29" />
+            @if (percent() > 0) {
+              <circle
+                class="day-progress__ring-fill"
+                cx="33"
+                cy="33"
+                r="29"
+                [attr.stroke-dasharray]="ringCircumference"
+                [attr.stroke-dashoffset]="ringDashOffset()"
+              />
+            }
+          </svg>
           <span>{{ percent() }}%</span>
         </div>
         <div class="day-progress__text">
@@ -71,7 +87,12 @@
 
     <div class="sticky-actions">
       <button type="button" class="btn btn--outline" (click)="exit()">{{ i18n.t('Salir de la rutina') }}</button>
-      <button type="button" class="btn btn--primary" (click)="continueRoutine()">{{ i18n.t('Continuar') }}</button>
+      <button type="button" class="btn btn--primary" (click)="continueRoutine()">
+        <svg class="train-day__play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M7 4.5v15l12-7.5-12-7.5z" />
+        </svg>
+        <span>{{ i18n.t('Continuar') }}</span>
+      </button>
     </div>
   }
 </section>

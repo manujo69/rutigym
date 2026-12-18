@@ -191,6 +191,22 @@ describe('ProgressComponent', () => {
     expect(head).not.toContain('Rutina del');
   });
 
+  it('shows the month in Basque in the week range and the day title', () => {
+    store.setLanguage('eu');
+    store.savePlan(['mon']);
+    store.addExercise('mon', 'core-plancha', 1);
+    store.saveSets('mon', 'core-plancha', [{ reps: 12, kg: 0, done: true }]);
+    store.leaveRoutine('mon', new Date(2026, 10, 16));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.progress__range').textContent).toContain(
+      '16 AZA – 22 AZA',
+    );
+    expect(fixture.nativeElement.querySelector('.detail__head').textContent).toContain(
+      'ASTELEHENA, 16 AZA',
+    );
+  });
+
   it('loads the week of the date chosen in the calendar', () => {
     store.clearDemoSessions();
     jasmine.clock().mockDate(new Date(2026, 10, 11, 10, 0, 0));

@@ -82,6 +82,129 @@ const DAY_NAMES: Readonly<Record<Language, Readonly<Record<DayKey, string>>>> = 
   },
 };
 
+const MONTHS: Readonly<Record<Language, readonly string[]>> = {
+  es: [
+    'enero',
+    'febrero',
+    'marzo',
+    'abril',
+    'mayo',
+    'junio',
+    'julio',
+    'agosto',
+    'septiembre',
+    'octubre',
+    'noviembre',
+    'diciembre',
+  ],
+  en: [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ],
+  ca: [
+    'gener',
+    'febrer',
+    'març',
+    'abril',
+    'maig',
+    'juny',
+    'juliol',
+    'agost',
+    'setembre',
+    'octubre',
+    'novembre',
+    'desembre',
+  ],
+  gl: [
+    'xaneiro',
+    'febreiro',
+    'marzo',
+    'abril',
+    'maio',
+    'xuño',
+    'xullo',
+    'agosto',
+    'setembro',
+    'outubro',
+    'novembro',
+    'decembro',
+  ],
+  eu: [
+    'urtarrila',
+    'otsaila',
+    'martxoa',
+    'apirila',
+    'maiatza',
+    'ekaina',
+    'uztaila',
+    'abuztua',
+    'iraila',
+    'urria',
+    'azaroa',
+    'abendua',
+  ],
+};
+
+const MONTHS_SHORT: Readonly<Record<Language, readonly string[]>> = {
+  es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'],
+  ca: ['gen', 'febr', 'març', 'abr', 'maig', 'juny', 'jul', 'ag', 'set', 'oct', 'nov', 'des'],
+  gl: ['xan', 'feb', 'mar', 'abr', 'maio', 'xuño', 'xul', 'ago', 'set', 'out', 'nov', 'dec'],
+  eu: ['urt', 'ots', 'mar', 'api', 'mai', 'eka', 'uzt', 'abu', 'ira', 'urr', 'aza', 'abe'],
+};
+
+/** Abbreviated weekday names indexed by `Date.getDay()` (Sunday first). */
+const WEEKDAYS_SHORT: Readonly<Record<Language, readonly string[]>> = {
+  es: ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'],
+  en: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+  ca: ['DG', 'DL', 'DT', 'DC', 'DJ', 'DV', 'DS'],
+  gl: ['DOM', 'LUNS', 'MAR', 'MÉR', 'XOV', 'VEN', 'SÁB'],
+  eu: ['IG', 'AL', 'AR', 'AZ', 'OG', 'OR', 'LR'],
+};
+
+const JS_DAY_KEYS: readonly DayKey[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+export function monthName(
+  language: Language,
+  monthIndex: number,
+  style: 'long' | 'short' = 'long',
+): string {
+  const normalized = ((monthIndex % 12) + 12) % 12;
+  return (style === 'long' ? MONTHS[language] : MONTHS_SHORT[language])[normalized];
+}
+
+/** `formatMonthYear('eu', 2026, 11)` → `abendua 2026`. */
+export function formatMonthYear(language: Language, year: number, monthIndex: number): string {
+  return `${monthName(language, monthIndex, 'long')} ${year}`;
+}
+
+/** `18 DIC`; in Catalan and Galician `18 DE DES` / `18 DE DEC` unless `withConnector` is false. */
+export function formatDayMonth(language: Language, date: Date, withConnector = true): string {
+  const month = monthName(language, date.getMonth(), 'short')
+    .replace(/\./g, '')
+    .toUpperCase();
+  const connector = withConnector && (language === 'ca' || language === 'gl') ? ' DE ' : ' ';
+  return `${date.getDate()}${connector}${month}`;
+}
+
+/** `VIERNES, 18 DIC` / `OSTIRALA, 18 ABE`. */
+export function formatLongDate(language: Language, date: Date): string {
+  const month = monthName(language, date.getMonth(), 'short')
+    .replace(/\./g, '')
+    .toUpperCase();
+  return `${dayName(language, JS_DAY_KEYS[date.getDay()])}, ${date.getDate()} ${month}`;
+}
+
 export function dayLetter(language: Language, day: DayKey): string {
   return DAY_LETTERS[language][day];
 }
@@ -126,17 +249,11 @@ export function formatKg(value: number, language: Language): string {
   return language === 'en' ? text : text.replace('.', ',');
 }
 
-export function formatSessionDate(isoDate: string, locale: string): string {
+export function formatSessionDate(isoDate: string, language: Language = 'es'): string {
   const [year, month, day] = isoDate.split('-').map(Number);
   const date = new Date(year, (month ?? 1) - 1, day ?? 1);
-  return new Intl.DateTimeFormat(locale, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  })
-    .format(date)
-    .replace(/\./g, '')
-    .toUpperCase();
+  const weekday = WEEKDAYS_SHORT[language][date.getDay()];
+  return `${weekday}, ${formatDayMonth(language, date)}`;
 }
 
 export function groupLabel(language: Language, group: ExerciseGroup | string): string {

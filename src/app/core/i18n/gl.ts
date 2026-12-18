@@ -1,5 +1,6 @@
 export const GL: Readonly<Record<string, string>> = {
   "Volver al inicio": "Tornar ao inicio",
+  "Volver arriba": "Tornar arriba",
   "Volver a configuración": "Tornar á configuración",
   "Volver a la rutina del día": "Tornar á rutina do día",
   "Volver al listado de ejercicios": "Tornar á lista de exercicios",
@@ -295,4 +296,9 @@ export const GL: Readonly<Record<string, string>> = {
   "Abdominales con pesas": "Abdominais con pesos",
   "Tijera boca abajo": "Tesoiras boca abaixo",
   "Elevación de rodilla": "Elevación de xeonllo",
+  "Objetivo de pasos": "Obxectivo de pasos",
+  "Define cuántos pasos quieres alcanzar cada día.": "Define cantos pasos queres acadar cada día.",
+  "Objetivo diario": "Obxectivo diario",
+  "pasos": "pasos",
+  "Mínimo {n} pasos.": "Mínimo {n} pasos.",
 };

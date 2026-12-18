@@ -64,6 +64,36 @@ describe('TrainDayComponent', () => {
     expect(fixture.nativeElement.querySelector('.day-progress__count').textContent).toContain('1 / 5');
   });
 
+
+  it('draws the progress ring according to the completed percentage', async () => {
+    store.addExercise('mon', 'core-plancha', 2);
+    await setup('mon');
+    expect(fixture.nativeElement.querySelector('.day-progress__ring-fill')).toBeNull();
+
+    store.saveSets('mon', 'core-plancha', [
+      { reps: 10, kg: 20, done: true },
+      { reps: 10, kg: 20, done: false },
+    ]);
+    fixture.detectChanges();
+    const circumference = 2 * Math.PI * 29;
+    const half = fixture.nativeElement.querySelector(
+      '.day-progress__ring-fill',
+    ) as SVGCircleElement;
+    expect(Number(half.getAttribute('stroke-dashoffset'))).toBeCloseTo(circumference / 2, 0);
+    expect(fixture.nativeElement.querySelector('.day-progress__ring').textContent).toContain('50%');
+
+    store.saveSets('mon', 'core-plancha', [
+      { reps: 10, kg: 20, done: true },
+      { reps: 10, kg: 20, done: true },
+    ]);
+    fixture.detectChanges();
+    const full = fixture.nativeElement.querySelector(
+      '.day-progress__ring-fill',
+    ) as SVGCircleElement;
+    expect(Number(full.getAttribute('stroke-dashoffset'))).toBe(0);
+    expect(fixture.nativeElement.querySelector('.day-progress__ring').textContent).toContain('100%');
+  });
+
   it('opens the exercise when a row is clicked', async () => {
     store.addExercise('mon', 'core-plancha');
     await setup('mon');
