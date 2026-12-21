@@ -13,7 +13,7 @@ interface Feedback {
   readonly text: string;
 }
 
-const RESEND_COOLDOWN_SECONDS = 30;
+const RESEND_COOLDOWN_SECONDS = 60;
 
 /** Optional cloud account: email + one-time code, requested again on every new device. */
 @Component({
