@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { SQLiteDBConnection } from '@capacitor-community/sqlite';
 
 import {
   DAY_ORDER,
@@ -13,7 +14,8 @@ import {
   clampSeries,
   sortDays,
 } from '../models';
-import { RoutineMap, RoutineRepository, RoutineSnapshot } from './routine.repository';
+import { PendingChange, RoutineMap, RoutineRepository, RoutineSnapshot } from './routine.repository';
+import { SYNC_KEYS, SYNC_TABLES, SyncTable } from './sqlite-schema';
 import { SqliteService } from './sqlite.service';
 
 interface DayRow {
@@ -66,6 +68,8 @@ interface MetaRow {
   value: string;
 }
 
+type Row = Record<string, unknown>;
+
 interface Statement {
   readonly sql: string;
   readonly values?: readonly unknown[];
@@ -73,6 +77,74 @@ interface Statement {
 
 function asDay(value: string): DayKey | null {
   return DAY_ORDER.includes(value as DayKey) ? (value as DayKey) : null;
+}
+
+async function queryRows(
+  db: SQLiteDBConnection,
+  sql: string,
+  values: unknown[] = [],
+): Promise<Row[]> {
+  const result = await db.query(sql, values);
+  return ((result.values ?? []) as Row[]).map((row) => ({ ...row }));
+}
+
+function keyOf(row: Row, columns: readonly string[]): string {
+  return columns.map((column) => String(row[column])).join('\u0000');
+}
+
+/**
+ * Column-wise upsert keeping the sync bookkeeping consistent. With `onlyIfChanged`, an
+ * identical alive row is left untouched so its `updated_at` and `sync_state` do not move.
+ */
+function upsertRow(
+  table: SyncTable,
+  columns: readonly string[],
+  keyColumns: readonly string[],
+  values: readonly unknown[],
+  timestamp: string,
+  onlyIfChanged = false,
+): Statement {
+  const insertColumns = [...columns, 'updated_at', 'deleted_at', 'sync_state'].join(', ');
+  const placeholders = [...columns.map(() => '?'), '?', 'NULL', "'pending'"].join(', ');
+  const valueColumns = columns.filter((column) => !keyColumns.includes(column));
+  const updates = [
+    ...valueColumns.map((column) => `${column} = excluded.${column}`),
+    'updated_at = excluded.updated_at',
+    'deleted_at = NULL',
+    "sync_state = 'pending'",
+  ].join(', ');
+  const changed = [
+    ...valueColumns.map((column) => `${table}.${column} IS NOT excluded.${column}`),
+    `${table}.deleted_at IS NOT NULL`,
+  ].join(' OR ');
+
+  return {
+    sql: `INSERT INTO ${table} (${insertColumns}) VALUES (${placeholders})
+          ON CONFLICT(${keyColumns.join(', ')}) DO UPDATE SET ${updates}${onlyIfChanged ? ` WHERE ${changed}` : ''}`,
+    values: [...values, timestamp],
+  };
+}
+
+function tombstoneWhere(
+  table: SyncTable,
+  condition: string,
+  values: readonly unknown[],
+  timestamp: string,
+): Statement {
+  return {
+    sql: `UPDATE ${table} SET deleted_at = ?, updated_at = ?, sync_state = 'pending'
+          WHERE ${condition} AND deleted_at IS NULL`,
+    values: [timestamp, timestamp, ...values],
+  };
+}
+
+function tombstoneRow(
+  table: SyncTable,
+  values: readonly unknown[],
+  timestamp: string,
+): Statement {
+  const condition = SYNC_KEYS[table].map((column) => `${column} = ?`).join(' AND ');
+  return tombstoneWhere(table, condition, values, timestamp);
 }
 
 @Injectable({ providedIn: 'root' })
@@ -86,20 +158,23 @@ export class SqliteRoutineRepository implements RoutineRepository {
 
     const [days, routines, names, types, logs, lastValues, sessions, sessionSets, steps, meta] =
       await Promise.all([
-      db.query('SELECT day FROM plan_day ORDER BY position'),
-      db.query('SELECT day, exercise_id, series FROM routine_item ORDER BY day, position'),
-      db.query('SELECT day, name FROM routine_name'),
-      db.query('SELECT day, label FROM routine_type'),
+      db.query('SELECT day FROM plan_day WHERE deleted_at IS NULL ORDER BY position'),
       db.query(
-        'SELECT day, exercise_id, reps, kg, done FROM set_log ORDER BY day, exercise_id, position',
+        'SELECT day, exercise_id, series FROM routine_item WHERE deleted_at IS NULL ORDER BY day, position',
       ),
-      db.query('SELECT exercise_id, reps, kg FROM last_value'),
-      db.query('SELECT id, date, day, demo FROM workout_session ORDER BY date, id'),
+      db.query('SELECT day, name FROM routine_name WHERE deleted_at IS NULL'),
+      db.query('SELECT day, label FROM routine_type WHERE deleted_at IS NULL'),
+      db.query(
+        `SELECT day, exercise_id, reps, kg, done FROM set_log
+         WHERE deleted_at IS NULL ORDER BY day, exercise_id, position`,
+      ),
+      db.query('SELECT exercise_id, reps, kg FROM last_value WHERE deleted_at IS NULL'),
+      db.query('SELECT id, date, day, demo FROM workout_session WHERE deleted_at IS NULL ORDER BY date, id'),
       db.query(
         `SELECT session_id, exercise_id, reps, kg, done FROM session_set
-         ORDER BY session_id, exercise_id, position`,
+         WHERE deleted_at IS NULL ORDER BY session_id, exercise_id, position`,
       ),
-      db.query('SELECT date, steps FROM step_day'),
+      db.query('SELECT date, steps FROM step_day WHERE deleted_at IS NULL'),
       db.query('SELECT key, value FROM app_meta'),
     ]);
 
@@ -215,139 +290,233 @@ export class SqliteRoutineRepository implements RoutineRepository {
   }
 
   savePlan(days: readonly DayKey[], routines: RoutineMap): Promise<void> {
-    const statements: Statement[] = [
-      { sql: 'DELETE FROM plan_day' },
-      { sql: 'DELETE FROM routine_item' },
-    ];
+    return this.queue(async (db) => {
+      const timestamp = new Date().toISOString();
+      const statements: Statement[] = [];
 
-    days.forEach((day, index) => {
-      statements.push({ sql: 'INSERT INTO plan_day (day, position) VALUES (?, ?)', values: [day, index] });
+      const currentDays = await queryRows(
+        db,
+        'SELECT day, position, deleted_at FROM plan_day',
+      );
+      const currentDayByKey = new Map(currentDays.map((row) => [String(row['day']), row]));
+      const desiredDays = days.map((day, index) => ({ day, position: index }));
+      const desiredDayKeys = new Set(desiredDays.map((desired) => desired.day));
+
+      for (const desired of desiredDays) {
+        const current = currentDayByKey.get(desired.day);
+        const same =
+          current !== undefined &&
+          current['deleted_at'] === null &&
+          Number(current['position']) === desired.position;
+        if (!same) {
+          statements.push(
+            upsertRow('plan_day', ['day', 'position'], ['day'], [desired.day, desired.position], timestamp),
+          );
+        }
+      }
+      for (const [day, current] of currentDayByKey) {
+        if (!desiredDayKeys.has(day as DayKey) && current['deleted_at'] === null) {
+          statements.push(tombstoneRow('plan_day', [day], timestamp));
+        }
+      }
+
+      statements.push(...(await this.routineItemStatements(db, null, routines, timestamp)));
+      await this.runStatements(db, statements);
     });
-
-    for (const [day, routine] of Object.entries(routines)) {
-      ((routine ?? []) as readonly PlannedExercise[]).forEach((item, index) => {
-        statements.push({
-          sql: 'INSERT INTO routine_item (day, exercise_id, series, position) VALUES (?, ?, ?, ?)',
-          values: [day, item.exerciseId, item.series, index],
-        });
-      });
-    }
-
-    return this.mutate(statements);
   }
 
   saveRoutineName(day: DayKey, name: string): Promise<void> {
     const clean = name.trim();
+    const timestamp = new Date().toISOString();
     if (!clean) {
-      return this.mutate([{ sql: 'DELETE FROM routine_name WHERE day = ?', values: [day] }]);
+      return this.mutate([
+        tombstoneWhere('routine_name', 'day = ?', [day], timestamp),
+      ]);
     }
     return this.mutate([
-      {
-        sql: `INSERT INTO routine_name (day, name) VALUES (?, ?)
-              ON CONFLICT(day) DO UPDATE SET name = excluded.name`,
-        values: [day, clean],
-      },
+      upsertRow('routine_name', ['day', 'name'], ['day'], [day, clean], timestamp, true),
     ]);
   }
 
   saveRoutineType(day: DayKey, label: string): Promise<void> {
     const clean = label.trim();
+    const timestamp = new Date().toISOString();
     if (!clean) {
-      return this.mutate([{ sql: 'DELETE FROM routine_type WHERE day = ?', values: [day] }]);
+      return this.mutate([
+        tombstoneWhere('routine_type', 'day = ?', [day], timestamp),
+      ]);
     }
     return this.mutate([
-      {
-        sql: `INSERT INTO routine_type (day, label) VALUES (?, ?)
-              ON CONFLICT(day) DO UPDATE SET label = excluded.label`,
-        values: [day, clean],
-      },
+      upsertRow('routine_type', ['day', 'label'], ['day'], [day, clean], timestamp, true),
     ]);
   }
 
   saveRoutine(day: DayKey, routine: readonly PlannedExercise[]): Promise<void> {
-    const statements: Statement[] = [{ sql: 'DELETE FROM routine_item WHERE day = ?', values: [day] }];
-
-    routine.forEach((item, index) => {
-      statements.push({
-        sql: 'INSERT INTO routine_item (day, exercise_id, series, position) VALUES (?, ?, ?, ?)',
-        values: [day, item.exerciseId, item.series, index],
-      });
+    return this.queue(async (db) => {
+      const timestamp = new Date().toISOString();
+      const statements = await this.routineItemStatements(db, day, { [day]: routine }, timestamp);
+      await this.runStatements(db, statements);
     });
-
-    return this.mutate(statements);
   }
 
   saveSets(day: DayKey, exerciseId: string, entries: readonly SetEntry[]): Promise<void> {
-    const statements: Statement[] = [
-      { sql: 'DELETE FROM set_log WHERE day = ? AND exercise_id = ?', values: [day, exerciseId] },
-    ];
-
-    entries.forEach((entry, index) => {
-      statements.push({
-        sql: `INSERT INTO set_log (day, exercise_id, position, reps, kg, done)
-              VALUES (?, ?, ?, ?, ?, ?)`,
-        values: [day, exerciseId, index, entry.reps, entry.kg, entry.done ? 1 : 0],
-      });
-    });
-
+    const timestamp = new Date().toISOString();
+    const statements: Statement[] = entries.map((entry, index) =>
+      upsertRow(
+        'set_log',
+        ['day', 'exercise_id', 'position', 'reps', 'kg', 'done'],
+        ['day', 'exercise_id', 'position'],
+        [day, exerciseId, index, entry.reps, entry.kg, entry.done ? 1 : 0],
+        timestamp,
+        true,
+      ),
+    );
+    statements.push(
+      tombstoneWhere(
+        'set_log',
+        'day = ? AND exercise_id = ? AND position >= ?',
+        [day, exerciseId, entries.length],
+        timestamp,
+      ),
+    );
     return this.mutate(statements);
   }
 
   deleteDayLogs(day: DayKey): Promise<void> {
-    return this.mutate([{ sql: 'DELETE FROM set_log WHERE day = ?', values: [day] }]);
+    return this.mutate([
+      tombstoneWhere('set_log', 'day = ?', [day], new Date().toISOString()),
+    ]);
   }
 
   saveLastValue(exerciseId: string, values: ExerciseValues): Promise<void> {
     return this.mutate([
-      {
-        sql: `INSERT INTO last_value (exercise_id, reps, kg) VALUES (?, ?, ?)
-              ON CONFLICT(exercise_id) DO UPDATE SET reps = excluded.reps, kg = excluded.kg`,
-        values: [exerciseId, values.reps, values.kg],
-      },
+      upsertRow(
+        'last_value',
+        ['exercise_id', 'reps', 'kg'],
+        ['exercise_id'],
+        [exerciseId, values.reps, values.kg],
+        new Date().toISOString(),
+        true,
+      ),
     ]);
   }
 
   replaceSessions(sessions: readonly WorkoutSession[]): Promise<void> {
-    const statements: Statement[] = [
-      { sql: 'DELETE FROM session_set' },
-      { sql: 'DELETE FROM workout_session' },
-    ];
+    return this.queue(async (db) => {
+      const timestamp = new Date().toISOString();
+      const statements: Statement[] = [];
 
-    for (const session of sessions) {
-      statements.push({
-        sql: 'INSERT INTO workout_session (id, date, day, demo) VALUES (?, ?, ?, ?)',
-        values: [session.id, session.date, session.day, session.demo ? 1 : 0],
-      });
-      for (const exercise of session.exercises) {
-        exercise.sets.forEach((set, index) => {
-          statements.push({
-            sql: `INSERT INTO session_set (session_id, exercise_id, position, reps, kg, done)
-                  VALUES (?, ?, ?, ?, ?, ?)`,
-            values: [session.id, exercise.exerciseId, index, set.reps, set.kg, set.done ? 1 : 0],
-          });
-        });
+      const currentSessions = await queryRows(
+        db,
+        'SELECT id, date, day, demo, deleted_at FROM workout_session',
+      );
+      const currentSessionByKey = new Map(currentSessions.map((row) => [String(row['id']), row]));
+      const desiredSessionIds = new Set(sessions.map((session) => session.id));
+
+      for (const session of sessions) {
+        const demo = session.demo ? 1 : 0;
+        const current = currentSessionByKey.get(session.id);
+        const same =
+          current !== undefined &&
+          current['deleted_at'] === null &&
+          current['date'] === session.date &&
+          current['day'] === session.day &&
+          Number(current['demo']) === demo;
+        if (!same) {
+          statements.push(
+            upsertRow(
+              'workout_session',
+              ['id', 'date', 'day', 'demo'],
+              ['id'],
+              [session.id, session.date, session.day, demo],
+              timestamp,
+            ),
+          );
+        }
       }
-    }
+      for (const [id, current] of currentSessionByKey) {
+        if (!desiredSessionIds.has(id) && current['deleted_at'] === null) {
+          statements.push(tombstoneRow('workout_session', [id], timestamp));
+        }
+      }
 
-    return this.mutate(statements);
+      const currentSets = await queryRows(
+        db,
+        'SELECT session_id, exercise_id, position, reps, kg, done, deleted_at FROM session_set',
+      );
+      const setKeyColumns = ['session_id', 'exercise_id', 'position'];
+      const currentSetByKey = new Map(
+        currentSets.map((row) => [keyOf(row, setKeyColumns), row]),
+      );
+      const desiredSetKeys = new Set<string>();
+
+      for (const session of sessions) {
+        for (const exercise of session.exercises) {
+          exercise.sets.forEach((set, index) => {
+            const identity = {
+              session_id: session.id,
+              exercise_id: exercise.exerciseId,
+              position: index,
+            };
+            const key = keyOf(identity, setKeyColumns);
+            desiredSetKeys.add(key);
+            const current = currentSetByKey.get(key);
+            const same =
+              current !== undefined &&
+              current['deleted_at'] === null &&
+              Number(current['reps']) === set.reps &&
+              Number(current['kg']) === set.kg &&
+              Number(current['done']) === (set.done ? 1 : 0);
+            if (!same) {
+              statements.push(
+                upsertRow(
+                  'session_set',
+                  ['session_id', 'exercise_id', 'position', 'reps', 'kg', 'done'],
+                  setKeyColumns,
+                  [session.id, exercise.exerciseId, index, set.reps, set.kg, set.done ? 1 : 0],
+                  timestamp,
+                ),
+              );
+            }
+          });
+        }
+      }
+      for (const [key, current] of currentSetByKey) {
+        if (!desiredSetKeys.has(key) && current['deleted_at'] === null) {
+          statements.push(
+            tombstoneRow(
+              'session_set',
+              [current['session_id'], current['exercise_id'], current['position']],
+              timestamp,
+            ),
+          );
+        }
+      }
+
+      await this.runStatements(db, statements);
+    });
   }
 
   saveSteps(date: string, steps: number): Promise<void> {
     return this.mutate([
-      {
-        sql: `INSERT INTO step_day (date, steps) VALUES (?, ?)
-              ON CONFLICT(date) DO UPDATE SET steps = excluded.steps`,
-        values: [date, Math.max(0, Math.round(steps))],
-      },
+      upsertRow(
+        'step_day',
+        ['date', 'steps'],
+        ['date'],
+        [date, Math.max(0, Math.round(steps))],
+        new Date().toISOString(),
+        true,
+      ),
     ]);
   }
 
   clearPlan(): Promise<void> {
+    const timestamp = new Date().toISOString();
     return this.mutate([
-      { sql: 'DELETE FROM plan_day' },
-      { sql: 'DELETE FROM routine_item' },
-      { sql: 'DELETE FROM routine_name' },
-      { sql: 'DELETE FROM routine_type' },
+      tombstoneWhere('plan_day', '1 = 1', [], timestamp),
+      tombstoneWhere('routine_item', '1 = 1', [], timestamp),
+      tombstoneWhere('routine_name', '1 = 1', [], timestamp),
+      tombstoneWhere('routine_type', '1 = 1', [], timestamp),
     ]);
   }
 
@@ -361,20 +530,112 @@ export class SqliteRoutineRepository implements RoutineRepository {
     ]);
   }
 
-  /**
-   * Queues the statements so only one write is ever in flight. The web driver wraps each
-   * `run` in a transaction on the shared connection, so two overlapping writes fail with
-   * "cannot start a transaction within a transaction".
-   */
+  async getPendingChanges(): Promise<readonly PendingChange[]> {
+    await this.writeQueue;
+    const db = await this.sqlite.getConnection();
+    const changes: PendingChange[] = [];
+    for (const table of SYNC_TABLES) {
+      const rows = await queryRows(db, `SELECT * FROM ${table} WHERE sync_state = 'pending'`);
+      for (const row of rows) {
+        changes.push({ table, row });
+      }
+    }
+    return changes;
+  }
+
+  markSynced(changes: readonly PendingChange[]): Promise<void> {
+    const statements: Statement[] = changes.map((change) => {
+      const keys = SYNC_KEYS[change.table];
+      return {
+        sql: `UPDATE ${change.table} SET sync_state = 'synced'
+              WHERE ${keys.map((key) => `${key} = ?`).join(' AND ')}
+                AND updated_at = ? AND sync_state = 'pending'`,
+        values: [...keys.map((key) => change.row[key]), change.row['updated_at']],
+      };
+    });
+    return this.mutate(statements);
+  }
+
+  private async routineItemStatements(
+    db: SQLiteDBConnection,
+    onlyDay: DayKey | null,
+    routines: RoutineMap,
+    timestamp: string,
+  ): Promise<Statement[]> {
+    const statements: Statement[] = [];
+    const currentItems = onlyDay
+      ? await queryRows(
+          db,
+          'SELECT day, exercise_id, series, position, deleted_at FROM routine_item WHERE day = ?',
+          [onlyDay],
+        )
+      : await queryRows(
+          db,
+          'SELECT day, exercise_id, series, position, deleted_at FROM routine_item',
+        );
+    const keyColumns = ['day', 'exercise_id'];
+    const currentByKey = new Map(currentItems.map((row) => [keyOf(row, keyColumns), row]));
+    const desiredKeys = new Set<string>();
+
+    for (const [day, routine] of Object.entries(routines)) {
+      ((routine ?? []) as readonly PlannedExercise[]).forEach((item, index) => {
+        const identity = { day, exercise_id: item.exerciseId };
+        const key = keyOf(identity, keyColumns);
+        desiredKeys.add(key);
+        const current = currentByKey.get(key);
+        const same =
+          current !== undefined &&
+          current['deleted_at'] === null &&
+          Number(current['series']) === item.series &&
+          Number(current['position']) === index;
+        if (!same) {
+          statements.push(
+            upsertRow(
+              'routine_item',
+              ['day', 'exercise_id', 'series', 'position'],
+              keyColumns,
+              [day, item.exerciseId, item.series, index],
+              timestamp,
+            ),
+          );
+        }
+      });
+    }
+
+    for (const [key, current] of currentByKey) {
+      if (!desiredKeys.has(key) && current['deleted_at'] === null) {
+        statements.push(
+          tombstoneRow('routine_item', [current['day'], current['exercise_id']], timestamp),
+        );
+      }
+    }
+
+    return statements;
+  }
+
+  /** Serializes writes so only one is ever in flight on the shared SQLite connection. */
+  private queue(work: (db: SQLiteDBConnection) => Promise<void>): Promise<void> {
+    const run = this.writeQueue.then(async () => {
+      await work(await this.sqlite.getConnection());
+    });
+    this.writeQueue = run.catch(() => undefined);
+    return run;
+  }
+
   private mutate(statements: readonly Statement[]): Promise<void> {
-    const write = this.writeQueue.then(() => this.runStatements(statements));
-    this.writeQueue = write.catch(() => undefined);
-    return write;
+    return this.queue(async (db) => {
+      await this.runStatements(db, statements);
+    });
   }
 
   /** Runs the statements and flushes the web store once, so a reload sees the data. */
-  private async runStatements(statements: readonly Statement[]): Promise<void> {
-    const db = await this.sqlite.getConnection();
+  private async runStatements(
+    db: SQLiteDBConnection,
+    statements: readonly Statement[],
+  ): Promise<void> {
+    if (statements.length === 0) {
+      return;
+    }
     for (const statement of statements) {
       await db.run(statement.sql, statement.values ? [...statement.values] : []);
     }

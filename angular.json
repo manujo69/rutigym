@@ -82,6 +82,7 @@
               "zone.js/testing"
             ],
             "tsConfig": "tsconfig.spec.json",
+            "externalDependencies": ["fs", "path", "crypto"],
             "inlineStyleLanguage": "scss",
             "assets": [
               {

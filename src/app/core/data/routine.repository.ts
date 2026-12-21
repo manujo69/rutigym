@@ -10,8 +10,15 @@ import {
   SetEntry,
   WorkoutSession,
 } from '../models';
+import { SyncTable } from './sqlite-schema';
 
 export type RoutineMap = Readonly<Partial<Record<DayKey, readonly PlannedExercise[]>>>;
+
+/** One local row waiting to be uploaded, with every column of its SQLite table. */
+export interface PendingChange {
+  readonly table: SyncTable;
+  readonly row: Readonly<Record<string, unknown>>;
+}
 
 /** Everything the app needs to render after a cold start. */
 export interface RoutineSnapshot {
@@ -44,6 +51,10 @@ export interface RoutineRepository {
   saveSteps(date: string, steps: number): Promise<void>;
   clearPlan(): Promise<void>;
   setMeta(key: string, value: string): Promise<void>;
+  /** Rows changed locally since they were last marked as synced (tombstones included). */
+  getPendingChanges(): Promise<readonly PendingChange[]>;
+  /** Marks the exact revisions that were uploaded; a newer local edit stays pending. */
+  markSynced(changes: readonly PendingChange[]): Promise<void>;
 }
 
 export const ROUTINE_REPOSITORY = new InjectionToken<RoutineRepository>('RoutineRepository');

@@ -1,0 +1,280 @@
+export const DATABASE_VERSION = 2;
+
+/** Tables whose rows are synchronized with the cloud. app_meta stays device-local. */
+export const SYNC_TABLES = [
+  'plan_day',
+  'step_day',
+  'routine_name',
+  'routine_type',
+  'routine_item',
+  'set_log',
+  'last_value',
+  'workout_session',
+  'session_set',
+] as const;
+
+export type SyncTable = (typeof SYNC_TABLES)[number];
+
+/** Natural primary key of each syncable table; identity for row-level last-write-wins. */
+export const SYNC_KEYS: Readonly<Record<SyncTable, readonly string[]>> = {
+  plan_day: ['day'],
+  step_day: ['date'],
+  routine_name: ['day'],
+  routine_type: ['day'],
+  routine_item: ['day', 'exercise_id'],
+  set_log: ['day', 'exercise_id', 'position'],
+  last_value: ['exercise_id'],
+  workout_session: ['id'],
+  session_set: ['session_id', 'exercise_id', 'position'],
+};
+
+export const BACKUP_META_KEY = 'schema_v1_backup';
+
+/** Schema v1, kept verbatim to build legacy fixtures in the migration specs. */
+export const SCHEMA_V1 = `
+CREATE TABLE IF NOT EXISTS app_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS plan_day (
+  day TEXT PRIMARY KEY,
+  position INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS step_day (
+  date TEXT PRIMARY KEY,
+  steps INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS routine_name (
+  day TEXT PRIMARY KEY,
+  name TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS routine_type (
+  day TEXT PRIMARY KEY,
+  label TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS routine_item (
+  day TEXT NOT NULL,
+  exercise_id TEXT NOT NULL,
+  series INTEGER NOT NULL,
+  position INTEGER NOT NULL,
+  PRIMARY KEY (day, exercise_id)
+);
+
+CREATE TABLE IF NOT EXISTS set_log (
+  day TEXT NOT NULL,
+  exercise_id TEXT NOT NULL,
+  position INTEGER NOT NULL,
+  reps INTEGER NOT NULL,
+  kg REAL NOT NULL,
+  done INTEGER NOT NULL,
+  PRIMARY KEY (day, exercise_id, position)
+);
+
+CREATE TABLE IF NOT EXISTS last_value (
+  exercise_id TEXT PRIMARY KEY,
+  reps INTEGER NOT NULL,
+  kg REAL NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS workout_session (
+  id TEXT PRIMARY KEY,
+  date TEXT NOT NULL,
+  day TEXT NOT NULL,
+  demo INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS session_set (
+  session_id TEXT NOT NULL,
+  exercise_id TEXT NOT NULL,
+  position INTEGER NOT NULL,
+  reps INTEGER NOT NULL,
+  kg REAL NOT NULL,
+  done INTEGER NOT NULL,
+  PRIMARY KEY (session_id, exercise_id, position)
+);
+
+CREATE INDEX IF NOT EXISTS idx_session_set_session ON session_set (session_id);
+CREATE INDEX IF NOT EXISTS idx_routine_item_day ON routine_item (day);
+CREATE INDEX IF NOT EXISTS idx_set_log_day ON set_log (day);
+`;
+
+/**
+ * Schema v2: every syncable table carries the sync bookkeeping. `updated_at` is ISO UTC with
+ * milliseconds, `deleted_at` is the tombstone, `sync_state` is `pending` or `synced`.
+ */
+export const SCHEMA_V2 = `
+CREATE TABLE IF NOT EXISTS app_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS plan_day (
+  day TEXT PRIMARY KEY,
+  position INTEGER NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT '',
+  deleted_at TEXT,
+  sync_state TEXT NOT NULL DEFAULT 'pending'
+);
+
+CREATE TABLE IF NOT EXISTS step_day (
+  date TEXT PRIMARY KEY,
+  steps INTEGER NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT '',
+  deleted_at TEXT,
+  sync_state TEXT NOT NULL DEFAULT 'pending'
+);
+
+CREATE TABLE IF NOT EXISTS routine_name (
+  day TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT '',
+  deleted_at TEXT,
+  sync_state TEXT NOT NULL DEFAULT 'pending'
+);
+
+CREATE TABLE IF NOT EXISTS routine_type (
+  day TEXT PRIMARY KEY,
+  label TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT '',
+  deleted_at TEXT,
+  sync_state TEXT NOT NULL DEFAULT 'pending'
+);
+
+CREATE TABLE IF NOT EXISTS routine_item (
+  day TEXT NOT NULL,
+  exercise_id TEXT NOT NULL,
+  series INTEGER NOT NULL,
+  position INTEGER NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT '',
+  deleted_at TEXT,
+  sync_state TEXT NOT NULL DEFAULT 'pending',
+  PRIMARY KEY (day, exercise_id)
+);
+
+CREATE TABLE IF NOT EXISTS set_log (
+  day TEXT NOT NULL,
+  exercise_id TEXT NOT NULL,
+  position INTEGER NOT NULL,
+  reps INTEGER NOT NULL,
+  kg REAL NOT NULL,
+  done INTEGER NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT '',
+  deleted_at TEXT,
+  sync_state TEXT NOT NULL DEFAULT 'pending',
+  PRIMARY KEY (day, exercise_id, position)
+);
+
+CREATE TABLE IF NOT EXISTS last_value (
+  exercise_id TEXT PRIMARY KEY,
+  reps INTEGER NOT NULL,
+  kg REAL NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT '',
+  deleted_at TEXT,
+  sync_state TEXT NOT NULL DEFAULT 'pending'
+);
+
+CREATE TABLE IF NOT EXISTS workout_session (
+  id TEXT PRIMARY KEY,
+  date TEXT NOT NULL,
+  day TEXT NOT NULL,
+  demo INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT '',
+  deleted_at TEXT,
+  sync_state TEXT NOT NULL DEFAULT 'pending'
+);
+
+CREATE TABLE IF NOT EXISTS session_set (
+  session_id TEXT NOT NULL,
+  exercise_id TEXT NOT NULL,
+  position INTEGER NOT NULL,
+  reps INTEGER NOT NULL,
+  kg REAL NOT NULL,
+  done INTEGER NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT '',
+  deleted_at TEXT,
+  sync_state TEXT NOT NULL DEFAULT 'pending',
+  PRIMARY KEY (session_id, exercise_id, position)
+);
+
+CREATE INDEX IF NOT EXISTS idx_session_set_session ON session_set (session_id);
+CREATE INDEX IF NOT EXISTS idx_routine_item_day ON routine_item (day);
+CREATE INDEX IF NOT EXISTS idx_set_log_day ON set_log (day);
+`;
+
+/** Minimal connection surface used by the migration runner (SqliteService and test doubles). */
+export interface MigrationConnection {
+  query(statement: string): Promise<{ values?: readonly unknown[] }>;
+  execute(statements: string, transaction?: boolean): Promise<unknown>;
+}
+
+/**
+ * Brings a database to the current schema. An empty database is created straight on v2; an
+ * existing v1 database (which reports user_version 0, as v1 never set it) is backed up and
+ * migrated inside one transaction, so a failure leaves it untouched on v1.
+ */
+export async function migrateDatabase(db: MigrationConnection): Promise<boolean> {
+  if ((await readUserVersion(db)) >= DATABASE_VERSION) {
+    return false;
+  }
+
+  if (!(await hasV1Tables(db))) {
+    await db.execute(`${SCHEMA_V2}\nPRAGMA user_version = ${DATABASE_VERSION};`, true);
+    return true;
+  }
+
+  const timestamp = new Date().toISOString();
+  const backup = JSON.stringify({ createdAt: timestamp, tables: await readV1Tables(db) });
+  await db.execute(buildV1ToV2Migration(backup, timestamp), true);
+  return true;
+}
+
+async function readUserVersion(db: MigrationConnection): Promise<number> {
+  const result = await db.query('PRAGMA user_version');
+  const row = (result.values ?? [])[0] as Record<string, unknown> | undefined;
+  return Number(row?.['user_version'] ?? 0);
+}
+
+async function hasV1Tables(db: MigrationConnection): Promise<boolean> {
+  const result = await db.query(
+    `SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('app_meta', 'plan_day')`,
+  );
+  return (result.values ?? []).length > 0;
+}
+
+async function readV1Tables(db: MigrationConnection): Promise<Record<string, unknown[]>> {
+  const tables: Record<string, unknown[]> = {};
+  for (const table of ['app_meta', ...SYNC_TABLES]) {
+    const result = await db.query(`SELECT * FROM ${table}`);
+    tables[table] = [...(result.values ?? [])];
+  }
+  return tables;
+}
+
+function sqlString(value: string): string {
+  return `'${value.replaceAll("'", "''")}'`;
+}
+
+function buildV1ToV2Migration(backupJson: string, timestamp: string): string {
+  const ts = sqlString(timestamp);
+  const statements = [
+    `INSERT INTO app_meta (key, value) VALUES (${sqlString(BACKUP_META_KEY)}, ${sqlString(backupJson)})
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value;`,
+  ];
+
+  for (const table of SYNC_TABLES) {
+    statements.push(
+      `ALTER TABLE ${table} ADD COLUMN updated_at TEXT NOT NULL DEFAULT '';`,
+      `ALTER TABLE ${table} ADD COLUMN deleted_at TEXT;`,
+      `ALTER TABLE ${table} ADD COLUMN sync_state TEXT NOT NULL DEFAULT 'pending';`,
+      `UPDATE ${table} SET updated_at = ${ts};`,
+    );
+  }
+
+  statements.push(`PRAGMA user_version = ${DATABASE_VERSION};`);
+  return statements.join('\n');
+}
