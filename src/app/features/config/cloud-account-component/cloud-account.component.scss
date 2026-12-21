@@ -1,0 +1,31 @@
+.cloud__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cloud__input {
+  text-align: left;
+}
+
+.cloud__code {
+  font-size: 20px;
+  letter-spacing: 0.25em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cloud__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cloud__message {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green-600);
+}
+
+.cloud__message--error {
+  color: var(--danger);
+}

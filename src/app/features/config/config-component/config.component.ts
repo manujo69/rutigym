@@ -9,6 +9,7 @@ import { MIN_STEPS_GOAL } from '../../../core/models';
 import { RoutineStore } from '../../../core/routine-store';
 import { StepCounterService } from '../../../core/step-counter.service';
 import { StickyHeaderDirective } from '../../../shared/sticky-header.directive';
+import { CloudAccountComponent } from '../cloud-account-component/cloud-account.component';
 import { ImageModelSelectorComponent } from '../image-model-selector-component/image-model-selector.component';
 import { LanguageSelectorComponent } from '../language-selector-component/language-selector.component';
 import { ThemeSelectorComponent } from '../theme-selector-component/theme-selector.component';
@@ -18,6 +19,7 @@ import { ThemeSelectorComponent } from '../theme-selector-component/theme-select
   selector: 'app-config',
   imports: [
     RouterLink,
+    CloudAccountComponent,
     ImageModelSelectorComponent,
     LanguageSelectorComponent,
     ThemeSelectorComponent,

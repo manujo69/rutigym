@@ -1,0 +1,82 @@
+<div class="card">
+  <span class="eyebrow">{{ i18n.t('Cuenta en la nube') }}</span>
+
+  @if (auth.signedIn()) {
+    <p class="muted">
+      {{ i18n.t('Sesión iniciada como {email}', { email: auth.email() ?? '' }) }}
+    </p>
+    <button type="button" class="btn btn--outline" [disabled]="busy() !== null" (click)="signOut()">
+      {{ i18n.t('Cerrar sesión') }}
+    </button>
+  } @else if (step() === 'email') {
+    <p class="muted">
+      {{ i18n.t('Guarda tu historial en la nube y sincronízalo entre dispositivos.') }}
+    </p>
+    <p class="muted">
+      {{ i18n.t('Opcional: usa tu email y te enviaremos un código de un solo uso.') }}
+    </p>
+
+    <form class="cloud__form" (submit)="sendCode($event)">
+      <label class="field">
+        <span class="field__label">{{ i18n.t('Email') }}</span>
+        <input
+          class="field__input cloud__input"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          required
+          [value]="email()"
+          (input)="onEmailInput($event)"
+        />
+      </label>
+      <button type="submit" class="btn btn--primary" [disabled]="busy() !== null">
+        {{ busy() === 'send' ? i18n.t('Enviando código…') : i18n.t('Enviar código') }}
+      </button>
+    </form>
+  } @else {
+    <p class="muted">
+      {{ i18n.t('Te enviamos el código a {email}.', { email: email() }) }}
+    </p>
+
+    <form class="cloud__form" (submit)="verifyCode($event)">
+      <label class="field">
+        <span class="field__label">{{ i18n.t('Código de verificación') }}</span>
+        <input
+          class="field__input cloud__code"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          required
+          [value]="code()"
+          (input)="onCodeInput($event)"
+        />
+      </label>
+      <button type="submit" class="btn btn--primary" [disabled]="busy() !== null">
+        {{ busy() === 'verify' ? i18n.t('Verificando…') : i18n.t('Verificar') }}
+      </button>
+    </form>
+
+    <div class="cloud__actions">
+      <button
+        type="button"
+        class="btn btn--dash"
+        [disabled]="busy() !== null || cooldown() > 0"
+        (click)="resendCode()"
+      >
+        @if (cooldown() > 0) {
+          {{ i18n.t('Reenviar código ({s} s)', { s: cooldown() }) }}
+        } @else {
+          {{ i18n.t('Reenviar código') }}
+        }
+      </button>
+      <button type="button" class="btn--link" [disabled]="busy() !== null" (click)="changeEmail()">
+        {{ i18n.t('Cambiar email') }}
+      </button>
+    </div>
+  }
+
+  @if (feedback(); as note) {
+    <p class="cloud__message" [class.cloud__message--error]="note.kind === 'error'">{{ note.text }}</p>
+  }
+</div>
