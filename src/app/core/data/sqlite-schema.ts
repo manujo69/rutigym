@@ -1,4 +1,4 @@
-export const DATABASE_VERSION = 2;
+export const DATABASE_VERSION = 3;
 
 /** Tables whose rows are synchronized with the cloud. app_meta stays device-local. */
 export const SYNC_TABLES = [
@@ -11,6 +11,7 @@ export const SYNC_TABLES = [
   'last_value',
   'workout_session',
   'session_set',
+  'user_preference',
 ] as const;
 
 export type SyncTable = (typeof SYNC_TABLES)[number];
@@ -26,7 +27,11 @@ export const SYNC_KEYS: Readonly<Record<SyncTable, readonly string[]>> = {
   last_value: ['exercise_id'],
   workout_session: ['id'],
   session_set: ['session_id', 'exercise_id', 'position'],
+  user_preference: ['key'],
 };
+
+/** Tables present since schema v1 (every syncable table except the later user_preference). */
+export const LEGACY_SYNC_TABLES = SYNC_TABLES.filter((table) => table !== 'user_preference');
 
 /**
  * app_meta key with the v1 backup. The value is the JSON document encoded as hex: the Android
@@ -44,7 +49,11 @@ export const SYNC_COLUMNS: Readonly<Record<SyncTable, readonly string[]>> = {
   last_value: ['exercise_id', 'reps', 'kg'],
   workout_session: ['id', 'date', 'day', 'demo'],
   session_set: ['session_id', 'exercise_id', 'position', 'reps', 'kg', 'done'],
+  user_preference: ['key', 'value'],
 };
+
+/** app_meta keys that are synchronized through the user_preference table. */
+export const SYNCED_META_KEYS: readonly string[] = ['theme', 'language', 'image_model'];
 
 export const LAST_SYNC_META_KEY = 'last_sync_at';
 export const SYNC_CURSOR_PREFIX = 'last_sync_';
@@ -227,6 +236,16 @@ CREATE INDEX IF NOT EXISTS idx_routine_item_day ON routine_item (day);
 CREATE INDEX IF NOT EXISTS idx_set_log_day ON set_log (day);
 `;
 
+export const SCHEMA_V3 = `${SCHEMA_V2}
+CREATE TABLE IF NOT EXISTS user_preference (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT '',
+  deleted_at TEXT,
+  sync_state TEXT NOT NULL DEFAULT 'pending'
+);
+`;
+
 /** Minimal connection surface used by the migration runner (SqliteService and test doubles). */
 export interface MigrationConnection {
   query(statement: string): Promise<{ values?: readonly unknown[] }>;
@@ -239,18 +258,27 @@ export interface MigrationConnection {
  * migrated inside one transaction, so a failure leaves it untouched on v1.
  */
 export async function migrateDatabase(db: MigrationConnection): Promise<boolean> {
-  if ((await readUserVersion(db)) >= DATABASE_VERSION) {
+  let version = await readUserVersion(db);
+  if (version >= DATABASE_VERSION) {
     return false;
   }
 
   if (!(await hasV1Tables(db))) {
-    await db.execute(`${SCHEMA_V2}\nPRAGMA user_version = ${DATABASE_VERSION};`, true);
+    // Empty database: create the current schema directly.
+    await db.execute(`${SCHEMA_V3}\nPRAGMA user_version = ${DATABASE_VERSION};`, true);
     return true;
   }
 
   const timestamp = new Date().toISOString();
-  const backup = JSON.stringify({ createdAt: timestamp, tables: await readV1Tables(db) });
-  await db.execute(buildV1ToV2Migration(hexEncode(backup), timestamp), true);
+  if (version < 2) {
+    const backup = JSON.stringify({ createdAt: timestamp, tables: await readV1Tables(db) });
+    await db.execute(buildV1ToV2Migration(hexEncode(backup), timestamp), true);
+    version = 2;
+  }
+
+  if (version < 3) {
+    await db.execute(buildV2ToV3Migration(timestamp), true);
+  }
   return true;
 }
 
@@ -274,7 +302,7 @@ async function hasV1Tables(db: MigrationConnection): Promise<boolean> {
 
 async function readV1Tables(db: MigrationConnection): Promise<Record<string, unknown[]>> {
   const tables: Record<string, unknown[]> = {};
-  for (const table of ['app_meta', ...SYNC_TABLES]) {
+  for (const table of ['app_meta', ...LEGACY_SYNC_TABLES]) {
     const result = await db.query(`SELECT * FROM ${table}`);
     tables[table] = [...(result.values ?? [])];
   }
@@ -292,7 +320,7 @@ function buildV1ToV2Migration(backupHex: string, timestamp: string): string {
      ON CONFLICT(key) DO UPDATE SET value = excluded.value;`,
   ];
 
-  for (const table of SYNC_TABLES) {
+  for (const table of LEGACY_SYNC_TABLES) {
     statements.push(
       `ALTER TABLE ${table} ADD COLUMN updated_at TEXT NOT NULL DEFAULT '';`,
       `ALTER TABLE ${table} ADD COLUMN deleted_at TEXT;`,
@@ -302,5 +330,24 @@ function buildV1ToV2Migration(backupHex: string, timestamp: string): string {
   }
 
   statements.push(`PRAGMA user_version = ${DATABASE_VERSION};`);
+  return statements.join('\n');
+}
+
+function buildV2ToV3Migration(timestamp: string): string {
+  const ts = sqlString(timestamp);
+  const keys = SYNCED_META_KEYS.map(sqlString).join(', ');
+  const statements = [
+    `CREATE TABLE IF NOT EXISTS user_preference (
+       key TEXT PRIMARY KEY,
+       value TEXT NOT NULL,
+       updated_at TEXT NOT NULL DEFAULT '',
+       deleted_at TEXT,
+       sync_state TEXT NOT NULL DEFAULT 'pending'
+     );`,
+    `INSERT OR IGNORE INTO user_preference (key, value, updated_at, deleted_at, sync_state)
+       SELECT key, value, ${ts}, NULL, 'pending' FROM app_meta WHERE key IN (${keys});`,
+    `DELETE FROM app_meta WHERE key IN (${keys});`,
+    `PRAGMA user_version = 3;`,
+  ];
   return statements.join('\n');
 }

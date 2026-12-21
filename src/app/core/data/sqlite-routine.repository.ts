@@ -21,7 +21,13 @@ import {
   RoutineRepository,
   RoutineSnapshot,
 } from './routine.repository';
-import { SYNC_COLUMNS, SYNC_KEYS, SYNC_TABLES, SyncTable } from './sqlite-schema';
+import {
+  SYNC_COLUMNS,
+  SYNC_KEYS,
+  SYNC_TABLES,
+  SYNCED_META_KEYS,
+  SyncTable,
+} from './sqlite-schema';
 import { SqliteService } from './sqlite.service';
 
 interface DayRow {
@@ -176,8 +182,19 @@ export class SqliteRoutineRepository implements RoutineRepository {
   async load(): Promise<RoutineSnapshot> {
     const db = await this.sqlite.getConnection();
 
-    const [days, routines, names, types, logs, lastValues, sessions, sessionSets, steps, meta] =
-      await Promise.all([
+    const [
+      days,
+      routines,
+      names,
+      types,
+      logs,
+      lastValues,
+      sessions,
+      sessionSets,
+      steps,
+      meta,
+      preferences,
+    ] = await Promise.all([
       db.query('SELECT day FROM plan_day WHERE deleted_at IS NULL ORDER BY position'),
       db.query(
         'SELECT day, exercise_id, series FROM routine_item WHERE deleted_at IS NULL ORDER BY day, position',
@@ -196,6 +213,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
       ),
       db.query('SELECT date, steps FROM step_day WHERE deleted_at IS NULL'),
       db.query('SELECT key, value FROM app_meta'),
+      db.query('SELECT key, value FROM user_preference WHERE deleted_at IS NULL'),
     ]);
 
     const routineMap: Record<string, PlannedExercise[]> = {};
@@ -289,6 +307,10 @@ export class SqliteRoutineRepository implements RoutineRepository {
 
     const metaValues: Record<string, string> = {};
     for (const row of (meta.values ?? []) as MetaRow[]) {
+      metaValues[row.key] = row.value;
+    }
+    // Synchronized settings live in user_preference and take precedence over legacy app_meta.
+    for (const row of (preferences.values ?? []) as MetaRow[]) {
       metaValues[row.key] = row.value;
     }
 
@@ -547,6 +569,21 @@ export class SqliteRoutineRepository implements RoutineRepository {
   }
 
   setMeta(key: string, value: string): Promise<void> {
+    if (SYNCED_META_KEYS.includes(key)) {
+      return this.mutate(
+        [
+          upsertRow(
+            'user_preference',
+            ['key', 'value'],
+            ['key'],
+            [key, value],
+            this.nextTimestamp(),
+            true,
+          ),
+        ],
+        true,
+      );
+    }
     return this.mutate([
       {
         sql: `INSERT INTO app_meta (key, value) VALUES (?, ?)

@@ -125,9 +125,12 @@ describe('SyncService', () => {
   it('pushes pending local rows with user_id and marks them as synced', async () => {
     await repository.savePlan(['mon'], { mon: [{ exerciseId: 'prensa', series: 3 }] });
     await repository.saveSets('mon', 'prensa', [{ reps: 10, kg: 40, done: true }]);
+    await repository.setMeta('theme', 'dark');
 
     await service.syncNow();
 
+    expect(remote.rows('user_preference')[0]['key']).toBe('theme');
+    expect(remote.rows('user_preference')[0]['value']).toBe('dark');
     const plans = remote.rows('plan_day');
     expect(plans.length).toBe(1);
     expect(plans[0]['day']).toBe('mon');
@@ -188,6 +191,7 @@ describe('SyncService', () => {
       deleted_at: null,
     });
     remote.seed('step_day', { user_id: USER_ID, date: '2026-12-20', steps: 8000, updated_at: at, deleted_at: null });
+    remote.seed('user_preference', { user_id: USER_ID, key: 'language', value: 'en', updated_at: at, deleted_at: null });
 
     await service.syncNow();
 
@@ -198,6 +202,7 @@ describe('SyncService', () => {
     expect(snapshot.logs['mon']?.['prensa']).toEqual([{ reps: 10, kg: 40, done: true }]);
     expect(snapshot.sessions.map((session) => session.id)).toEqual(['s1']);
     expect(snapshot.steps['2026-12-20']).toBe(8000);
+    expect(snapshot.meta['language']).toBe('en');
     expect(await repository.getPendingChanges()).toEqual([]);
     expect(store.reload).toHaveBeenCalled();
     expect(service.lastSyncAt()).toBe(at);
@@ -367,6 +372,6 @@ describe('SyncService', () => {
   });
 
   it('touches every syncable table type without throwing on unknown SQL', async () => {
-    expect(SYNC_TABLES.length).toBe(9);
+    expect(SYNC_TABLES.length).toBe(10);
   });
 });

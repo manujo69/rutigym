@@ -63,6 +63,7 @@ describe('SqliteRoutineRepository v2 (sync bookkeeping)', () => {
     await repository.saveSets('mon', 'prensa', [{ reps: 10, kg: 40, done: true }]);
     await repository.saveLastValue('prensa', { reps: 10, kg: 40 });
     await repository.saveSteps('2026-12-20', 9000);
+    await repository.setMeta('theme', 'dark');
     await repository.replaceSessions([
       {
         id: '2026-12-14-mon',
@@ -95,6 +96,38 @@ describe('SqliteRoutineRepository v2 (sync bookkeeping)', () => {
     const afterChange = await repository.getPendingChanges();
     expect(afterChange.map((change) => change.table)).toEqual(['step_day']);
     expect(Number(afterChange[0].row['steps'])).toBe(9100);
+  });
+
+  it('synchronizes theme, language and image model through user_preference', async () => {
+    const { repository } = await createHarness();
+    await repository.setMeta('theme', 'dark');
+    await repository.setMeta('language', 'en');
+    await repository.setMeta('image_model', 'woman');
+    await repository.setMeta('steps_goal', '12000');
+
+    const pending = await repository.getPendingChanges();
+    expect(pending.length).toBe(3);
+    expect(new Set(pending.map((change) => change.table))).toEqual(new Set(['user_preference']));
+    expect(pending.map((change) => change.row['key']).sort()).toEqual([
+      'image_model',
+      'language',
+      'theme',
+    ]);
+    expect((await repository.load()).meta).toEqual(
+      jasmine.objectContaining({
+        theme: 'dark',
+        language: 'en',
+        image_model: 'woman',
+        steps_goal: '12000',
+      }),
+    );
+
+    await repository.markSynced(pending);
+    expect(await repository.getPendingChanges()).toEqual([]);
+    await repository.setMeta('theme', 'dark');
+    expect(await repository.getPendingChanges()).toEqual([]);
+    await repository.setMeta('theme', 'light');
+    expect((await repository.getPendingChanges()).length).toBe(1);
   });
 
   it('deletes with tombstones, hides them from load and resurrects the row on rewrite', async () => {

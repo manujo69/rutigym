@@ -1,5 +1,11 @@
 import { createSqlJsConnection, SqlJsConnection } from './sql-js-test-connection.test-helper';
-import { DATABASE_VERSION, SCHEMA_V1, SYNC_TABLES, migrateDatabase } from './sqlite-schema';
+import {
+  DATABASE_VERSION,
+  LEGACY_SYNC_TABLES,
+  SCHEMA_V1,
+  SYNC_TABLES,
+  migrateDatabase,
+} from './sqlite-schema';
 import { SqliteRoutineRepository } from './sqlite-routine.repository';
 import { SqliteService } from './sqlite.service';
 
@@ -42,14 +48,14 @@ describe('SQLite v2 sync probes', () => {
         ('2026-12-14-mon', 'prensa', 0, 12, 35.5, 1);
     `);
     const before: Record<string, Record<string, unknown>[]> = {};
-    for (const table of ['app_meta', ...SYNC_TABLES]) before[table] = await dump(db, table);
+    for (const table of ['app_meta', ...LEGACY_SYNC_TABLES]) before[table] = await dump(db, table);
 
     expect(await migrateDatabase(db)).toBeTrue();
     expect(
       Number((await db.query('PRAGMA user_version')).values[0]?.['user_version']),
     ).toBe(DATABASE_VERSION);
 
-    for (const table of SYNC_TABLES) {
+    for (const table of LEGACY_SYNC_TABLES) {
       const rows = await dump(db, table);
       expect(rows.length).toBe(before[table].length);
       rows.forEach((row, i) => {
@@ -70,9 +76,13 @@ describe('SQLite v2 sync probes', () => {
     // No `--`, `;` or quotes: the Android plugin's SQL splitter cannot cut the literal.
     expect(backupHex).toMatch(/^[0-9a-f]+$/);
     const backup = decodeBackup(backupHex);
-    for (const table of ['app_meta', ...SYNC_TABLES]) {
+    for (const table of ['app_meta', ...LEGACY_SYNC_TABLES]) {
       expect(backup.tables[table]).toEqual(before[table]);
     }
+    const preferences = await dump(db, 'user_preference');
+    expect(preferences.map((row) => row['key'])).toEqual(['language']);
+    expect(preferences[0]['value']).toBe('es');
+    expect(preferences[0]['sync_state']).toBe('pending');
     expect(await migrateDatabase(db)).toBeFalse();
   });
 
@@ -86,14 +96,14 @@ describe('SQLite v2 sync probes', () => {
       ALTER TABLE session_set ADD COLUMN sync_state TEXT;
     `);
     const beforeRows: Record<string, Record<string, unknown>[]> = {};
-    for (const table of SYNC_TABLES) beforeRows[table] = await dump(db, table);
+    for (const table of LEGACY_SYNC_TABLES) beforeRows[table] = await dump(db, table);
     const beforeSchema = (await db.query(`SELECT name, sql FROM sqlite_master ORDER BY name`))
       .values;
 
     await expectAsync(migrateDatabase(db)).toBeRejected();
 
     expect(Number((await db.query('PRAGMA user_version')).values[0]?.['user_version'])).toBe(0);
-    for (const table of SYNC_TABLES) expect(await dump(db, table)).toEqual(beforeRows[table]);
+    for (const table of LEGACY_SYNC_TABLES) expect(await dump(db, table)).toEqual(beforeRows[table]);
     expect((await db.query(`SELECT name, sql FROM sqlite_master ORDER BY name`)).values).toEqual(
       beforeSchema,
     );

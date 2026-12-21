@@ -56,11 +56,12 @@ describe('sqlite schema migrations', () => {
 
     await migrateDatabase(db);
 
-    expect(await userVersion(db)).toBe(2);
-    const tables = String(
-      (await db.query(`SELECT value FROM app_meta WHERE key = 'language'`)).values[0]?.['value'],
-    );
-    expect(tables).toBe('es');
+    expect(await userVersion(db)).toBe(DATABASE_VERSION);
+    const languageRow = (
+      await db.query(`SELECT value FROM user_preference WHERE key = 'language'`)
+    ).values[0];
+    expect(languageRow?.['value']).toBe('es');
+    expect((await db.query(`SELECT * FROM app_meta WHERE key = 'language'`)).values.length).toBe(0);
 
     const backupRow = (await db.query(`SELECT value FROM app_meta WHERE key = 'schema_v1_backup'`))
       .values[0];
