@@ -11,6 +11,11 @@ async function columns(db: SqlJsConnection, table: string): Promise<string[]> {
   return result.values.map((row) => String(row['name']));
 }
 
+function decodeBackup(hex: string): { tables: Record<string, Record<string, unknown>[]> } {
+  const bytes = new Uint8Array((hex.match(/.{2}/g) ?? []).map((pair) => parseInt(pair, 16)));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
 async function seedV1(db: SqlJsConnection): Promise<void> {
   db.exec(SCHEMA_V1);
   db.exec(`
@@ -59,9 +64,10 @@ describe('sqlite schema migrations', () => {
 
     const backupRow = (await db.query(`SELECT value FROM app_meta WHERE key = 'schema_v1_backup'`))
       .values[0];
-    const backup = JSON.parse(String(backupRow?.['value'])) as {
-      tables: Record<string, Record<string, unknown>[]>;
-    };
+    const backupHex = String(backupRow?.['value']);
+    // Hex keeps the migration SQL free of `--`, `;` and quotes the Android splitter would mangle.
+    expect(backupHex).toMatch(/^[0-9a-f]+$/);
+    const backup = decodeBackup(backupHex);
     expect(backup.tables['plan_day'].length).toBe(2);
     expect(backup.tables['set_log'].length).toBe(2);
     expect(backup.tables['workout_session'][0]['id']).toBe('2026-12-14-mon');

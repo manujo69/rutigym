@@ -150,6 +150,7 @@ function tombstoneRow(
 @Injectable({ providedIn: 'root' })
 export class SqliteRoutineRepository implements RoutineRepository {
   private writeQueue: Promise<unknown> = Promise.resolve();
+  private lastTimestamp = 0;
 
   constructor(private readonly sqlite: SqliteService) {}
 
@@ -291,7 +292,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
 
   savePlan(days: readonly DayKey[], routines: RoutineMap): Promise<void> {
     return this.queue(async (db) => {
-      const timestamp = new Date().toISOString();
+      const timestamp = this.nextTimestamp();
       const statements: Statement[] = [];
 
       const currentDays = await queryRows(
@@ -327,7 +328,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
 
   saveRoutineName(day: DayKey, name: string): Promise<void> {
     const clean = name.trim();
-    const timestamp = new Date().toISOString();
+    const timestamp = this.nextTimestamp();
     if (!clean) {
       return this.mutate([
         tombstoneWhere('routine_name', 'day = ?', [day], timestamp),
@@ -340,7 +341,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
 
   saveRoutineType(day: DayKey, label: string): Promise<void> {
     const clean = label.trim();
-    const timestamp = new Date().toISOString();
+    const timestamp = this.nextTimestamp();
     if (!clean) {
       return this.mutate([
         tombstoneWhere('routine_type', 'day = ?', [day], timestamp),
@@ -353,14 +354,14 @@ export class SqliteRoutineRepository implements RoutineRepository {
 
   saveRoutine(day: DayKey, routine: readonly PlannedExercise[]): Promise<void> {
     return this.queue(async (db) => {
-      const timestamp = new Date().toISOString();
+      const timestamp = this.nextTimestamp();
       const statements = await this.routineItemStatements(db, day, { [day]: routine }, timestamp);
       await this.runStatements(db, statements);
     });
   }
 
   saveSets(day: DayKey, exerciseId: string, entries: readonly SetEntry[]): Promise<void> {
-    const timestamp = new Date().toISOString();
+    const timestamp = this.nextTimestamp();
     const statements: Statement[] = entries.map((entry, index) =>
       upsertRow(
         'set_log',
@@ -384,7 +385,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
 
   deleteDayLogs(day: DayKey): Promise<void> {
     return this.mutate([
-      tombstoneWhere('set_log', 'day = ?', [day], new Date().toISOString()),
+      tombstoneWhere('set_log', 'day = ?', [day], this.nextTimestamp()),
     ]);
   }
 
@@ -395,7 +396,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
         ['exercise_id', 'reps', 'kg'],
         ['exercise_id'],
         [exerciseId, values.reps, values.kg],
-        new Date().toISOString(),
+        this.nextTimestamp(),
         true,
       ),
     ]);
@@ -403,7 +404,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
 
   replaceSessions(sessions: readonly WorkoutSession[]): Promise<void> {
     return this.queue(async (db) => {
-      const timestamp = new Date().toISOString();
+      const timestamp = this.nextTimestamp();
       const statements: Statement[] = [];
 
       const currentSessions = await queryRows(
@@ -504,14 +505,14 @@ export class SqliteRoutineRepository implements RoutineRepository {
         ['date', 'steps'],
         ['date'],
         [date, Math.max(0, Math.round(steps))],
-        new Date().toISOString(),
+        this.nextTimestamp(),
         true,
       ),
     ]);
   }
 
   clearPlan(): Promise<void> {
-    const timestamp = new Date().toISOString();
+    const timestamp = this.nextTimestamp();
     return this.mutate([
       tombstoneWhere('plan_day', '1 = 1', [], timestamp),
       tombstoneWhere('routine_item', '1 = 1', [], timestamp),
@@ -611,6 +612,18 @@ export class SqliteRoutineRepository implements RoutineRepository {
     }
 
     return statements;
+  }
+
+  /**
+   * Strictly increasing ISO UTC timestamp (millisecond precision). Two writes inside the same
+   * millisecond would otherwise share `updated_at`, letting a stale markSynced or LWW overwrite
+   * a newer local edit.
+   */
+  private nextTimestamp(): string {
+    const now = Date.now();
+    const ms = now > this.lastTimestamp ? now : this.lastTimestamp + 1;
+    this.lastTimestamp = ms;
+    return new Date(ms).toISOString();
   }
 
   /** Serializes writes so only one is ever in flight on the shared SQLite connection. */

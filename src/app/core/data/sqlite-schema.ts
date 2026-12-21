@@ -28,6 +28,11 @@ export const SYNC_KEYS: Readonly<Record<SyncTable, readonly string[]>> = {
   session_set: ['session_id', 'exercise_id', 'position'],
 };
 
+/**
+ * app_meta key with the v1 backup. The value is the JSON document encoded as hex: the Android
+ * plugin splits migration SQL on `;\n` and cuts every line at `--`, so embedding raw JSON
+ * (which may contain user text) inside the migration script would break on those devices.
+ */
 export const BACKUP_META_KEY = 'schema_v1_backup';
 
 /** Schema v1, kept verbatim to build legacy fixtures in the migration specs. */
@@ -229,8 +234,13 @@ export async function migrateDatabase(db: MigrationConnection): Promise<boolean>
 
   const timestamp = new Date().toISOString();
   const backup = JSON.stringify({ createdAt: timestamp, tables: await readV1Tables(db) });
-  await db.execute(buildV1ToV2Migration(backup, timestamp), true);
+  await db.execute(buildV1ToV2Migration(hexEncode(backup), timestamp), true);
   return true;
+}
+
+function hexEncode(value: string): string {
+  const bytes = new TextEncoder().encode(value);
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
 async function readUserVersion(db: MigrationConnection): Promise<number> {
@@ -259,10 +269,10 @@ function sqlString(value: string): string {
   return `'${value.replaceAll("'", "''")}'`;
 }
 
-function buildV1ToV2Migration(backupJson: string, timestamp: string): string {
+function buildV1ToV2Migration(backupHex: string, timestamp: string): string {
   const ts = sqlString(timestamp);
   const statements = [
-    `INSERT INTO app_meta (key, value) VALUES (${sqlString(BACKUP_META_KEY)}, ${sqlString(backupJson)})
+    `INSERT INTO app_meta (key, value) VALUES (${sqlString(BACKUP_META_KEY)}, ${sqlString(backupHex)})
      ON CONFLICT(key) DO UPDATE SET value = excluded.value;`,
   ];
 
