@@ -24,13 +24,36 @@ describe('HomeComponent', () => {
     fixture = TestBed.createComponent(HomeComponent);
   });
 
-  it('shows the empty plan state and the three actions', () => {
+  it('shows the hero summary, call to action and secondary actions', () => {
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent;
 
-    expect(text).toContain('Todavía sin configurar');
-    expect(fixture.nativeElement.querySelectorAll('.home__actions a').length).toBe(3);
+    expect(text).toContain('Planifica tus días, elige tus series y registra cada repetición.');
+    expect(fixture.nativeElement.querySelector('.home__cta').getAttribute('href')).toBe('/entrenar');
+    expect(fixture.nativeElement.querySelectorAll('.home__actions a').length).toBe(2);
+  });
+
+  it('summarizes today progress in the module below the hero', () => {
+    const today = store.today();
+    store.savePlan([today]);
+    store.addExercise(today, 'core-plancha', 2);
+    store.saveSets(today, 'core-plancha', [
+      { reps: 10, kg: 20, done: true },
+      { reps: 10, kg: 20, done: false },
+    ]);
+    store.saveTodaySteps(9860);
+    fixture.detectChanges();
+
+    const card = fixture.nativeElement.querySelector('.home__today') as HTMLElement;
+    expect((card.querySelector('.home__today-title') as HTMLElement).textContent).toContain(
+      'Progreso de hoy',
+    );
+    const values = [...card.querySelectorAll('.home__today-row dd')].map((el) =>
+      (el as HTMLElement).textContent?.trim(),
+    );
+    expect(values).toEqual(['1 / 2', '200 kg', '9.860']);
+    expect((card.querySelector('.home__today-ring') as HTMLElement).textContent).toContain('50%');
   });
 
   it('opens the image model dialog and closes it on any pick', () => {
@@ -92,12 +115,16 @@ describe('HomeComponent', () => {
     expect(fixture.nativeElement.querySelector('app-modal')).toBeNull();
   });
 
-  it('shows the configured days when a plan exists', async () => {
+  it('shows the configured days and totals when a plan exists', async () => {
     store.savePlan(['mon', 'wed', 'fri']);
+    store.addExercise('mon', 'core-plancha', 2);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('.home__plan-days').textContent).toContain(
-      'LUNES, MIÉRCOLES y VIERNES',
+    expect(fixture.nativeElement.querySelector('.home__eyebrow').textContent).toContain(
+      'LUN · MIÉ · VIE',
+    );
+    expect(fixture.nativeElement.querySelector('.home__subtitle').textContent).toContain(
+      '1 ejercicios · 2 series esta semana',
     );
   });
 });

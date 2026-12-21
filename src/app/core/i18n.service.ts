@@ -16,6 +16,7 @@ import {
   formatLongDate as formatLongDateI18n,
   formatMonthYear as formatMonthYearI18n,
   formatSessionDate as formatSessionDateI18n,
+  formatShortDays,
   groupLabel,
   translate,
 } from './i18n/i18n';
@@ -76,6 +77,10 @@ export class I18nService {
 
   formatSessionDate(isoDate: string): string {
     return formatSessionDateI18n(isoDate, this.language());
+  }
+
+  formatShortDays(days: readonly DayKey[]): string {
+    return formatShortDays(days, this.language());
   }
 
   group(group: ExerciseGroup | string): string {

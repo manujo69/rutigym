@@ -301,4 +301,12 @@ export const EU: Readonly<Record<string, string>> = {
   "Objetivo diario": "Eguneko helburua",
   "pasos": "pauso",
   "Mínimo {n} pasos.": "Gutxienez {n} pauso.",
+  "Green theme": "Green theme",
+  "Blue theme": "Blue theme",
+  "Dark mode": "Dark mode",
+  "Tema": "Gaia",
+  "Elige el tema de la aplicación.": "Aukeratu aplikazioaren gaia.",
+  "{e} ejercicios · {s} series esta semana": "{e} ariketa · {s} serie aste honetan",
+  "Progreso de hoy": "Gaurko aurrerapena",
+  "Volumen": "Bolumena",
 };

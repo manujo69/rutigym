@@ -14,7 +14,7 @@
   max-width: 520px;
   margin: 0 auto;
   padding: 20px 20px 12px;
-  background: rgba(239, 244, 253, 0.97);
+  background: rgba(var(--bg-rgb), 0.97);
   border-bottom: 1px solid var(--line);
 }
 
@@ -61,7 +61,7 @@
 }
 
 .picker__search input::placeholder {
-  color: #9aa8c6;
+  color: var(--placeholder);
   font-weight: 500;
 }
 
@@ -76,7 +76,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--blue-600);
+  color: var(--brand-600);
 }
 
 .picker__icon svg {
@@ -86,7 +86,7 @@
 
 .picker__icon--button {
   border-radius: 50%;
-  background: var(--blue-75);
+  background: var(--brand-75);
   cursor: pointer;
 }
 
@@ -124,7 +124,7 @@
 }
 
 .pick-row:hover:not([disabled]) {
-  border-color: var(--blue-300);
+  border-color: var(--brand-300);
 }
 
 .pick-row:active:not([disabled]) {
@@ -132,8 +132,8 @@
 }
 
 .pick-row--on {
-  border-color: var(--blue-500);
-  background: var(--blue-75);
+  border-color: var(--brand-500);
+  background: var(--brand-75);
 }
 
 .pick-row--added {
@@ -153,10 +153,10 @@
   width: 26px;
   height: 26px;
   flex: 0 0 auto;
-  border: 1.5px solid var(--blue-200);
+  border: 1.5px solid var(--brand-200);
   border-radius: 10px;
-  background: #fff;
-  color: #fff;
+  background: var(--surface);
+  color: var(--on-primary);
 }
 
 .pick-row__box svg {
@@ -165,8 +165,8 @@
 }
 
 .pick-row--on .pick-row__box {
-  border-color: var(--blue-500);
-  background: var(--blue-500);
+  border-color: var(--brand-500);
+  background: var(--brand-500);
 }
 
 .pick-row--added .pick-row__box {
@@ -186,7 +186,7 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--surface);
 }
 
 .pick-row__thumb img {

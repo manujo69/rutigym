@@ -301,4 +301,12 @@ export const CA: Readonly<Record<string, string>> = {
   "Objetivo diario": "Objectiu diari",
   "pasos": "passos",
   "Mínimo {n} pasos.": "Mínim {n} passos.",
+  "Green theme": "Green theme",
+  "Blue theme": "Blue theme",
+  "Dark mode": "Dark mode",
+  "Tema": "Tema",
+  "Elige el tema de la aplicación.": "Tria el tema de l'aplicació.",
+  "{e} ejercicios · {s} series esta semana": "{e} exercicis · {s} sèries aquesta setmana",
+  "Progreso de hoy": "Progrés d'avui",
+  "Volumen": "Volum",
 };

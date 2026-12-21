@@ -25,7 +25,7 @@
               fill="var(--avatar-male-shirt)"
             />
             <path d="M19 26 H27 V33 C27 34 26 35 23 35 C20 35 19 34 19 33 Z" fill="var(--avatar-skin)" />
-            <path d="M20.5 32 L23 36.5 L25.5 32 Z" fill="var(--surface)" />
+            <path d="M20.5 32 L23 36.5 L25.5 32 Z" fill="var(--flag-white)" />
             <ellipse cx="23" cy="20" rx="8" ry="9.5" fill="var(--avatar-skin)" />
             <path
               d="M14.5 20 C14 12 18 7.5 23 7.5 C28 7.5 32 12 31.5 20 C30 15.5 27 13 23 13 C19 13 16 15.5 14.5 20 Z"
@@ -70,9 +70,9 @@
             @case ('en') {
               <svg viewBox="0 0 32 32">
                 <rect width="32" height="32" fill="var(--flag-blue)" />
-                <path d="M0 0 L32 32 M32 0 L0 32" stroke="var(--surface)" stroke-width="6" />
+                <path d="M0 0 L32 32 M32 0 L0 32" stroke="var(--flag-white)" stroke-width="6" />
                 <path d="M0 0 L32 32 M32 0 L0 32" stroke="var(--flag-red)" stroke-width="2.5" />
-                <path d="M16 0 V32 M0 16 H32" stroke="var(--surface)" stroke-width="8" />
+                <path d="M16 0 V32 M0 16 H32" stroke="var(--flag-white)" stroke-width="8" />
                 <path d="M16 0 V32 M0 16 H32" stroke="var(--flag-red)" stroke-width="4.5" />
               </svg>
             }
@@ -88,7 +88,7 @@
             }
             @case ('gl') {
               <svg viewBox="0 0 32 32">
-                <rect width="32" height="32" fill="var(--surface)" />
+                <rect width="32" height="32" fill="var(--flag-white)" />
                 <path d="M0 0 H12 L32 20 V32 H20 L0 12 Z" fill="var(--flag-sky)" />
               </svg>
             }
@@ -96,7 +96,7 @@
               <svg viewBox="0 0 32 32">
                 <rect width="32" height="32" fill="var(--flag-red)" />
                 <path d="M0 0 L32 32 M32 0 L0 32" stroke="var(--flag-green)" stroke-width="6" />
-                <path d="M16 0 V32 M0 16 H32" stroke="var(--surface)" stroke-width="6" />
+                <path d="M16 0 V32 M0 16 H32" stroke="var(--flag-white)" stroke-width="6" />
               </svg>
             }
           }
@@ -107,42 +107,67 @@
 
   <div class="home__hero" #hero>
     <div class="home__hero-body">
-      <span class="eyebrow home__eyebrow">{{ i18n.t('Semana a la vista') }}</span>
+      <span class="eyebrow home__eyebrow">{{ heroDays() }}</span>
       <h1 class="home__title">{{ i18n.t('Entrena') }}<br /><span>{{ i18n.t('con foco.') }}</span></h1>
-      <p class="home__subtitle">
-        {{ i18n.t('Planifica tus días, elige tus series y registra cada repetición.') }}
-      </p>
+      <p class="home__subtitle">{{ heroSummary() }}</p>
     </div>
 
-    <div class="home__plan">
-      @if (store.hasPlan()) {
-        <span class="home__plan-label">{{ i18n.t('Tu plan') }}</span>
-        <p class="home__plan-days">{{ store.daysLabel() }}</p>
-        <p class="home__plan-meta">
-          {{ i18n.t('{e} ejercicios · {s} series por semana', { e: store.totalExercises(), s: store.totalSeries() }) }}
-        </p>
-      } @else {
-        <span class="home__plan-label">{{ i18n.t('Sin rutina') }}</span>
-        <p class="home__plan-days">{{ i18n.t('Todavía sin configurar') }}</p>
-        <p class="home__plan-meta">{{ i18n.t('Elige tus días para empezar') }}</p>
-      }
-    </div>
+    <a class="btn home__cta" routerLink="/entrenar">
+      <span>{{ i18n.t('Entrenar') }}</span>
+      <svg class="home__cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </a>
   </div>
 
+  <section class="home__today" [attr.aria-label]="i18n.t('Progreso de hoy')">
+    <div class="home__today-head">
+      <h2 class="home__today-title">{{ i18n.t('Progreso de hoy') }}</h2>
+      <span class="home__today-day">{{ todayDayName() }}</span>
+    </div>
+    <div class="home__today-body">
+      <div class="home__today-ring" role="img" [attr.aria-label]="todayProgress().percent + '%'">
+        <svg viewBox="0 0 72 72" aria-hidden="true">
+          <circle class="home__today-ring-track" cx="36" cy="36" r="32" />
+          @if (todayProgress().percent > 0) {
+            <circle
+              class="home__today-ring-fill"
+              cx="36"
+              cy="36"
+              r="32"
+              [attr.stroke-dasharray]="ringCircumference"
+              [attr.stroke-dashoffset]="ringDashOffset()"
+            />
+          }
+        </svg>
+        <span>{{ todayProgress().percent }}%</span>
+      </div>
+      <dl class="home__today-stats">
+        <div class="home__today-row">
+          <dt>{{ i18n.t('Series') }}</dt>
+          <dd>{{ todayProgress().done }} / {{ todayProgress().total }}</dd>
+        </div>
+        <div class="home__today-row">
+          <dt>{{ i18n.t('Volumen') }}</dt>
+          <dd>{{ formatVolume(todayProgress().volume) }}</dd>
+        </div>
+        <div class="home__today-row home__today-row--steps">
+          <dt>{{ i18n.t('Pasos') }}</dt>
+          <dd>{{ formatSteps(todayProgress().steps) }}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
   <nav class="home__actions" [attr.aria-label]="i18n.t('Acciones principales')">
-    <a class="btn btn--primary btn--lg" routerLink="/entrenar">
-      <svg class="home__action-icon home__action-icon--play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M7 4.5v15l12-7.5-12-7.5z" />
-      </svg>
-      <span>{{ i18n.t('Entrenar') }}</span>
-    </a>
     <div class="home__secondary">
       <a class="btn btn--outline" routerLink="/configurar">
         <svg class="home__action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
           <path d="M4 7h8M16 7h4M4 12h2M10 12h10M4 17h9M17 17h3" />
-          <circle cx="14" cy="7" r="2" fill="var(--surface)" />
-          <circle cx="8" cy="12" r="2" fill="var(--surface)" />
-          <circle cx="15" cy="17" r="2" fill="var(--surface)" />
+          <circle cx="14" cy="7" r="2" fill="var(--flag-white)" />
+          <circle cx="8" cy="12" r="2" fill="var(--flag-white)" />
+          <circle cx="15" cy="17" r="2" fill="var(--flag-white)" />
         </svg>
         <span>{{ i18n.t('Configurar') }}</span>
       </a>

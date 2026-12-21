@@ -42,6 +42,16 @@ describe('RoutineStore', () => {
     expect(reloaded.stepsOn('2026-11-19')).toBeNull();
   });
 
+  it('defaults to the blue theme and persists the selected theme', async () => {
+    expect(store.theme()).toBe('blue');
+
+    store.setTheme('green');
+
+    const reloaded = TestBed.runInInjectionContext(() => new RoutineStore());
+    await reloaded.init();
+    expect(reloaded.theme()).toBe('green');
+  });
+
   it('uses the system step history over what was stored or imported', async () => {
     store.saveTodaySteps(4000, new Date(2026, 10, 10, 20, 0, 0));
 

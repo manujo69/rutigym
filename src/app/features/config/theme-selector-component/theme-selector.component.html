@@ -1,0 +1,21 @@
+<div class="card">
+  <span class="eyebrow">{{ i18n.t('Tema') }}</span>
+  <p class="muted">{{ i18n.t('Elige el tema de la aplicación.') }}</p>
+  <div
+    class="option-grid option-grid--theme"
+    role="group"
+    [attr.aria-label]="i18n.t('Tema')"
+  >
+    @for (theme of themes; track theme.id) {
+      <button
+        type="button"
+        class="option-grid__option"
+        [class.option-grid__option--on]="store.theme() === theme.id"
+        [attr.aria-pressed]="store.theme() === theme.id"
+        (click)="pick(theme.id)"
+      >
+        {{ i18n.t(theme.labelKey) }}
+      </button>
+    }
+  </div>
+</div>

@@ -42,6 +42,7 @@ import {
 } from './models';
 import { ROUTINE_REPOSITORY, RoutineMap, RoutineSnapshot } from './data/routine.repository';
 import { translate } from './i18n/i18n';
+import { DEFAULT_THEME, Theme, isTheme } from './theme';
 import { parseBackup, serializeBackup } from './backup';
 
 const LEGACY_PLAN_KEY = 'rutigym.plan.v2';
@@ -55,6 +56,7 @@ const ACTIVE_WEEK_META = 'active_week';
 const IMAGE_MODEL_META = 'image_model';
 const LANGUAGE_META = 'language';
 const STEPS_GOAL_META = 'steps_goal';
+const THEME_META = 'theme';
 const LANGUAGES: readonly Language[] = ['es', 'en', 'ca', 'gl', 'eu'];
 
 type LastValues = Readonly<Record<string, ExerciseValues>>;
@@ -118,6 +120,7 @@ export class RoutineStore {
   private readonly imageModelState = signal<ImageModel>('man');
   private readonly languageState = signal<Language>('es');
   private readonly stepsGoalState = signal(DEFAULT_STEPS_GOAL);
+  private readonly themeState = signal<Theme>(DEFAULT_THEME);
   /** Lunes ISO de la semana a la que pertenecen los registros activos. */
   private activeWeek: string | null = null;
   private initialized = false;
@@ -148,6 +151,8 @@ export class RoutineStore {
   readonly language = this.languageState.asReadonly();
   /** Daily step goal. */
   readonly stepsGoal = this.stepsGoalState.asReadonly();
+  /** Active app theme. */
+  readonly theme = this.themeState.asReadonly();
 
   /** Loads the persisted state once. Called by the app initializer before rendering. */
   async init(): Promise<void> {
@@ -197,6 +202,14 @@ export class RoutineStore {
     }
     this.languageState.set(language);
     this.persist(() => this.repository.setMeta(LANGUAGE_META, language));
+  }
+
+  setTheme(theme: Theme): void {
+    if (this.themeState() === theme) {
+      return;
+    }
+    this.themeState.set(theme);
+    this.persist(() => this.repository.setMeta(THEME_META, theme));
   }
 
   setStepsGoal(goal: number): void {
@@ -904,6 +917,8 @@ export class RoutineStore {
         ? Math.round(storedStepsGoal)
         : DEFAULT_STEPS_GOAL,
     );
+    const storedTheme = snapshot.meta[THEME_META];
+    this.themeState.set(isTheme(storedTheme) ? storedTheme : DEFAULT_THEME);
   }
 
   private isBlank(snapshot: RoutineSnapshot): boolean {

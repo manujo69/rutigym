@@ -83,7 +83,11 @@
           [disabled]="day.tone === null"
           (click)="showStepLegend(day.tone, $event)"
         >
-          <span class="steps__value" [class.steps__value--empty]="day.steps === null">
+          <span
+            class="steps__value"
+            [class.steps__value--empty]="day.steps === null"
+            [class.steps__value--record]="day.tone === 'record'"
+          >
             {{ formatSteps(day.steps) }}
           </span>
           <span class="steps__track" aria-hidden="true">

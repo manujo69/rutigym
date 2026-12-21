@@ -82,6 +82,24 @@ describe('ConfigComponent', () => {
   });
 
 
+  it('lets choosing the theme and persists it', async () => {
+    fixture.detectChanges();
+
+    const options = [
+      ...fixture.nativeElement.querySelectorAll('.option-grid--theme .option-grid__option'),
+    ] as HTMLButtonElement[];
+    expect(options.length).toBe(3);
+    expect(options[1].getAttribute('aria-pressed')).toBe('true');
+
+    options[2].click();
+    fixture.detectChanges();
+
+    expect(store.theme()).toBe('dark');
+    expect(options[2].getAttribute('aria-pressed')).toBe('true');
+    const snapshot = await TestBed.inject(ROUTINE_REPOSITORY).load();
+    expect(snapshot.meta['theme']).toBe('dark');
+  });
+
   it('lets choosing the language and persists it', async () => {
     fixture.detectChanges();
 

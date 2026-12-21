@@ -301,4 +301,12 @@ export const GL: Readonly<Record<string, string>> = {
   "Objetivo diario": "Obxectivo diario",
   "pasos": "pasos",
   "Mínimo {n} pasos.": "Mínimo {n} pasos.",
+  "Green theme": "Green theme",
+  "Blue theme": "Blue theme",
+  "Dark mode": "Dark mode",
+  "Tema": "Tema",
+  "Elige el tema de la aplicación.": "Elixe o tema da aplicación.",
+  "{e} ejercicios · {s} series esta semana": "{e} exercicios · {s} series esta semana",
+  "Progreso de hoy": "Progreso de hoxe",
+  "Volumen": "Volume",
 };

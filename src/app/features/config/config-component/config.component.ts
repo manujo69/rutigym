@@ -11,11 +11,18 @@ import { StepCounterService } from '../../../core/step-counter.service';
 import { StickyHeaderDirective } from '../../../shared/sticky-header.directive';
 import { ImageModelSelectorComponent } from '../image-model-selector-component/image-model-selector.component';
 import { LanguageSelectorComponent } from '../language-selector-component/language-selector.component';
+import { ThemeSelectorComponent } from '../theme-selector-component/theme-selector.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-config',
-  imports: [RouterLink, ImageModelSelectorComponent, LanguageSelectorComponent, StickyHeaderDirective],
+  imports: [
+    RouterLink,
+    ImageModelSelectorComponent,
+    LanguageSelectorComponent,
+    ThemeSelectorComponent,
+    StickyHeaderDirective,
+  ],
   templateUrl: './config.component.html',
   styleUrl: './config.component.scss',
 })

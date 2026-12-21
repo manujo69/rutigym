@@ -14,9 +14,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   border-radius: 50%;
-  background: var(--surface);
+  background: var(--orange-050);
+  color: var(--orange-600);
   box-shadow: var(--shadow-soft);
   cursor: pointer;
 }
@@ -85,9 +86,9 @@
   min-height: 200px;
   margin: 2px 0 0;
   padding: 10px 10px 10px 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--exercise-hero-border);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--exercise-hero-bg);
   box-shadow: var(--shadow-card);
 }
 
@@ -105,18 +106,18 @@
 
 .exercise-hero__map {
   position: absolute;
-  top: -12px;
-  right: -10px;
+  top: 10px;
+  right: 10px;
   z-index: 1;
   display: block;
-  width: 132px;
-  height: 132px;
+  width: 120px;
+  height: 120px;
   overflow: hidden;
-  border: 2px solid #0c1a4c;
+  border: 2px solid var(--exercise-map-border);
   border-radius: 50%;
-  background: var(--surface);
+  background: var(--exercise-map-bg);
   /* Sombra a -45°: cae hacia abajo a la izquierda. */
-  box-shadow: -2px 2px 4px rgba(11, 18, 40, 0.35);
+  box-shadow: -2px 2px 4px var(--exercise-map-shadow);
 }
 
 /* Lista con el marcador a la derecha: cada etiqueta lleva su propio fondo. */
@@ -137,8 +138,8 @@
 
 .exercise-hero__tag li {
   padding: 2px 7px;
-  background: #1e3c94;
-  color: #fff;
+  background: var(--exercise-tag-bg);
+  color: var(--exercise-tag-ink);
   font-size: 12px;
   font-weight: 700;
   line-height: 1.35;
@@ -150,23 +151,11 @@
 
 .exercise-hero img {
   display: block;
-  width: calc(100% - 190px);
-  max-height: 260px;
-  margin-left: 40px;
+  max-height: 220px;
+  margin-left: 20px;
   border-radius: var(--radius-sm);
   object-fit: contain;
   object-position: left center;
-}
-
-/* Excepción: las fotos muy estrechas suman 10px al margen base (50px en total). */
-.exercise-hero img.exercise-hero__img--narrow {
-  padding-left: 10px;
-}
-
-/* Excepción: las fotos muy horizontales aprovechan más el ancho de la tarjeta. */
-.exercise-hero img.exercise-hero__img--wide {
-  width: calc(100% - 140px);
-  margin-left: 20px;
 }
 
 .set {
@@ -191,12 +180,12 @@
   margin-inline: -14px;
   padding-inline: 14px;
   border-color: transparent;
-  background: var(--green-500);
-  color: var(--ink);
-  box-shadow: 0 16px 26px -24px rgba(21, 112, 58, 0.85);
+  background: var(--brand-500);
+  color: var(--on-primary);
+  box-shadow: 0 16px 26px -24px rgba(var(--brand-rgb), 0.75);
   .set__value, .set__index, .set__arrow {
-    color: white;
-    text-shadow: 1px 1px 2px #555;
+    color: var(--on-primary);
+    text-shadow: 1px 1px 2px rgba(var(--shadow-rgb), 0.35);
   }
 }
 
@@ -207,7 +196,7 @@
   width: 34px;
   height: 34px;
   flex: 0 0 auto;
-  border: 1.5px solid var(--blue-200);
+  border: 1.5px solid var(--brand-200);
   border-radius: 50%;
   background: transparent;
   color: transparent;
@@ -229,8 +218,8 @@
 
 .set--done .set__check {
   border-color: transparent;
-  background: var(--green-600);
-  color: #fff;
+  background: var(--brand-450);
+  color: var(--on-primary);
 }
 
 .set__index {
@@ -308,7 +297,8 @@
 }
 
 .set--done .set__unit {
-  color: rgba(11, 18, 40, 0.6);
+  color: var(--on-primary);
+  opacity: 0.75;
 }
 
 .add-set {
@@ -318,10 +308,10 @@
   gap: 8px;
   width: 100%;
   min-height: 54px;
-  border: 1.5px dashed var(--blue-200);
+  border: 1.5px dashed var(--brand-200);
   border-radius: 999px;
   background: transparent;
-  color: var(--blue-600);
+  color: var(--brand-600);
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
@@ -331,8 +321,8 @@
 }
 
 .add-set:hover {
-  border-color: var(--blue-300);
-  background: var(--blue-75);
+  border-color: var(--brand-300);
+  background: var(--brand-75);
 }
 
 .add-set__icon {

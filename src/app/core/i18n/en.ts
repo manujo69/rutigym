@@ -311,4 +311,12 @@ export const EN: Readonly<Record<string, string>> = {
   "Objetivo diario": "Daily goal",
   "pasos": "steps",
   "Mínimo {n} pasos.": "Minimum {n} steps.",
+  "Green theme": "Green theme",
+  "Blue theme": "Blue theme",
+  "Dark mode": "Dark mode",
+  "Tema": "Theme",
+  "Elige el tema de la aplicación.": "Choose the app theme.",
+  "{e} ejercicios · {s} series esta semana": "{e} exercises · {s} sets this week",
+  "Progreso de hoy": "Today's progress",
+  "Volumen": "Volume",
 };

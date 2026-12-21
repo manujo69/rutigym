@@ -34,6 +34,14 @@ const DAY_LETTERS: Readonly<Record<Language, Readonly<Record<DayKey, string>>>> 
   eu: { mon: 'Al', tue: 'Ar', wed: 'Az', thu: 'Og', fri: 'Ol', sat: 'Lr', sun: 'Ig' },
 };
 
+const DAY_SHORT: Readonly<Record<Language, Readonly<Record<DayKey, string>>>> = {
+  es: { mon: 'LUN', tue: 'MAR', wed: 'MIÉ', thu: 'JUE', fri: 'VIE', sat: 'SÁB', sun: 'DOM' },
+  en: { mon: 'MON', tue: 'TUE', wed: 'WED', thu: 'THU', fri: 'FRI', sat: 'SAT', sun: 'SUN' },
+  ca: { mon: 'DL', tue: 'DT', wed: 'DC', thu: 'DJ', fri: 'DV', sat: 'DS', sun: 'DG' },
+  gl: { mon: 'LUN', tue: 'MAR', wed: 'MÉR', thu: 'XOV', fri: 'VEN', sat: 'SÁB', sun: 'DOM' },
+  eu: { mon: 'AL', tue: 'AR', wed: 'AZ', thu: 'OG', fri: 'OL', sat: 'LR', sun: 'IG' },
+};
+
 const DAY_NAMES: Readonly<Record<Language, Readonly<Record<DayKey, string>>>> = {
   es: {
     mon: 'LUNES',
@@ -211,6 +219,18 @@ export function dayLetter(language: Language, day: DayKey): string {
 
 export function dayName(language: Language, day: DayKey): string {
   return DAY_NAMES[language][day];
+}
+
+export function dayShort(language: Language, day: DayKey): string {
+  return DAY_SHORT[language][day];
+}
+
+/** `['mon', 'wed', 'fri']` → `LUN · MIÉ · VIE` in the active language. */
+export function formatShortDays(days: readonly DayKey[], language: Language): string {
+  return [...days]
+    .sort((a, b) => DAY_ORDER.indexOf(a) - DAY_ORDER.indexOf(b))
+    .map((day) => dayShort(language, day))
+    .join(' · ');
 }
 
 export function interpolate(template: string, params?: TranslationParams): string {

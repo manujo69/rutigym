@@ -8,7 +8,7 @@
 .veil {
   position: absolute;
   inset: 0;
-  background: rgba(5, 12, 36, 0.48);
+  background: rgba(var(--shadow-rgb), 0.48);
 }
 
 .sheet {
@@ -24,7 +24,7 @@
   padding: 10px 16px 20px;
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   background: var(--surface);
-  box-shadow: 0 -22px 40px -28px rgba(5, 12, 36, 0.6);
+  box-shadow: 0 -22px 40px -28px rgba(var(--shadow-rgb), 0.6);
 }
 
 .handle {
@@ -32,7 +32,7 @@
   height: 4px;
   margin: 0 auto 2px;
   border-radius: 999px;
-  background: var(--blue-200);
+  background: var(--brand-200);
 }
 
 .sheet__head {
@@ -57,7 +57,7 @@
   justify-content: center;
   border: 0;
   border-radius: 50%;
-  background: var(--blue-75);
+  background: var(--brand-75);
   color: var(--ink-soft);
 }
 
@@ -136,22 +136,22 @@
 }
 
 .day--logged {
-  background: var(--blue-75);
+  background: var(--brand-75);
 }
 
 .day--today {
-  border-color: var(--blue-200);
+  border-color: var(--brand-200);
 }
 
 .day--selected {
-  background: var(--blue-500);
-  color: #fff;
+  background: var(--brand-500);
+  color: var(--on-primary);
 }
 
 /* Récord de pasos del mes: mismo naranja que la barra, número en blanco. */
 .day--record {
   background: var(--orange-500);
-  color: var(--surface);
+  color: var(--on-highlight);
 }
 
 .day:disabled {
