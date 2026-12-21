@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { AuthErrorCode, AuthService } from '../../../core/auth/auth.service';
 import { I18nService } from '../../../core/i18n.service';
 import { SyncService } from '../../../core/sync/sync.service';
+import { ModalComponent } from '../../../shared/modal-component/modal.component';
 
 type Step = 'email' | 'code';
 type Busy = 'send' | 'verify' | 'signout' | 'reset' | null;
@@ -18,6 +19,7 @@ const RESEND_COOLDOWN_SECONDS = 30;
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-cloud-account',
+  imports: [ModalComponent],
   templateUrl: './cloud-account.component.html',
   styleUrl: './cloud-account.component.scss',
 })

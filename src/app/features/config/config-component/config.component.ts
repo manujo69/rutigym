@@ -8,6 +8,7 @@ import { I18nService } from '../../../core/i18n.service';
 import { MIN_STEPS_GOAL } from '../../../core/models';
 import { RoutineStore } from '../../../core/routine-store';
 import { StepCounterService } from '../../../core/step-counter.service';
+import { ModalComponent } from '../../../shared/modal-component/modal.component';
 import { StickyHeaderDirective } from '../../../shared/sticky-header.directive';
 import { CloudAccountComponent } from '../cloud-account-component/cloud-account.component';
 import { ImageModelSelectorComponent } from '../image-model-selector-component/image-model-selector.component';
@@ -20,6 +21,7 @@ import { ThemeSelectorComponent } from '../theme-selector-component/theme-select
   imports: [
     RouterLink,
     CloudAccountComponent,
+    ModalComponent,
     ImageModelSelectorComponent,
     LanguageSelectorComponent,
     ThemeSelectorComponent,
