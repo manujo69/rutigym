@@ -214,6 +214,7 @@ export const GL: Readonly<Record<string, string>> = {
   "Plancha abdominal": "Plancha abdominal",
   "Elevación de piernas": "Elevación de pernas",
   "Crunch en polea alta": "Crunch na polea alta",
+  "Crunch en polea alta frontal": "Crunch frontal na polea alta",
   "Crunch en máquina": "Crunch en máquina",
   "Rueda abdominal": "Roda abdominal",
   "Hollow hold": "Hollow hold",
