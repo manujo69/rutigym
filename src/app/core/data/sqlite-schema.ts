@@ -329,7 +329,8 @@ function buildV1ToV2Migration(backupHex: string, timestamp: string): string {
     );
   }
 
-  statements.push(`PRAGMA user_version = ${DATABASE_VERSION};`);
+  // This script always lands on schema v2; later steps advance the version separately.
+  statements.push('PRAGMA user_version = 2;');
   return statements.join('\n');
 }
 
