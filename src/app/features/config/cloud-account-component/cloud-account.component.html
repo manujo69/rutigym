@@ -97,7 +97,7 @@
 </div>
 
 @if (confirmingReset()) {
-  <app-modal [label]="i18n.t('¿Restablecer la app?')" [top]="32" (closed)="confirmingReset.set(false)">
+  <app-modal [label]="i18n.t('¿Restablecer la app?')" [centered]="true" (closed)="confirmingReset.set(false)">
     <div class="card cloud__reset-confirm">
       <p class="cloud__reset-title">{{ i18n.t('¿Restablecer la app?') }}</p>
       <p class="muted">

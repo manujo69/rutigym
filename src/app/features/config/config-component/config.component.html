@@ -137,7 +137,7 @@
 @if (confirmingDelete()) {
   <app-modal
     [label]="i18n.t('¿Borrar la rutina configurada?')"
-    [top]="32"
+    [centered]="true"
     (closed)="confirmingDelete.set(false)"
   >
     <div class="card config__confirm">
