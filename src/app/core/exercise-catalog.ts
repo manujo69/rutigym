@@ -26,6 +26,14 @@ export const EXERCISES: readonly Exercise[] = [
     muscles: ['abdominales', 'oblicuos'],
   },
   {
+    id: 'core-crunch-polea-frontal',
+    name: 'Crunch en polea alta frontal',
+    group: 'CORE',
+    image: '/exercises/core-crunch-polea-frontal.webp',
+    womanImage: '/exercises/core-crunch-polea-frontal-woman.webp',
+    muscles: ['abdominales', 'oblicuos'],
+  },
+  {
     id: 'core-crunch-maquina',
     name: 'Crunch en máquina',
     group: 'CORE',

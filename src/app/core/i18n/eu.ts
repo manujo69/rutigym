@@ -214,6 +214,7 @@ export const EU: Readonly<Record<string, string>> = {
   "Plancha abdominal": "Plank abdominala",
   "Elevación de piernas": "Hanka-elevazioa",
   "Crunch en polea alta": "Crunch kable altuan",
+  "Crunch en polea alta frontal": "Crunch frontal kable altuan",
   "Crunch en máquina": "Crunch makinan",
   "Rueda abdominal": "Abdominal gurpila",
   "Hollow hold": "Hollow hold",

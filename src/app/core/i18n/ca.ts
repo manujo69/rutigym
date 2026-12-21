@@ -214,6 +214,7 @@ export const CA: Readonly<Record<string, string>> = {
   "Plancha abdominal": "Planxa abdominal",
   "Elevación de piernas": "Elevació de cames",
   "Crunch en polea alta": "Crunch a politja alta",
+  "Crunch en polea alta frontal": "Crunch frontal a politja alta",
   "Crunch en máquina": "Crunch en màquina",
   "Rueda abdominal": "Roda abdominal",
   "Hollow hold": "Hollow hold",
