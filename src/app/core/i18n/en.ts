@@ -341,4 +341,12 @@ export const EN: Readonly<Record<string, string>> = {
   "Sin conexión. Inténtalo de nuevo.": "No connection. Try again.",
   "El registro no está disponible en este momento.": "Registration is not available right now.",
   "No se pudo completar la operación. Inténtalo de nuevo.": "The operation could not be completed. Try again.",
+  "Sincronizar ahora": "Sync now",
+  "Sincronizando…": "Syncing…",
+  "Sin conexión. Se sincronizará cuando vuelva.": "No connection. It will sync when you are back online.",
+  "No se pudo sincronizar. Inténtalo de nuevo.": "Could not sync. Try again.",
+  "{n} cambio pendiente": "{n} pending change",
+  "{n} cambios pendientes": "{n} pending changes",
+  "Última sincronización: {date}": "Last sync: {date}",
+  "Sin sincronizar todavía.": "Not synced yet.",
 };

@@ -331,4 +331,12 @@ export const CA: Readonly<Record<string, string>> = {
   "Sin conexión. Inténtalo de nuevo.": "Sense connexió. Torna-ho a provar.",
   "El registro no está disponible en este momento.": "El registre no està disponible en aquest moment.",
   "No se pudo completar la operación. Inténtalo de nuevo.": "No s’ha pogut completar l’operació. Torna-ho a provar.",
+  "Sincronizar ahora": "Sincronitza ara",
+  "Sincronizando…": "S’està sincronitzant…",
+  "Sin conexión. Se sincronizará cuando vuelva.": "Sense connexió. Es sincronitzarà quan torni.",
+  "No se pudo sincronizar. Inténtalo de nuevo.": "No s’ha pogut sincronitzar. Torna-ho a provar.",
+  "{n} cambio pendiente": "{n} canvi pendent",
+  "{n} cambios pendientes": "{n} canvis pendents",
+  "Última sincronización: {date}": "Última sincronització: {date}",
+  "Sin sincronizar todavía.": "Encara no sincronitzat.",
 };

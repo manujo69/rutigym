@@ -9,7 +9,13 @@ import {
   SetEntry,
   WorkoutSession,
 } from '../models';
-import { PendingChange, RoutineMap, RoutineRepository, RoutineSnapshot } from './routine.repository';
+import {
+  PendingChange,
+  RemoteChange,
+  RoutineMap,
+  RoutineRepository,
+  RoutineSnapshot,
+} from './routine.repository';
 
 /** Test double: same contract, no SQLite, state kept in memory. */
 @Injectable()
@@ -101,5 +107,9 @@ export class MemoryRoutineRepository implements RoutineRepository {
 
   async markSynced(): Promise<void> {
     // The in-memory double has no sync bookkeeping; specs drive the real SQLite repository.
+  }
+
+  async applyRemoteChanges(_changes: readonly RemoteChange[]): Promise<number> {
+    return 0;
   }
 }

@@ -184,6 +184,11 @@ export class RoutineStore {
     this.initialized = true;
   }
 
+  /** Re-reads SQLite after a remote sync pull so the screens show the downloaded state. */
+  async reload(): Promise<void> {
+    this.loadState(await this.repository.load());
+  }
+
   setDraftDays(days: readonly DayKey[] | null): void {
     this.draftDaysState.set(days ? sortDays(days) : null);
   }

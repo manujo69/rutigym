@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 
 import { AuthErrorCode, AuthService } from '../../../core/auth/auth.service';
 import { I18nService } from '../../../core/i18n.service';
+import { SyncService } from '../../../core/sync/sync.service';
 
 type Step = 'email' | 'code';
 type Busy = 'send' | 'verify' | 'signout' | null;
@@ -23,6 +24,7 @@ const RESEND_COOLDOWN_SECONDS = 30;
 export class CloudAccountComponent {
   protected readonly auth = inject(AuthService);
   protected readonly i18n = inject(I18nService);
+  protected readonly sync = inject(SyncService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly step = signal<Step>('email');
@@ -36,6 +38,38 @@ export class CloudAccountComponent {
   constructor() {
     void this.auth.init();
     this.destroyRef.onDestroy(() => this.stopCooldown());
+  }
+
+  protected syncStatus(): string {
+    const error = this.sync.error();
+    if (error === 'offline') {
+      return this.i18n.t('Sin conexión. Se sincronizará cuando vuelva.');
+    }
+    if (error !== null) {
+      return this.i18n.t('No se pudo sincronizar. Inténtalo de nuevo.');
+    }
+    if (this.sync.syncing()) {
+      return this.i18n.t('Sincronizando…');
+    }
+    const pending = this.sync.pending();
+    if (pending > 0) {
+      return this.i18n.t(pending === 1 ? '{n} cambio pendiente' : '{n} cambios pendientes', {
+        n: pending,
+      });
+    }
+    const last = this.sync.lastSyncAt();
+    if (last) {
+      const date = new Date(last);
+      const text = Number.isNaN(date.getTime())
+        ? last
+        : date.toLocaleString(this.i18n.locale(), { dateStyle: 'short', timeStyle: 'short' });
+      return this.i18n.t('Última sincronización: {date}', { date: text });
+    }
+    return this.i18n.t('Sin sincronizar todavía.');
+  }
+
+  protected async syncNow(): Promise<void> {
+    await this.sync.syncNow();
   }
 
   protected onEmailInput(event: Event): void {

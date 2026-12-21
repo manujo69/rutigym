@@ -33,6 +33,21 @@ export const SYNC_KEYS: Readonly<Record<SyncTable, readonly string[]>> = {
  * plugin splits migration SQL on `;\n` and cuts every line at `--`, so embedding raw JSON
  * (which may contain user text) inside the migration script would break on those devices.
  */
+/** Data columns (without sync bookkeeping) mirrored by each remote table. */
+export const SYNC_COLUMNS: Readonly<Record<SyncTable, readonly string[]>> = {
+  plan_day: ['day', 'position'],
+  step_day: ['date', 'steps'],
+  routine_name: ['day', 'name'],
+  routine_type: ['day', 'label'],
+  routine_item: ['day', 'exercise_id', 'series', 'position'],
+  set_log: ['day', 'exercise_id', 'position', 'reps', 'kg', 'done'],
+  last_value: ['exercise_id', 'reps', 'kg'],
+  workout_session: ['id', 'date', 'day', 'demo'],
+  session_set: ['session_id', 'exercise_id', 'position', 'reps', 'kg', 'done'],
+};
+
+export const LAST_SYNC_META_KEY = 'last_sync_at';
+
 export const BACKUP_META_KEY = 'schema_v1_backup';
 
 /** Schema v1, kept verbatim to build legacy fixtures in the migration specs. */

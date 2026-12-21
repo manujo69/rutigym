@@ -29,3 +29,15 @@
 .cloud__message--error {
   color: var(--danger);
 }
+
+.cloud__status {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.cloud__sync-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

@@ -331,4 +331,12 @@ export const EU: Readonly<Record<string, string>> = {
   "Sin conexión. Inténtalo de nuevo.": "Konexiorik ez. Saiatu berriro.",
   "El registro no está disponible en este momento.": "Erregistroa ez dago erabilgarri une honetan.",
   "No se pudo completar la operación. Inténtalo de nuevo.": "Ezin izan da eragiketa osatu. Saiatu berriro.",
+  "Sincronizar ahora": "Sinkronizatu orain",
+  "Sincronizando…": "Sinkronizatzen…",
+  "Sin conexión. Se sincronizará cuando vuelva.": "Konexiorik ez. Itzultzean sinkronizatuko da.",
+  "No se pudo sincronizar. Inténtalo de nuevo.": "Ezin izan da sinkronizatu. Saiatu berriro.",
+  "{n} cambio pendiente": "{n} aldaketa zain",
+  "{n} cambios pendientes": "{n} aldaketa zain",
+  "Última sincronización: {date}": "Azken sinkronizazioa: {date}",
+  "Sin sincronizar todavía.": "Oraindik sinkronizatu gabe.",
 };

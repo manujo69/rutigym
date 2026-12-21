@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { MemoryRoutineRepository } from '../../../core/data/memory-routine.repository';
 import { ROUTINE_REPOSITORY } from '../../../core/data/routine.repository';
 import { RoutineStore } from '../../../core/routine-store';
+import { SYNC_REMOTE } from '../../../core/sync/sync-remote';
 import { ConfigComponent } from './config.component';
 
 describe('ConfigComponent', () => {
@@ -16,6 +17,10 @@ describe('ConfigComponent', () => {
       providers: [
         provideRouter([]),
         { provide: ROUTINE_REPOSITORY, useClass: MemoryRoutineRepository },
+        {
+          provide: SYNC_REMOTE,
+          useValue: { push: () => Promise.resolve(), pull: () => Promise.resolve([]) },
+        },
       ],
     });
 

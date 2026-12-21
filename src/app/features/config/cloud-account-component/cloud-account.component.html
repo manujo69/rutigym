@@ -5,9 +5,15 @@
     <p class="muted">
       {{ i18n.t('Sesión iniciada como {email}', { email: auth.email() ?? '' }) }}
     </p>
-    <button type="button" class="btn btn--outline" [disabled]="busy() !== null" (click)="signOut()">
-      {{ i18n.t('Cerrar sesión') }}
-    </button>
+    <p class="cloud__status">{{ syncStatus() }}</p>
+    <div class="cloud__sync-actions">
+      <button type="button" class="btn btn--primary" [disabled]="sync.syncing()" (click)="syncNow()">
+        {{ sync.syncing() ? i18n.t('Sincronizando…') : i18n.t('Sincronizar ahora') }}
+      </button>
+      <button type="button" class="btn btn--outline" [disabled]="busy() !== null" (click)="signOut()">
+        {{ i18n.t('Cerrar sesión') }}
+      </button>
+    </div>
   } @else if (step() === 'email') {
     <p class="muted">
       {{ i18n.t('Guarda tu historial en la nube y sincronízalo entre dispositivos.') }}

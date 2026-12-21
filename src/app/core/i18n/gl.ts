@@ -331,4 +331,12 @@ export const GL: Readonly<Record<string, string>> = {
   "Sin conexión. Inténtalo de nuevo.": "Sen conexión. Téntao de novo.",
   "El registro no está disponible en este momento.": "O rexistro non está dispoñible neste momento.",
   "No se pudo completar la operación. Inténtalo de nuevo.": "Non se puido completar a operación. Téntao de novo.",
+  "Sincronizar ahora": "Sincronizar agora",
+  "Sincronizando…": "Sincronizando…",
+  "Sin conexión. Se sincronizará cuando vuelva.": "Sen conexión. Sincronizarase cando volva.",
+  "No se pudo sincronizar. Inténtalo de nuevo.": "Non se puido sincronizar. Téntao de novo.",
+  "{n} cambio pendiente": "{n} cambio pendente",
+  "{n} cambios pendientes": "{n} cambios pendentes",
+  "Última sincronización: {date}": "Última sincronización: {date}",
+  "Sin sincronizar todavía.": "Aínda sen sincronizar.",
 };

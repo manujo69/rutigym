@@ -4,7 +4,16 @@ import type { Session } from '@supabase/supabase-js';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import { I18nService } from '../../../core/i18n.service';
+import { SyncService } from '../../../core/sync/sync.service';
 import { CloudAccountComponent } from './cloud-account.component';
+
+class FakeSyncService {
+  readonly syncing = signal(false);
+  readonly pending = signal(0);
+  readonly lastSyncAt = signal<string | null>(null);
+  readonly error = signal<string | null>(null);
+  syncNow = jasmine.createSpy('syncNow').and.resolveTo();
+}
 
 class FakeAuthService {
   readonly session = signal<Session | null>(null);
@@ -21,15 +30,18 @@ class FakeAuthService {
 describe('CloudAccountComponent', () => {
   let fixture: ComponentFixture<CloudAccountComponent>;
   let auth: FakeAuthService;
+  let sync: FakeSyncService;
   let element: HTMLElement;
 
   beforeEach(async () => {
     auth = new FakeAuthService();
+    sync = new FakeSyncService();
     await TestBed.configureTestingModule({
       imports: [CloudAccountComponent],
       providers: [
         { provide: AuthService, useValue: auth },
-        { provide: I18nService, useValue: { t: (key: string) => key } },
+        { provide: SyncService, useValue: sync },
+        { provide: I18nService, useValue: { t: (key: string) => key, locale: () => 'es' } },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(CloudAccountComponent);
@@ -91,8 +103,15 @@ describe('CloudAccountComponent', () => {
 
     expect(auth.verifyCode).toHaveBeenCalledWith('ana@example.com', '123456');
     expect(element.textContent).toContain('Sesión iniciada como {email}');
+    expect(element.textContent).toContain('Sin sincronizar todavía.');
 
-    (element.querySelector('.btn--outline') as HTMLButtonElement).click();
+    sync.pending.set(2);
+    fixture.detectChanges();
+    expect(element.textContent).toContain('{n} cambios pendientes');
+    await (element.querySelector('.cloud__sync-actions .btn--primary') as HTMLButtonElement).click();
+    expect(sync.syncNow).toHaveBeenCalled();
+
+    (element.querySelector('.cloud__sync-actions .btn--outline') as HTMLButtonElement).click();
     await settle();
 
     expect(auth.signOut).toHaveBeenCalled();

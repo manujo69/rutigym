@@ -14,8 +14,14 @@ import {
   clampSeries,
   sortDays,
 } from '../models';
-import { PendingChange, RoutineMap, RoutineRepository, RoutineSnapshot } from './routine.repository';
-import { SYNC_KEYS, SYNC_TABLES, SyncTable } from './sqlite-schema';
+import {
+  PendingChange,
+  RemoteChange,
+  RoutineMap,
+  RoutineRepository,
+  RoutineSnapshot,
+} from './routine.repository';
+import { SYNC_COLUMNS, SYNC_KEYS, SYNC_TABLES, SyncTable } from './sqlite-schema';
 import { SqliteService } from './sqlite.service';
 
 interface DayRow {
@@ -147,10 +153,23 @@ function tombstoneRow(
   return tombstoneWhere(table, condition, values, timestamp);
 }
 
+function compareTimestamps(left: string, right: string): number {
+  const leftMs = Date.parse(left);
+  const rightMs = Date.parse(right);
+  if (!Number.isNaN(leftMs) && !Number.isNaN(rightMs) && leftMs !== rightMs) {
+    return leftMs - rightMs;
+  }
+  if (left === right) {
+    return 0;
+  }
+  return left < right ? -1 : 1;
+}
+
 @Injectable({ providedIn: 'root' })
 export class SqliteRoutineRepository implements RoutineRepository {
   private writeQueue: Promise<unknown> = Promise.resolve();
   private lastTimestamp = 0;
+  private readonly localChangeListeners = new Set<() => void>();
 
   constructor(private readonly sqlite: SqliteService) {}
 
@@ -322,7 +341,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
       }
 
       statements.push(...(await this.routineItemStatements(db, null, routines, timestamp)));
-      await this.runStatements(db, statements);
+      await this.runStatements(db, statements, true);
     });
   }
 
@@ -332,11 +351,11 @@ export class SqliteRoutineRepository implements RoutineRepository {
     if (!clean) {
       return this.mutate([
         tombstoneWhere('routine_name', 'day = ?', [day], timestamp),
-      ]);
+      ], true);
     }
     return this.mutate([
       upsertRow('routine_name', ['day', 'name'], ['day'], [day, clean], timestamp, true),
-    ]);
+    ], true);
   }
 
   saveRoutineType(day: DayKey, label: string): Promise<void> {
@@ -345,18 +364,18 @@ export class SqliteRoutineRepository implements RoutineRepository {
     if (!clean) {
       return this.mutate([
         tombstoneWhere('routine_type', 'day = ?', [day], timestamp),
-      ]);
+      ], true);
     }
     return this.mutate([
       upsertRow('routine_type', ['day', 'label'], ['day'], [day, clean], timestamp, true),
-    ]);
+    ], true);
   }
 
   saveRoutine(day: DayKey, routine: readonly PlannedExercise[]): Promise<void> {
     return this.queue(async (db) => {
       const timestamp = this.nextTimestamp();
       const statements = await this.routineItemStatements(db, day, { [day]: routine }, timestamp);
-      await this.runStatements(db, statements);
+      await this.runStatements(db, statements, true);
     });
   }
 
@@ -380,13 +399,13 @@ export class SqliteRoutineRepository implements RoutineRepository {
         timestamp,
       ),
     );
-    return this.mutate(statements);
+    return this.mutate(statements, true);
   }
 
   deleteDayLogs(day: DayKey): Promise<void> {
     return this.mutate([
       tombstoneWhere('set_log', 'day = ?', [day], this.nextTimestamp()),
-    ]);
+    ], true);
   }
 
   saveLastValue(exerciseId: string, values: ExerciseValues): Promise<void> {
@@ -399,7 +418,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
         this.nextTimestamp(),
         true,
       ),
-    ]);
+    ], true);
   }
 
   replaceSessions(sessions: readonly WorkoutSession[]): Promise<void> {
@@ -494,7 +513,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
         }
       }
 
-      await this.runStatements(db, statements);
+      await this.runStatements(db, statements, true);
     });
   }
 
@@ -508,7 +527,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
         this.nextTimestamp(),
         true,
       ),
-    ]);
+    ], true);
   }
 
   clearPlan(): Promise<void> {
@@ -518,7 +537,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
       tombstoneWhere('routine_item', '1 = 1', [], timestamp),
       tombstoneWhere('routine_name', '1 = 1', [], timestamp),
       tombstoneWhere('routine_type', '1 = 1', [], timestamp),
-    ]);
+    ], true);
   }
 
   setMeta(key: string, value: string): Promise<void> {
@@ -536,7 +555,14 @@ export class SqliteRoutineRepository implements RoutineRepository {
     const db = await this.sqlite.getConnection();
     const changes: PendingChange[] = [];
     for (const table of SYNC_TABLES) {
-      const rows = await queryRows(db, `SELECT * FROM ${table} WHERE sync_state = 'pending'`);
+      // Demo data never leaves the device: demo sessions and the sets that belong to them.
+      let where = "sync_state = 'pending'";
+      if (table === 'workout_session') {
+        where += ' AND demo = 0';
+      } else if (table === 'session_set') {
+        where += ' AND session_id NOT IN (SELECT id FROM workout_session WHERE demo = 1)';
+      }
+      const rows = await queryRows(db, `SELECT * FROM ${table} WHERE ${where}`);
       for (const row of rows) {
         changes.push({ table, row });
       }
@@ -555,6 +581,63 @@ export class SqliteRoutineRepository implements RoutineRepository {
       };
     });
     return this.mutate(statements);
+  }
+
+  /**
+   * Applies downloaded rows. The newer `updated_at` wins; on a tie the server revision wins so
+   * every device converges to the same value. Rows are stored as `synced` to avoid a push loop.
+   */
+  applyRemoteChanges(changes: readonly RemoteChange[]): Promise<number> {
+    return this.queue(async (db) => {
+      const statements: Statement[] = [];
+      for (const change of changes) {
+        const columns = SYNC_COLUMNS[change.table];
+        const keys = SYNC_KEYS[change.table];
+        const keyValues = keys.map((key) => change.row[key]);
+        const localRows = await queryRows(
+          db,
+          `SELECT updated_at FROM ${change.table} WHERE ${keys.map((key) => `${key} = ?`).join(' AND ')}`,
+          keyValues,
+        );
+        const remoteUpdated = String(change.row['updated_at']);
+        const local = localRows[0];
+        if (local && compareTimestamps(remoteUpdated, String(local['updated_at'] ?? '')) < 0) {
+          continue;
+        }
+        const insertColumns = [...columns, 'updated_at', 'deleted_at', 'sync_state'].join(', ');
+        const placeholders = [...columns.map(() => '?'), '?', '?', "'synced'"].join(', ');
+        const updates = [
+          ...columns
+            .filter((column) => !keys.includes(column))
+            .map((column) => `${column} = excluded.${column}`),
+          'updated_at = excluded.updated_at',
+          'deleted_at = excluded.deleted_at',
+          "sync_state = 'synced'",
+        ].join(', ');
+        statements.push({
+          sql: `INSERT INTO ${change.table} (${insertColumns}) VALUES (${placeholders})
+                ON CONFLICT(${keys.join(', ')}) DO UPDATE SET ${updates}`,
+          values: [
+            ...columns.map((column) => change.row[column] ?? null),
+            remoteUpdated,
+            change.row['deleted_at'] ?? null,
+          ],
+        });
+      }
+      if (statements.length === 0) {
+        return 0;
+      }
+      for (const statement of statements) {
+        await db.run(statement.sql, statement.values ? [...statement.values] : []);
+      }
+      await this.sqlite.persist();
+      return statements.length;
+    });
+  }
+
+  onLocalChange(listener: () => void): () => void {
+    this.localChangeListeners.add(listener);
+    return () => this.localChangeListeners.delete(listener);
   }
 
   private async routineItemStatements(
@@ -627,17 +710,15 @@ export class SqliteRoutineRepository implements RoutineRepository {
   }
 
   /** Serializes writes so only one is ever in flight on the shared SQLite connection. */
-  private queue(work: (db: SQLiteDBConnection) => Promise<void>): Promise<void> {
-    const run = this.writeQueue.then(async () => {
-      await work(await this.sqlite.getConnection());
-    });
+  private queue<T>(work: (db: SQLiteDBConnection) => Promise<T>): Promise<T> {
+    const run = this.writeQueue.then(async () => work(await this.sqlite.getConnection()));
     this.writeQueue = run.catch(() => undefined);
     return run;
   }
 
-  private mutate(statements: readonly Statement[]): Promise<void> {
+  private mutate(statements: readonly Statement[], notify = false): Promise<void> {
     return this.queue(async (db) => {
-      await this.runStatements(db, statements);
+      await this.runStatements(db, statements, notify);
     });
   }
 
@@ -645,6 +726,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
   private async runStatements(
     db: SQLiteDBConnection,
     statements: readonly Statement[],
+    notify = false,
   ): Promise<void> {
     if (statements.length === 0) {
       return;
@@ -653,5 +735,10 @@ export class SqliteRoutineRepository implements RoutineRepository {
       await db.run(statement.sql, statement.values ? [...statement.values] : []);
     }
     await this.sqlite.persist();
+    if (notify) {
+      for (const listener of this.localChangeListeners) {
+        listener();
+      }
+    }
   }
 }

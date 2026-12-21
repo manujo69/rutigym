@@ -20,6 +20,12 @@ export interface PendingChange {
   readonly row: Readonly<Record<string, unknown>>;
 }
 
+/** One row downloaded from the cloud, with its data columns plus `updated_at`/`deleted_at`. */
+export interface RemoteChange {
+  readonly table: SyncTable;
+  readonly row: Readonly<Record<string, unknown>>;
+}
+
 /** Everything the app needs to render after a cold start. */
 export interface RoutineSnapshot {
   readonly days: readonly DayKey[];
@@ -55,6 +61,10 @@ export interface RoutineRepository {
   getPendingChanges(): Promise<readonly PendingChange[]>;
   /** Marks the exact revisions that were uploaded; a newer local edit stays pending. */
   markSynced(changes: readonly PendingChange[]): Promise<void>;
+  /** Applies downloaded rows with last-write-wins; returns how many rows were written. */
+  applyRemoteChanges(changes: readonly RemoteChange[]): Promise<number>;
+  /** Notifies after local writes that create pending changes. Returns the unsubscribe. */
+  onLocalChange?(listener: () => void): () => void;
 }
 
 export const ROUTINE_REPOSITORY = new InjectionToken<RoutineRepository>('RoutineRepository');
