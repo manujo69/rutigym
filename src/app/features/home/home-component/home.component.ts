@@ -13,6 +13,7 @@ import { I18nService } from '../../../core/i18n.service';
 import { toIsoDate } from '../../../core/models';
 import { setVolume } from '../../../core/session-stats';
 import { RoutineStore } from '../../../core/routine-store';
+import { StepCounterService } from '../../../core/step-counter.service';
 import { ImageModelSelectorComponent } from '../../config/image-model-selector-component/image-model-selector.component';
 import { LanguageSelectorComponent } from '../../config/language-selector-component/language-selector.component';
 import { ModalComponent } from '../../../shared/modal-component/modal.component';
@@ -29,6 +30,7 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 })
 export class HomeComponent {
   protected readonly store = inject(RoutineStore);
+  private readonly stepsCounter = inject(StepCounterService);
   protected readonly i18n = inject(I18nService);
   protected readonly imageModelOpen = signal(false);
   protected readonly languageOpen = signal(false);
@@ -61,7 +63,8 @@ export class HomeComponent {
         }
       }
     }
-    const steps = this.store.stepsOn(toIsoDate(new Date()));
+    // Live sensor reading when available; otherwise the last saved value.
+    const steps = this.stepsCounter.steps() ?? this.store.stepsOn(toIsoDate(new Date()));
     return {
       done,
       total,

@@ -75,6 +75,39 @@ describe('TrainComponent', () => {
     expect(counter.textContent).toContain('Pasos hoy');
   });
 
+  it('falls back to the last saved step count when the sensor is unavailable', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [TrainComponent],
+      providers: [
+        provideRouter([]),
+        { provide: ROUTINE_REPOSITORY, useClass: MemoryRoutineRepository },
+        {
+          provide: StepCounterService,
+          useValue: {
+            steps: signal(null),
+            denied: signal(false),
+            supported: false,
+            start: async () => undefined,
+            stop: async () => undefined,
+          },
+        },
+      ],
+    });
+
+    const localStore = TestBed.inject(RoutineStore);
+    await localStore.init();
+    localStore.savePlan(['mon']);
+    localStore.saveTodaySteps(1234);
+
+    fixture = TestBed.createComponent(TrainComponent);
+    fixture.detectChanges();
+
+    const counter = fixture.nativeElement.querySelector('.train__steps');
+    expect(counter).not.toBeNull();
+    expect(counter.textContent).toContain('1234');
+  });
+
   it('preselects a configured day and starts it', async () => {
     store.savePlan(['mon', 'wed']);
     store.addExercise('mon', 'core-plancha');

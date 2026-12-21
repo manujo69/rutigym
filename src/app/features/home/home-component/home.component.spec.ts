@@ -1,9 +1,11 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { MemoryRoutineRepository } from '../../../core/data/memory-routine.repository';
 import { ROUTINE_REPOSITORY } from '../../../core/data/routine.repository';
 import { RoutineStore } from '../../../core/routine-store';
+import { StepCounterService } from '../../../core/step-counter.service';
 import { HomeComponent } from './home.component';
 
 describe('HomeComponent', () => {
@@ -22,6 +24,28 @@ describe('HomeComponent', () => {
     store = TestBed.inject(RoutineStore);
     await store.init();
     fixture = TestBed.createComponent(HomeComponent);
+  });
+
+  it('shows the live step count from the counter when it is available', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [HomeComponent],
+      providers: [
+        provideRouter([]),
+        { provide: ROUTINE_REPOSITORY, useClass: MemoryRoutineRepository },
+        {
+          provide: StepCounterService,
+          useValue: { steps: signal(999), denied: signal(false), supported: true },
+        },
+      ],
+    });
+    const localStore = TestBed.inject(RoutineStore);
+    await localStore.init();
+    fixture = TestBed.createComponent(HomeComponent);
+    fixture.detectChanges();
+
+    const cell = fixture.nativeElement.querySelector('.home__today-row--steps dd') as HTMLElement;
+    expect(cell.textContent).toContain('999');
   });
 
   it('shows the hero summary, call to action and secondary actions', () => {

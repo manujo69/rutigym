@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
-import { DayKey, todayKey } from '../../../core/models';
+import { DayKey, toIsoDate, todayKey } from '../../../core/models';
 import { I18nService } from '../../../core/i18n.service';
 import { StickyHeaderDirective } from '../../../shared/sticky-header.directive';
 import { RoutineStore } from '../../../core/routine-store';
@@ -30,8 +30,10 @@ export class TrainComponent implements OnInit {
   protected readonly today = todayKey();
   protected readonly selections = computed(() => this.store.daySelections());
   protected readonly selected = signal<DayKey | null>(this.store.defaultDay());
-  /** Pasos de hoy; null mientras no haya sensor disponible. */
-  protected readonly steps = this.stepsCounter.steps;
+  /** Live sensor reading when available; otherwise the last saved value (null if none). */
+  protected readonly steps = computed(
+    () => this.stepsCounter.steps() ?? this.store.stepsOn(toIsoDate(new Date())),
+  );
 
   ngOnInit(): void {
     // Si la app quedó abierta de una semana para otra, aquí se vacían los registros.
