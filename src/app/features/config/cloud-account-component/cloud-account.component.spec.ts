@@ -13,6 +13,7 @@ class FakeSyncService {
   readonly lastSyncAt = signal<string | null>(null);
   readonly error = signal<string | null>(null);
   syncNow = jasmine.createSpy('syncNow').and.resolveTo();
+  resetDevice = jasmine.createSpy('resetDevice').and.resolveTo();
 }
 
 class FakeAuthService {
@@ -84,6 +85,37 @@ describe('CloudAccountComponent', () => {
 
     expect(element.textContent).toContain('El email no es válido.');
     expect(element.querySelector('.cloud__code')).toBeNull();
+  });
+
+  it('asks for confirmation before resetting the app', async () => {
+    auth.verifyCode.and.callFake(async () => {
+      auth.session.set({ user: { email: 'ana@example.com' } } as unknown as Session);
+      return { ok: true };
+    });
+    const email = element.querySelector('input[type="email"]') as HTMLInputElement;
+    write(email, 'ana@example.com');
+    (element.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    await settle();
+    const code = element.querySelector('.cloud__code') as HTMLInputElement;
+    write(code, '123456');
+    (element.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    await settle();
+
+    sync.resetDevice.and.callFake(async () => {
+      auth.session.set(null);
+    });
+    const resetButton = element.querySelector('.btn--dash') as HTMLButtonElement;
+    resetButton.click();
+    fixture.detectChanges();
+    expect(element.querySelector('.cloud__reset-confirm')).not.toBeNull();
+    expect(sync.resetDevice).not.toHaveBeenCalled();
+
+    (element.querySelector('.cloud__reset-confirm .btn--danger') as HTMLButtonElement).click();
+    await settle();
+
+    expect(sync.resetDevice).toHaveBeenCalled();
+    expect(element.querySelector('input[type="email"]')).not.toBeNull();
+    expect(element.textContent).toContain('App restablecida. Iniciá sesión para recuperar tus datos.');
   });
 
   it('verifies the code, shows the signed-in state and signs out', async () => {

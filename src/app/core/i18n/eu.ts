@@ -339,4 +339,9 @@ export const EU: Readonly<Record<string, string>> = {
   "{n} cambios pendientes": "{n} aldaketa zain",
   "Última sincronización: {date}": "Azken sinkronizazioa: {date}",
   "Sin sincronizar todavía.": "Oraindik sinkronizatu gabe.",
+  "Restablecer y cerrar sesión": "Berrezarri eta amaitu saioa",
+  "¿Restablecer la app?": "Berrezarri aplikazioa?",
+  "Se borrarán los datos y ajustes de este dispositivo y se cerrará la sesión. Tus datos en la nube se conservan.": "Gailu honetako datuak eta ezarpenak ezabatuko dira eta saioa amaituko da. Zure hodeiko datuak gorde egiten dira.",
+  "Restablecer": "Berrezarri",
+  "App restablecida. Iniciá sesión para recuperar tus datos.": "Aplikazioa berrezarri da. Hasi saioa zure datuak berreskuratzeko.",
 };

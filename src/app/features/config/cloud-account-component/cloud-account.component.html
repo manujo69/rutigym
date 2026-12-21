@@ -14,6 +14,42 @@
         {{ i18n.t('Cerrar sesión') }}
       </button>
     </div>
+
+    @if (confirmingReset()) {
+      <div class="cloud__reset-confirm">
+        <p class="cloud__reset-title">{{ i18n.t('¿Restablecer la app?') }}</p>
+        <p class="muted">
+          {{ i18n.t('Se borrarán los datos y ajustes de este dispositivo y se cerrará la sesión. Tus datos en la nube se conservan.') }}
+        </p>
+        <div class="cloud__reset-actions">
+          <button
+            type="button"
+            class="btn btn--danger btn--sm"
+            [disabled]="busy() !== null"
+            (click)="resetApp()"
+          >
+            {{ i18n.t('Restablecer') }}
+          </button>
+          <button
+            type="button"
+            class="btn btn--ghost btn--sm"
+            [disabled]="busy() !== null"
+            (click)="confirmingReset.set(false)"
+          >
+            {{ i18n.t('Cancelar') }}
+          </button>
+        </div>
+      </div>
+    } @else {
+      <button
+        type="button"
+        class="btn btn--dash"
+        [disabled]="busy() !== null"
+        (click)="confirmingReset.set(true)"
+      >
+        {{ i18n.t('Restablecer y cerrar sesión') }}
+      </button>
+    }
   } @else if (step() === 'email') {
     <p class="muted">
       {{ i18n.t('Guarda tu historial en la nube y sincronízalo entre dispositivos.') }}

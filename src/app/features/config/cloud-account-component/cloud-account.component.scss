@@ -41,3 +41,22 @@
   flex-direction: column;
   gap: 8px;
 }
+
+.cloud__reset-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.cloud__reset-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.cloud__reset-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}

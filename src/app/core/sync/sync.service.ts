@@ -121,6 +121,22 @@ export class SyncService {
     }
   }
 
+  /**
+   * Resets this device only: waits for any in-flight sync, signs out (so nothing pending is
+   * uploaded), wipes the local database and reloads the screens as a fresh install.
+   * Cloud data stays untouched and comes back on the next sign-in.
+   */
+  async resetDevice(): Promise<void> {
+    this.cancelScheduled();
+    this.rerunRequested = false;
+    if (this.inFlight) {
+      await this.inFlight.catch(() => undefined);
+    }
+    await this.auth.signOut();
+    await this.repository.resetLocalData();
+    await this.store.reload();
+  }
+
   /** Pushes pending rows and pulls everything newer than the stored cursor. */
   syncNow(): Promise<void> {
     if (!this.auth.signedIn()) {

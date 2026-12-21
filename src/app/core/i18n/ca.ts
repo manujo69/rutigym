@@ -339,4 +339,9 @@ export const CA: Readonly<Record<string, string>> = {
   "{n} cambios pendientes": "{n} canvis pendents",
   "Última sincronización: {date}": "Última sincronització: {date}",
   "Sin sincronizar todavía.": "Encara no sincronitzat.",
+  "Restablecer y cerrar sesión": "Restableix i tanca la sessió",
+  "¿Restablecer la app?": "Restableix l’app?",
+  "Se borrarán los datos y ajustes de este dispositivo y se cerrará la sesión. Tus datos en la nube se conservan.": "S’esborraran les dades i la configuració d’aquest dispositiu i es tancarà la sessió. Les teves dades al núvol es conserven.",
+  "Restablecer": "Restableix",
+  "App restablecida. Iniciá sesión para recuperar tus datos.": "App restablerta. Inicia la sessió per recuperar les dades.",
 };

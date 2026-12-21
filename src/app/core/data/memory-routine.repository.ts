@@ -112,4 +112,16 @@ export class MemoryRoutineRepository implements RoutineRepository {
   async applyRemoteChanges(_changes: readonly RemoteChange[]): Promise<number> {
     return 0;
   }
+
+  async resetLocalData(): Promise<void> {
+    this.days = [];
+    this.routines = {};
+    this.names = {};
+    this.types = {};
+    this.logs = {};
+    this.lastValues = {};
+    this.sessions = [];
+    this.steps = {};
+    this.meta = {};
+  }
 }

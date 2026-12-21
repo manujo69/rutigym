@@ -5,7 +5,7 @@ import { I18nService } from '../../../core/i18n.service';
 import { SyncService } from '../../../core/sync/sync.service';
 
 type Step = 'email' | 'code';
-type Busy = 'send' | 'verify' | 'signout' | null;
+type Busy = 'send' | 'verify' | 'signout' | 'reset' | null;
 
 interface Feedback {
   readonly kind: 'ok' | 'error';
@@ -33,6 +33,7 @@ export class CloudAccountComponent {
   protected readonly busy = signal<Busy>(null);
   protected readonly cooldown = signal(0);
   protected readonly feedback = signal<Feedback | null>(null);
+  protected readonly confirmingReset = signal(false);
   private cooldownTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor() {
@@ -163,6 +164,24 @@ export class CloudAccountComponent {
     this.feedback.set(null);
     this.stopCooldown();
     this.cooldown.set(0);
+  }
+
+  protected async resetApp(): Promise<void> {
+    if (this.busy()) {
+      return;
+    }
+    this.busy.set('reset');
+    await this.sync.resetDevice();
+    this.busy.set(null);
+    this.confirmingReset.set(false);
+    this.step.set('email');
+    this.code.set('');
+    this.email.set('');
+    this.cooldown.set(0);
+    this.feedback.set({
+      kind: 'ok',
+      text: this.i18n.t('App restablecida. Iniciá sesión para recuperar tus datos.'),
+    });
   }
 
   private showError(code: AuthErrorCode): void {

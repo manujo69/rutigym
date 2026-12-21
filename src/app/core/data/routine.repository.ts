@@ -65,6 +65,8 @@ export interface RoutineRepository {
   applyRemoteChanges(changes: readonly RemoteChange[]): Promise<number>;
   /** Notifies after local writes that create pending changes. Returns the unsubscribe. */
   onLocalChange?(listener: () => void): () => void;
+  /** Wipes every local row (data + app_meta) without creating tombstones or pending changes. */
+  resetLocalData(): Promise<void>;
 }
 
 export const ROUTINE_REPOSITORY = new InjectionToken<RoutineRepository>('RoutineRepository');

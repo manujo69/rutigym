@@ -339,4 +339,9 @@ export const GL: Readonly<Record<string, string>> = {
   "{n} cambios pendientes": "{n} cambios pendentes",
   "Última sincronización: {date}": "Última sincronización: {date}",
   "Sin sincronizar todavía.": "Aínda sen sincronizar.",
+  "Restablecer y cerrar sesión": "Restablecer e pechar sesión",
+  "¿Restablecer la app?": "Restablecer a app?",
+  "Se borrarán los datos y ajustes de este dispositivo y se cerrará la sesión. Tus datos en la nube se conservan.": "Borrarase os datos e axustes deste dispositivo e pecharase a sesión. Os teus datos na nube consérvanse.",
+  "Restablecer": "Restablecer",
+  "App restablecida. Iniciá sesión para recuperar tus datos.": "App restablecida. Inicia sesión para recuperar os teus datos.",
 };

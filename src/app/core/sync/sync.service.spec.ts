@@ -20,6 +20,9 @@ class FakeAuthService {
   readonly session = signal<Session | null>(null);
   readonly email = computed(() => this.session()?.user.email ?? null);
   readonly signedIn = computed(() => this.session() !== null);
+  signOut = jasmine.createSpy('signOut').and.callFake(async () => {
+    this.session.set(null);
+  });
 }
 
 /** In-memory remote that mimics the server trigger: a stale write never replaces a newer row. */
@@ -324,6 +327,30 @@ describe('SyncService', () => {
     expect(service.error()).toBe('network');
     expect(service.pending()).toBe(1);
     expect(service.syncing()).toBe(false);
+  });
+
+  it('resets the device: signs out and wipes local data without uploading or touching the cloud', async () => {
+    await repository.savePlan(['mon'], { mon: [{ exerciseId: 'prensa', series: 3 }] });
+    await repository.saveSteps('2026-12-20', 5000);
+    await service.syncNow();
+    await repository.setMeta('language', 'en');
+    await repository.saveSteps('2026-12-21', 1234);
+    repoChanges.calls.reset();
+
+    await service.resetDevice();
+
+    expect(auth.signOut).toHaveBeenCalled();
+    expect(auth.signedIn()).toBeFalse();
+    expect(remote.rows('plan_day').length).toBe(1);
+    expect(remote.rows('step_day').length).toBe(1);
+    expect(remote.rows('step_day')[0]['date']).toBe('2026-12-20');
+    const snapshot = await repository.load();
+    expect(snapshot.days).toEqual([]);
+    expect(snapshot.steps).toEqual({});
+    expect(snapshot.meta).toEqual({});
+    expect(await repository.getPendingChanges()).toEqual([]);
+    expect(repoChanges).not.toHaveBeenCalled();
+    expect(store.reload).toHaveBeenCalled();
   });
 
   it('notifies local changes only for data writes, not for meta or sync bookkeeping', async () => {

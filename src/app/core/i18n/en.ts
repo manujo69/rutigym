@@ -349,4 +349,9 @@ export const EN: Readonly<Record<string, string>> = {
   "{n} cambios pendientes": "{n} pending changes",
   "Última sincronización: {date}": "Last sync: {date}",
   "Sin sincronizar todavía.": "Not synced yet.",
+  "Restablecer y cerrar sesión": "Reset and sign out",
+  "¿Restablecer la app?": "Reset the app?",
+  "Se borrarán los datos y ajustes de este dispositivo y se cerrará la sesión. Tus datos en la nube se conservan.": "This device's data and settings will be erased and you will be signed out. Your cloud data is kept.",
+  "Restablecer": "Reset",
+  "App restablecida. Iniciá sesión para recuperar tus datos.": "App reset. Sign in to recover your data.",
 };

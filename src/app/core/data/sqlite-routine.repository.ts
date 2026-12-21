@@ -642,6 +642,17 @@ export class SqliteRoutineRepository implements RoutineRepository {
     });
   }
 
+  resetLocalData(): Promise<void> {
+    return this.queue(async (db) => {
+      const tables = ['app_meta', ...SYNC_TABLES];
+      for (const table of tables) {
+        await db.run(`DELETE FROM ${table}`, []);
+      }
+      this.lastTimestamp = 0;
+      await this.sqlite.persist();
+    });
+  }
+
   onLocalChange(listener: () => void): () => void {
     this.localChangeListeners.add(listener);
     return () => this.localChangeListeners.delete(listener);
