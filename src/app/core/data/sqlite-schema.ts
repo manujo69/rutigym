@@ -47,6 +47,7 @@ export const SYNC_COLUMNS: Readonly<Record<SyncTable, readonly string[]>> = {
 };
 
 export const LAST_SYNC_META_KEY = 'last_sync_at';
+export const SYNC_CURSOR_PREFIX = 'last_sync_';
 
 export const BACKUP_META_KEY = 'schema_v1_backup';
 

@@ -292,6 +292,12 @@ export class SqliteRoutineRepository implements RoutineRepository {
       metaValues[row.key] = row.value;
     }
 
+    // A clock that is behind previously pulled revisions must still produce newer edits.
+    for (const table of SYNC_TABLES) {
+      const maxRows = await queryRows(db, `SELECT MAX(updated_at) AS max_updated FROM ${table}`);
+      this.raiseTimestampFloor(maxRows[0]?.['max_updated']);
+    }
+
     return {
       days: sortDays(
         ((days.values ?? []) as DayRow[])
@@ -591,6 +597,7 @@ export class SqliteRoutineRepository implements RoutineRepository {
     return this.queue(async (db) => {
       const statements: Statement[] = [];
       for (const change of changes) {
+        this.raiseTimestampFloor(change.row['updated_at']);
         const columns = SYNC_COLUMNS[change.table];
         const keys = SYNC_KEYS[change.table];
         const keyValues = keys.map((key) => change.row[key]);
@@ -702,6 +709,16 @@ export class SqliteRoutineRepository implements RoutineRepository {
    * millisecond would otherwise share `updated_at`, letting a stale markSynced or LWW overwrite
    * a newer local edit.
    */
+  private raiseTimestampFloor(value: unknown): void {
+    if (typeof value !== 'string' || value === '') {
+      return;
+    }
+    const ms = Date.parse(value);
+    if (!Number.isNaN(ms) && ms > this.lastTimestamp) {
+      this.lastTimestamp = ms;
+    }
+  }
+
   private nextTimestamp(): string {
     const now = Date.now();
     const ms = now > this.lastTimestamp ? now : this.lastTimestamp + 1;

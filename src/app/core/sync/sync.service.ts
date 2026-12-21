@@ -9,6 +9,8 @@ import {
 import {
   LAST_SYNC_META_KEY,
   SYNC_COLUMNS,
+  SYNC_CURSOR_PREFIX,
+  SYNC_KEYS,
   SYNC_TABLES,
   SyncTable,
 } from '../data/sqlite-schema';
@@ -72,6 +74,7 @@ export class SyncService {
 
   private started = false;
   private inFlight: Promise<void> | null = null;
+  private rerunRequested = false;
   private debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
   async init(): Promise<void> {
@@ -91,6 +94,7 @@ export class SyncService {
             this.pending.set(0);
             this.lastSyncAt.set(null);
             this.error.set(null);
+            this.rerunRequested = false;
             this.cancelScheduled();
           }
         });
@@ -123,11 +127,16 @@ export class SyncService {
       return Promise.resolve();
     }
     if (this.inFlight) {
+      this.rerunRequested = true;
       return this.inFlight;
     }
     this.cancelScheduled();
     this.inFlight = this.runSync().finally(() => {
       this.inFlight = null;
+      if (this.rerunRequested) {
+        this.rerunRequested = false;
+        void this.syncNow();
+      }
     });
     return this.inFlight;
   }
@@ -145,20 +154,34 @@ export class SyncService {
         return;
       }
       const snapshot = await this.repository.load();
-      const cursor = snapshot.meta[LAST_SYNC_META_KEY] ?? null;
 
       await this.pushPending(userId);
 
-      const pulled = await this.pullSince(cursor);
+      const pulled = await this.pullAll(snapshot.meta);
       const applied =
         pulled.changes.length > 0
           ? await this.repository.applyRemoteChanges(pulled.changes)
           : 0;
-      if (
-        pulled.maxUpdatedAt &&
-        (!cursor || Date.parse(pulled.maxUpdatedAt) > Date.parse(cursor))
-      ) {
-        await this.repository.setMeta(LAST_SYNC_META_KEY, pulled.maxUpdatedAt);
+
+      for (const table of SYNC_TABLES) {
+        const next = pulled.cursors[table];
+        if (!next) {
+          continue;
+        }
+        const key = `${SYNC_CURSOR_PREFIX}${table}`;
+        const previous = snapshot.meta[key] ?? null;
+        if (!previous || Date.parse(next) > Date.parse(previous)) {
+          await this.repository.setMeta(key, next);
+        }
+      }
+      if (pulled.maxUpdatedAt) {
+        const previousOverall = snapshot.meta[LAST_SYNC_META_KEY] ?? null;
+        if (
+          !previousOverall ||
+          Date.parse(pulled.maxUpdatedAt) > Date.parse(previousOverall)
+        ) {
+          await this.repository.setMeta(LAST_SYNC_META_KEY, pulled.maxUpdatedAt);
+        }
       }
       if (applied > 0) {
         await this.store.reload();
@@ -195,24 +218,65 @@ export class SyncService {
     }
   }
 
-  private async pullSince(
-    cursor: string | null,
-  ): Promise<{ changes: RemoteChange[]; maxUpdatedAt: string | null }> {
-    const changes: RemoteChange[] = [];
-    let maxMs = Number.NEGATIVE_INFINITY;
+  private async pullAll(
+    meta: Readonly<Record<string, string>>,
+  ): Promise<{
+    changes: RemoteChange[];
+    cursors: Partial<Record<SyncTable, string>>;
+    maxUpdatedAt: string | null;
+  }> {
+    const cursors = new Map<SyncTable, string | null>();
     for (const table of SYNC_TABLES) {
-      const rows = await this.remote.pull(table, cursor);
-      for (const row of rows) {
-        const change = toRemoteChange(table, row as Record<string, unknown>);
-        changes.push(change);
-        const ms = Date.parse(String(change.row['updated_at']));
-        if (!Number.isNaN(ms) && ms > maxMs) {
-          maxMs = ms;
+      cursors.set(table, meta[`${SYNC_CURSOR_PREFIX}${table}`] ?? null);
+    }
+    const changesByKey = new Map<string, RemoteChange>();
+    let maxMs = Number.NEGATIVE_INFINITY;
+
+    // A pass can miss rows written elsewhere while later tables are being read; repeat while
+    // any per-table cursor advances so nothing is skipped, not even rows sharing a timestamp.
+    for (let pass = 0; pass < 5; pass++) {
+      let advanced = false;
+      for (const table of SYNC_TABLES) {
+        const since = cursors.get(table) ?? null;
+        const sinceMs = since ? Date.parse(since) : Number.NEGATIVE_INFINITY;
+        const rows = await this.remote.pull(table, since);
+        let tableMax = sinceMs;
+        for (const row of rows) {
+          const change = toRemoteChange(table, row as Record<string, unknown>);
+          const key = [table, ...SYNC_KEYS[table].map((column) => String(change.row[column]))].join(
+            '\u0000',
+          );
+          changesByKey.set(key, change);
+          const ms = Date.parse(String(change.row['updated_at']));
+          if (!Number.isNaN(ms)) {
+            if (ms > tableMax) {
+              tableMax = ms;
+            }
+            if (ms > maxMs) {
+              maxMs = ms;
+            }
+          }
         }
+        if (Number.isFinite(tableMax) && tableMax > sinceMs) {
+          cursors.set(table, new Date(tableMax).toISOString());
+          advanced = true;
+        }
+      }
+      if (!advanced) {
+        break;
+      }
+    }
+
+    const cursorsOut: Partial<Record<SyncTable, string>> = {};
+    for (const table of SYNC_TABLES) {
+      const value = cursors.get(table);
+      if (value) {
+        cursorsOut[table] = value;
       }
     }
     return {
-      changes,
+      changes: [...changesByKey.values()],
+      cursors: cursorsOut,
       maxUpdatedAt: Number.isFinite(maxMs) ? new Date(maxMs).toISOString() : null,
     };
   }

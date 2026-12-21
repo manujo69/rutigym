@@ -8,7 +8,7 @@ export type RemoteRow = Readonly<Record<string, unknown>>;
 /** Transport boundary for the sync engine: Supabase in production, an in-memory fake in specs. */
 export interface SyncRemote {
   push(table: SyncTable, rows: readonly RemoteRow[]): Promise<void>;
-  /** All rows of the table with `updated_at > since` (or every row when `since` is null). */
+  /** Rows of the table with `updated_at >= since` (or every row when `since` is null). */
   pull(table: SyncTable, since: string | null): Promise<readonly RemoteRow[]>;
 }
 
@@ -36,7 +36,7 @@ export class SupabaseSyncRemote implements SyncRemote {
     for (let from = 0; ; from += PAGE_SIZE) {
       let query = this.supabase.client.from(table).select('*');
       if (since) {
-        query = query.gt('updated_at', since);
+        query = query.gte('updated_at', since);
       }
       query = query.order('updated_at', { ascending: true });
       for (const column of SYNC_KEYS[table]) {

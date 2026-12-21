@@ -53,7 +53,7 @@ class FakeRemote implements SyncRemote {
     this.pullCalls.push({ table, since });
     const sinceMs = since ? Date.parse(since) : null;
     return [...this.map(table).values()].filter(
-      (row) => sinceMs === null || Date.parse(String(row['updated_at'])) > sinceMs,
+      (row) => sinceMs === null || Date.parse(String(row['updated_at'])) >= sinceMs,
     );
   }
 
