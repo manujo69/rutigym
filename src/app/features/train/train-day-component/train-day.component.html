@@ -51,7 +51,7 @@
           <span class="eyebrow day-progress__eyebrow">{{ i18n.t('Series completadas') }}</span>
           <p class="day-progress__count">{{ progress().done }} / {{ progress().total }}</p>
           <p class="day-progress__hint">
-            {{ i18n.t('{g} grupos · {e} ejercicios', { g: sections().length, e: plannedCount() }) }}
+            {{ i18n.t('{g} grupos · {e} ejercicios', { g: groupCount(), e: plannedCount() }) }}
           </p>
         </div>
       </div>
@@ -60,30 +60,22 @@
       </span>
     </div>
 
-    @for (section of sections(); track section.group) {
-      <section class="train-day__group">
-        <p class="group-heading">
-          {{ section.group }}
-          <span class="group-heading__count">{{ section.exercises.length }}</span>
-        </p>
-        <div class="list">
-          @for (exercise of section.exercises; track exercise.id) {
-            <button type="button" class="list-row" (click)="open(exercise.id)">
-              <span class="list-row__body">
-                <span class="list-row__title">{{ exercise.name }}</span>
-                <span class="list-row__meta">
-                  {{ i18n.t('{t} series · {d} registradas', { t: exercise.total, d: exercise.done }) }}
-                </span>
-              </span>
-              <span class="badge" [class.badge--done]="exercise.done === exercise.total">
-                {{ exercise.done }}/{{ exercise.total }}
-              </span>
-              <span class="chevron" aria-hidden="true">›</span>
-            </button>
-          }
-        </div>
-      </section>
-    }
+    <div class="list">
+      @for (exercise of exercises(); track exercise.id) {
+        <button type="button" class="list-row" (click)="open(exercise.id)">
+          <span class="list-row__body">
+            <span class="list-row__title">{{ exercise.name }}</span>
+            <span class="list-row__meta">
+              {{ i18n.t('{t} series · {d} registradas', { t: exercise.total, d: exercise.done }) }}
+            </span>
+          </span>
+          <span class="badge" [class.badge--done]="exercise.done === exercise.total">
+            {{ exercise.done }}/{{ exercise.total }}
+          </span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </button>
+      }
+    </div>
 
     <div class="sticky-actions">
       <button type="button" class="btn btn--outline" (click)="exit()">{{ i18n.t('Salir de la rutina') }}</button>

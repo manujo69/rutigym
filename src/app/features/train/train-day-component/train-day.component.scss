@@ -96,13 +96,20 @@
   color: currentColor;
 }
 
-.train-day__group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 /* Dos botones fijos abajo: la última fila necesita más aire para no quedar tapada. */
 .page {
   padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Textos de los ejercicios de la rutina un 25 % más grandes. */
+.list-row__title {
+  font-size: 19.375px;
+}
+
+.list-row__meta {
+  font-size: 16.25px;
+}
+
+.list-row .badge {
+  font-size: 13.75px;
 }

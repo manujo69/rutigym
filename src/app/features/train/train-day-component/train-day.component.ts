@@ -14,11 +14,6 @@ interface ExerciseRow {
   readonly done: number;
 }
 
-interface ExerciseSection {
-  readonly group: string;
-  readonly exercises: readonly ExerciseRow[];
-}
-
 const RING_RADIUS = 29;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
@@ -56,24 +51,32 @@ export class TrainDayComponent {
   protected readonly ringDashOffset = computed(() =>
     Number((RING_CIRCUMFERENCE * (1 - this.percent() / 100)).toFixed(2)),
   );
-  protected readonly sections = computed<ExerciseSection[]>(() => {
+  protected readonly exercises = computed<ExerciseRow[]>(() => {
     const key = this.dayKey();
     if (!key) {
       return [];
     }
-    return this.store.groupedExercises(key).map((section) => ({
-      group: this.i18n.group(section.group),
-      exercises: section.exercises.map((planned) => {
-        const exercise = exerciseById(planned.exerciseId);
-        const progress = this.store.progressFor(key, planned.exerciseId);
-        return {
-          id: planned.exerciseId,
-          name: exercise ? this.i18n.exerciseName(exercise) : planned.exerciseId,
-          total: progress.total,
-          done: progress.done,
-        };
-      }),
-    }));
+    return this.store.routinesFor(key).map((planned) => {
+      const exercise = exerciseById(planned.exerciseId);
+      const progress = this.store.progressFor(key, planned.exerciseId);
+      return {
+        id: planned.exerciseId,
+        name: exercise ? this.i18n.exerciseName(exercise) : planned.exerciseId,
+        total: progress.total,
+        done: progress.done,
+      };
+    });
+  });
+  protected readonly groupCount = computed(() => {
+    const key = this.dayKey();
+    if (!key) {
+      return 0;
+    }
+    const groups = new Set(
+      this.store.routinesFor(key).map((planned) => exerciseById(planned.exerciseId)?.group),
+    );
+    groups.delete(undefined);
+    return groups.size;
   });
   protected readonly plannedCount = computed(() => {
     const key = this.dayKey();
@@ -82,9 +85,8 @@ export class TrainDayComponent {
 
   /** Primer ejercicio con series pendientes; si están todas, el primero de la rutina. */
   protected readonly continueId = computed<string | null>(() => {
-    const ordered = this.sections().flatMap((section) => section.exercises);
-    const pending = ordered.find((exercise) => exercise.done < exercise.total);
-    return (pending ?? ordered[0])?.id ?? null;
+    const pending = this.exercises().find((exercise) => exercise.done < exercise.total);
+    return (pending ?? this.exercises()[0])?.id ?? null;
   });
 
   protected continueRoutine(): void {

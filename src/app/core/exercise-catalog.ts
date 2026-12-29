@@ -27,7 +27,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'core-crunch-polea-frontal',
-    name: 'Crunch en polea alta frontal',
+    name: 'Curl de tríceps en polea alta',
     group: 'CORE',
     image: '/exercises/core-crunch-polea-frontal.webp',
     womanImage: '/exercises/core-crunch-polea-frontal-woman.webp',
@@ -219,6 +219,14 @@ export const EXERCISES: readonly Exercise[] = [
     group: 'BRAZOS',
     image: '/exercises/brazos-fondos.webp',
     womanImage: '/exercises/brazos-fondos-woman.webp',
+    muscles: ['triceps', 'pecho'],
+  },
+  {
+    id: 'brazos-fondos-maquina',
+    name: 'Fondos de tríceps en máquina',
+    group: 'BRAZOS',
+    image: '/exercises/brazos-fondos-maquina.webp',
+    womanImage: '/exercises/brazos-fondos-maquina-woman.webp',
     muscles: ['triceps', 'pecho'],
   },
   {
@@ -432,7 +440,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'espalda-tiron-brazo-recto',
-    name: 'Tirón de dorsales (Brazo recto)',
+    name: 'Pullover en polea alta',
     group: 'ESPALDA',
     image: '/exercises/espalda-tiron-brazo-recto.webp',
     womanImage: '/exercises/espalda-tiron-brazo-recto-woman.webp',

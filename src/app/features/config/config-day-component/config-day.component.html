@@ -77,6 +77,26 @@
       <div class="list">
         @for (row of rows(); track row.id) {
           <div class="exercise">
+            <button
+              type="button"
+              class="exercise__move"
+              (click)="move(row.id, $index === 0 ? 1 : -1)"
+              [attr.aria-label]="
+                $index === 0
+                  ? i18n.t('Bajar {name}', { name: row.name })
+                  : i18n.t('Subir {name}', { name: row.name })
+              "
+            >
+              @if ($index === 0) {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 15l6-6 6 6" />
+                </svg>
+              }
+            </button>
             <span class="exercise__body">
               <span class="exercise__name">{{ row.name }}</span>
               <span class="exercise__group">{{ row.group }}</span>

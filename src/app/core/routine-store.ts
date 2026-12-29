@@ -266,6 +266,19 @@ export class RoutineStore {
     );
   }
 
+  /** Moves an exercise one position in the routine order. */
+  moveExercise(day: DayKey, exerciseId: string, delta: -1 | 1): void {
+    const routine = this.routinesFor(day);
+    const index = routine.findIndex((item) => item.exerciseId === exerciseId);
+    const target = index + delta;
+    if (index < 0 || target < 0 || target >= routine.length) {
+      return;
+    }
+    const reordered = [...routine];
+    [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+    this.updateRoutine(day, reordered);
+  }
+
   clearDayRoutine(day: DayKey): void {
     this.updateRoutine(day, []);
   }

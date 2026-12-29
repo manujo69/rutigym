@@ -46,20 +46,21 @@ describe('TrainDayComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Sin ejercicios para este día');
   });
 
-  it('groups the routine and shows the progress of each exercise', async () => {
-    store.addExercise('mon', 'core-plancha', 2);
+  it('lists the routine in configured order and shows the progress of each exercise', async () => {
     store.addExercise('mon', 'piernas-prensa', 3);
+    store.addExercise('mon', 'core-plancha', 2);
     store.saveSets('mon', 'core-plancha', [
       { reps: 12, kg: 0, done: true },
       { reps: 12, kg: 0, done: false },
     ]);
     await setup('mon');
 
-    const groups = [...fixture.nativeElement.querySelectorAll('.group-heading')].map(
-      (element: HTMLElement) => element.textContent?.trim().split(/\s+/)[0],
+    const rows = [...fixture.nativeElement.querySelectorAll('.list-row')].map(
+      (element: HTMLElement) => element.querySelector('.list-row__title')?.textContent?.trim(),
     );
 
-    expect(groups).toEqual(['CORE', 'PIERNAS']);
+    expect(rows).toEqual(['Prensa de piernas', 'Plancha abdominal']);
+    expect(fixture.nativeElement.querySelectorAll('.group-heading').length).toBe(0);
     expect(fixture.nativeElement.textContent).toContain('1/2');
     expect(fixture.nativeElement.querySelector('.day-progress__count').textContent).toContain('1 / 5');
   });
@@ -139,14 +140,14 @@ describe('TrainDayComponent', () => {
     expect(navigate).toHaveBeenCalledWith(['/entrenar', 'mon', 'core-plancha']);
   });
 
-  it('continues with the first exercise when the day has not started', async () => {
+  it('continues with the first exercise in the configured order when the day has not started', async () => {
     store.addExercise('mon', 'piernas-prensa', 3);
     store.addExercise('mon', 'core-plancha', 3);
     await setup('mon');
 
     continueButton().click();
 
-    expect(navigate).toHaveBeenCalledWith(['/entrenar', 'mon', 'core-plancha']);
+    expect(navigate).toHaveBeenCalledWith(['/entrenar', 'mon', 'piernas-prensa']);
   });
 
   function exitButton(): HTMLButtonElement {

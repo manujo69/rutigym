@@ -53,6 +53,40 @@ describe('ConfigDayComponent', () => {
     expect(store.seriesFor('mon', 'core-plancha')).toBe(4);
   });
 
+  it('reorders exercises with the buttons on the left', async () => {
+    store.addExercise('mon', 'core-plancha', 2);
+    store.addExercise('mon', 'piernas-prensa', 3);
+    store.addExercise('mon', 'core-rueda', 1);
+    await setup('mon');
+
+    const moves = () =>
+      [...fixture.nativeElement.querySelectorAll('.exercise__move')] as HTMLButtonElement[];
+
+    expect(moves().length).toBe(3);
+    expect(moves()[0].getAttribute('aria-label')).toContain('Bajar Plancha abdominal');
+    expect(moves()[1].getAttribute('aria-label')).toContain('Subir Prensa de piernas');
+
+    moves()[0].click();
+    fixture.detectChanges();
+
+    expect(store.routinesFor('mon').map((item) => item.exerciseId)).toEqual([
+      'piernas-prensa',
+      'core-plancha',
+      'core-rueda',
+    ]);
+    expect(moves()[0].getAttribute('aria-label')).toContain('Bajar Prensa de piernas');
+    expect(moves()[1].getAttribute('aria-label')).toContain('Subir Plancha abdominal');
+
+    moves()[2].click();
+    fixture.detectChanges();
+
+    expect(store.routinesFor('mon').map((item) => item.exerciseId)).toEqual([
+      'piernas-prensa',
+      'core-rueda',
+      'core-plancha',
+    ]);
+  });
+
   it('removes an exercise from the routine', async () => {
     store.addExercise('mon', 'core-plancha');
     await setup('mon');

@@ -41,13 +41,7 @@ export class ExerciseLogComponent {
   protected readonly exercise = computed(() => exerciseById(this.exerciseId()));
   /** Posición del ejercicio dentro de la rutina visible: 2 de 6. */
   protected readonly position = computed(() => {
-    const day = this.dayKey();
-    if (!day) {
-      return null;
-    }
-    const routine = this.store
-      .groupedExercises(day)
-      .flatMap((section) => section.exercises.map((item) => item.exerciseId));
+    const routine = this.routineOrder();
     const index = routine.indexOf(this.exerciseId());
     return index >= 0 ? { index: index + 1, total: routine.length } : null;
   });
@@ -141,9 +135,7 @@ export class ExerciseLogComponent {
     if (!day) {
       return;
     }
-    const routine = this.store
-      .groupedExercises(day)
-      .flatMap((section) => section.exercises.map((item) => item.exerciseId));
+    const routine = this.routineOrder();
     const index = routine.indexOf(this.exerciseId());
     const previousId = index > 0 ? routine[index - 1] : undefined;
     void this.router.navigate(previousId ? ['/entrenar', day, previousId] : ['/entrenar', day]);
@@ -155,13 +147,17 @@ export class ExerciseLogComponent {
     if (!day) {
       return;
     }
-    // El orden que ve el usuario: agrupado por músculo y sin ejercicios retirados.
-    const routine = this.store
-      .groupedExercises(day)
-      .flatMap((section) => section.exercises.map((item) => item.exerciseId));
+    // El orden que ve el usuario: el configurado en la rutina, sin agrupar por músculo.
+    const routine = this.routineOrder();
     const index = routine.indexOf(this.exerciseId());
     const nextId = index >= 0 ? routine[index + 1] : routine[0];
     void this.router.navigate(nextId ? ['/entrenar', day, nextId] : ['/entrenar', day]);
+  }
+
+  /** Exercise ids of the day in the configured routine order. */
+  private routineOrder(): string[] {
+    const day = this.dayKey();
+    return day ? this.store.routinesFor(day).map((item) => item.exerciseId) : [];
   }
 
   private update(index: number, changes: Partial<ExerciseValues>): void {

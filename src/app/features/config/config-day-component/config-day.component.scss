@@ -51,6 +51,38 @@
   background: var(--surface);
 }
 
+.exercise__move {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--brand-500);
+  color: var(--on-primary);
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.14s ease;
+}
+
+.exercise__move:hover {
+  background: var(--brand-600);
+}
+
+.exercise__move:active {
+  transform: scale(0.92);
+}
+
+.exercise__move svg {
+  width: 16px;
+  height: 16px;
+}
+
 .exercise__body {
   display: flex;
   flex: 1;

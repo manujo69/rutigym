@@ -107,6 +107,26 @@ describe('RoutineStore', () => {
     expect(store.isPlanned('mon', 'core-plancha')).toBeTrue();
   });
 
+  it('reorders the exercises of a day and keeps the new order', async () => {
+    store.savePlan(['mon']);
+    store.addExercise('mon', 'core-plancha', 2);
+    store.addExercise('mon', 'piernas-prensa', 3);
+
+    store.moveExercise('mon', 'core-plancha', 1);
+    expect(store.routinesFor('mon').map((item) => item.exerciseId)).toEqual([
+      'piernas-prensa',
+      'core-plancha',
+    ]);
+    expect(store.seriesFor('mon', 'piernas-prensa')).toBe(3);
+
+    const reloaded = TestBed.runInInjectionContext(() => new RoutineStore());
+    await reloaded.init();
+    expect(reloaded.routinesFor('mon').map((item) => item.exerciseId)).toEqual([
+      'piernas-prensa',
+      'core-plancha',
+    ]);
+  });
+
   it('updates the series and removes a planned exercise', () => {
     store.savePlan(['mon']);
     store.addExercise('mon', 'core-plancha');

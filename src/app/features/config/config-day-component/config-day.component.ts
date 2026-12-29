@@ -92,6 +92,14 @@ export class ConfigDayComponent {
     this.store.setSeries(key, exerciseId, this.store.seriesFor(key, exerciseId) + delta);
   }
 
+  protected move(exerciseId: string, delta: -1 | 1): void {
+    const key = this.dayKey();
+    if (!key || !this.configured()) {
+      return;
+    }
+    this.store.moveExercise(key, exerciseId, delta);
+  }
+
   protected remove(exerciseId: string): void {
     const key = this.dayKey();
     if (!key || !this.configured()) {
